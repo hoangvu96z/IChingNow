@@ -27,6 +27,10 @@ import SaveToNoteNowButton from '../../shared/src/components/SaveToNoteNowButton
 import SavedProfilesBar from './components/SavedProfilesBar.jsx';
 import { buildTuViNoteNowPayload } from './utils/noteNowPayload.js';
 import {
+  writeLocalDefaultProfile,
+  saveDefaultTuviProfile,
+} from './services/tuviAnnualApi.js';
+import {
   loadSavedProfiles,
   replaceSavedProfiles,
   reconcileProfilesFromReadings,
@@ -590,7 +594,21 @@ export default function App() {
       inputDataRef.current = updated;
       setInputData(updated);
     }
-  }, []);
+    const defProf = Array.isArray(nextProfiles)
+      ? nextProfiles.find((p) => p.isDefaultSelf)
+      : null;
+    if (defProf) {
+      try {
+        const payload = profileToBirthInputPayload(defProf);
+        writeLocalDefaultProfile(profileScopeKey, payload);
+        if (isAuthenticated) {
+          saveDefaultTuviProfile(payload).catch(() => {});
+        }
+      } catch {
+        // Ignore invalid profile payload
+      }
+    }
+  }, [isAuthenticated, profileScopeKey]);
 
   const handleSelectSavedProfile = useCallback((profile) => {
     if (!profile) return;
@@ -847,6 +865,9 @@ export default function App() {
           <TuViAnnualPage
             savedProfiles={savedProfiles}
             activeInputData={inputData}
+            formDraftData={formDraftData}
+            history={history}
+            historyLoading={historyLoading}
             onProfilesChange={handleProfilesChange}
             onOpenMonthInChart={handleOpenMonthInChart}
             isAuthenticated={isAuthenticated}

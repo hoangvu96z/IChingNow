@@ -316,6 +316,7 @@ export default function BirthInputForm({
     onDraftChange({
       profileId: matchedSeedProfileId,
       name: name.trim() || 'Đương số',
+      hasUserName: Boolean(name.trim()),
       day,
       month,
       year,

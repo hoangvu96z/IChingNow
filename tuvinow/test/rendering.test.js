@@ -697,3 +697,179 @@ test('comprehensive SSR rendering of TuViOverviewDashboard and tuViStarRating su
     await server.close();
   }
 });
+
+test('TuViAnnualPage auto-hydrates profiles/history and renders clean UX without technical clutter', async () => {
+  const server = await createServer({
+    root: TUVI_ROOT,
+    configFile: false,
+    plugins: [SHARED_SHIM_PLUGIN, react()],
+    resolve: VITE_RESOLVE,
+    optimizeDeps: { noDiscovery: true, include: [] },
+    server: { middlewareMode: true, hmr: false, ws: false },
+    appType: 'custom',
+  });
+
+  try {
+    const {
+      default: TuViAnnualPage,
+      resolveBestAvailableBirthInput,
+    } = await server.ssrLoadModule('/src/components/TuViAnnualPage.jsx');
+
+    const defaultProf = {
+      id: 'prof-default',
+      name: 'Nguyễn Phi Hoàng Vũ',
+      gender: 1,
+      calendarType: 'solar',
+      day: 7,
+      month: 4,
+      year: 1996,
+      hourValue: 3,
+      isDefaultSelf: true,
+      relation: 'self',
+    };
+    const secondaryProf = {
+      id: 'prof-other',
+      name: 'Trần Minh Anh',
+      gender: 0,
+      calendarType: 'lunar',
+      day: 15,
+      month: 8,
+      year: 1998,
+      hourValue: 6,
+      isDefaultSelf: false,
+      relation: 'partner',
+    };
+
+    // 1. Priority resolution: activeInputData > typed formDraftData > default savedProfile > history (favorite first)
+    const fromUntouchedDraft = resolveBestAvailableBirthInput({
+      formDraftData: {
+        name: 'Đương số',
+        hasUserName: false,
+        calendarType: 'solar',
+        day: 1,
+        month: 1,
+        year: 1990,
+        solarInput: { day: 1, month: 1, year: 1990 },
+        lunarHourIndex: 0,
+        gender: 1,
+      },
+      savedProfiles: [defaultProf],
+      history: [],
+    });
+    assert.equal(fromUntouchedDraft.name, 'Nguyễn Phi Hoàng Vũ');
+
+    const fromTypedDraft = resolveBestAvailableBirthInput({
+      formDraftData: {
+        name: 'Người Nhập Form',
+        hasUserName: true,
+        calendarType: 'solar',
+        day: 20,
+        month: 5,
+        year: 1995,
+        lunarDay: 20,
+        lunarMonth: 5,
+        lunarYear: 1995,
+        solarInput: { day: 20, month: 5, year: 1995 },
+        lunarHourIndex: 4,
+        gender: 1,
+      },
+      savedProfiles: [defaultProf],
+    });
+    assert.equal(fromTypedDraft.name, 'Người Nhập Form');
+    // Must convert solar 1995-05-20 -> lunar 1995-04-21 (not reuse raw solar day/month!)
+    assert.equal(fromTypedDraft.lunarMonth, 4);
+    assert.equal(fromTypedDraft.lunarDay, 21);
+
+    const fromHistory = resolveBestAvailableBirthInput({
+      savedProfiles: [],
+      history: [
+        {
+          id: 'h-1',
+          type: 'tuvi-laso',
+          data: {
+            favorite: false,
+            inputData: {
+              name: 'Lịch sử thường',
+              calendarType: 'lunar',
+              lunarYear: 1994,
+              lunarMonth: 3,
+              lunarDay: 10,
+              lunarHourIndex: 2,
+              gender: 1,
+            },
+          },
+        },
+        {
+          id: 'h-2',
+          type: 'tuvi-laso',
+          data: {
+            favorite: true,
+            inputData: {
+              name: 'Lịch sử yêu thích',
+              calendarType: 'lunar',
+              lunarYear: 1996,
+              lunarMonth: 2,
+              lunarDay: 19,
+              lunarHourIndex: 3,
+              gender: 1,
+            },
+          },
+        },
+      ],
+    });
+    assert.equal(fromHistory.name, 'Lịch sử yêu thích');
+
+    // 2. Default profile hydrates immediately without showing editor or "Đặt làm mặc định"
+    const defaultHtml = renderToStaticMarkup(
+      React.createElement(TuViAnnualPage, {
+        savedProfiles: [defaultProf],
+        isAuthenticated: false,
+      }),
+    );
+    assert.ok(defaultHtml.includes('Nguyễn Phi Hoàng Vũ'));
+    assert.ok(!defaultHtml.includes('tv1:'), 'Must not expose internal chartKey');
+    assert.ok(!defaultHtml.includes('Đã lưu DB'), 'Must not expose DB sync status');
+    assert.ok(!defaultHtml.includes('Cache DB'), 'Must not expose Cache DB jargon');
+    assert.ok(!defaultHtml.includes('Đặt làm mặc định'), 'Default chart must not show Set Default button');
+    assert.ok(!defaultHtml.includes('tv-annual-birth-editor'), 'Default chart must not open birth editor');
+    assert.ok(defaultHtml.includes('🟢 Cát'));
+    assert.ok(defaultHtml.includes('🟡 Bình hòa'));
+    assert.ok(defaultHtml.includes('🔴 Hung'));
+    assert.ok(!defaultHtml.includes('(≥75đ)'));
+    assert.ok(!defaultHtml.includes('(55–74đ)'));
+    assert.ok(!defaultHtml.includes('(&lt;55đ)'));
+
+    // 3. Viewing a non-default profile shows "Đặt làm mặc định"
+    const nonDefaultHtml = renderToStaticMarkup(
+      React.createElement(TuViAnnualPage, {
+        savedProfiles: [defaultProf, secondaryProf],
+        activeInputData: {
+          name: 'Trần Minh Anh',
+          calendarType: 'lunar',
+          lunarYear: 1998,
+          lunarMonth: 8,
+          lunarDay: 15,
+          lunarHourIndex: 6,
+          gender: 0,
+        },
+        isAuthenticated: false,
+      }),
+    );
+    assert.ok(nonDefaultHtml.includes('Trần Minh Anh'));
+    assert.ok(nonDefaultHtml.includes('Đặt làm mặc định'), 'Non-default chart should show Set Default button');
+
+    // 4. Guest with no profile opens editor cleanly without "(bắt buộc định danh)" or "Đóng" button
+    const emptyGuestHtml = renderToStaticMarkup(
+      React.createElement(TuViAnnualPage, {
+        savedProfiles: [],
+        isAuthenticated: false,
+      }),
+    );
+    assert.ok(emptyGuestHtml.includes('tv-annual-birth-editor'));
+    assert.ok(!emptyGuestHtml.includes('bắt buộc định danh'));
+    assert.ok(!emptyGuestHtml.includes('Đóng chỉnh sửa'));
+    assert.ok(!emptyGuestHtml.includes('tv-annual-empty-prompt'));
+  } finally {
+    await server.close();
+  }
+});

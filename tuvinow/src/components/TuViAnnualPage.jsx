@@ -279,11 +279,7 @@ function AnnualChartJsChart({
                 return `Tháng ${m.month} ÂL (${m.canChiMonth}) · ${m.solarRangeLabel}`;
               },
               label(ctxItem) {
-                const idx = ctxItem.dataIndex;
-                const m = months[idx];
-                const sId = ctxItem.dataset?.serieId || 'overall';
-                const stars = m?.ratings?.[sId] ?? (ctxItem.parsed.y / 20).toFixed(1);
-                return ` ${ctxItem.dataset.label}: ${ctxItem.parsed.y}đ (${stars}★)`;
+                return ` ${ctxItem.dataset.label}: ${ctxItem.parsed.y}/100`;
               },
               afterBody(items) {
                 const idx = items?.[0]?.dataIndex ?? 0;
@@ -368,7 +364,7 @@ function GuidanceListSection({ shouldDo = [], avoid = [], compact = false, aiMon
     <div className={compact ? 'tv-guidance-list' : 'tv-guidance-two-cols'}>
       <div className="tv-guidance-list">
         <div className="tv-guidance-block-title is-do">
-          <span aria-hidden="true">✅</span> Việc nên làm / Tận dụng
+          <span aria-hidden="true">✅</span> Nên làm
         </div>
         {doItems.map((item, idx) => (
           <div key={idx} className="tv-guidance-item is-do">
@@ -379,7 +375,7 @@ function GuidanceListSection({ shouldDo = [], avoid = [], compact = false, aiMon
         ))}
         {aiMonth?.shouldDo?.length > 0 && !compact && (
           <div className="tv-guidance-item is-do">
-            <strong>✨ Gợi ý AI cá nhân hóa</strong>
+            <strong>✨ Gợi ý AI</strong>
             <p>{aiMonth.shouldDo.join(' · ')}</p>
           </div>
         )}
@@ -387,7 +383,7 @@ function GuidanceListSection({ shouldDo = [], avoid = [], compact = false, aiMon
 
       <div className="tv-guidance-list">
         <div className="tv-guidance-block-title is-avoid">
-          <span aria-hidden="true">⛔</span> Nên hạn chế / Tránh né
+          <span aria-hidden="true">⛔</span> Cần tránh
         </div>
         {avoidItems.map((item, idx) => (
           <div key={idx} className="tv-guidance-item is-avoid">
@@ -398,7 +394,7 @@ function GuidanceListSection({ shouldDo = [], avoid = [], compact = false, aiMon
         ))}
         {aiMonth?.avoid?.length > 0 && !compact && (
           <div className="tv-guidance-item is-avoid">
-            <strong>✨ Lưu ý AI cần tránh</strong>
+            <strong>✨ Lưu ý AI</strong>
             <p>{aiMonth.avoid.join(' · ')}</p>
           </div>
         )}
@@ -407,12 +403,98 @@ function GuidanceListSection({ shouldDo = [], avoid = [], compact = false, aiMon
   );
 }
 
-function buildEditorDefaults(sourceInput) {
+function tryNormalizeCandidate(raw) {
+  if (!raw || typeof raw !== 'object') return null;
+  try {
+    // SavedProfile object (stores day/month/year/hourValue/calendarType without lunarYear)
+    if (raw.lunarYear === undefined && (raw.hourValue !== undefined || raw.relation !== undefined)) {
+      return normalizeBirthInputForAnnual(profileToBirthInputPayload(raw));
+    }
+    // Live draft from BirthInputForm (solar mode sets lunarYear=year without converting)
+    if (
+      (raw.calendarType === 'solar' || raw.isLunar === false) &&
+      raw.yearCanIndex === undefined &&
+      raw.solarInput
+    ) {
+      const { lunarYear: _ly, lunarMonth: _lm, lunarDay: _ld, ...rest } = raw;
+      return normalizeBirthInputForAnnual(rest);
+    }
+    return normalizeBirthInputForAnnual(raw);
+  } catch {
+    return null;
+  }
+}
+
+function tryBuildChartKey(raw) {
+  const norm = tryNormalizeCandidate(raw);
+  if (!norm) return '';
+  try {
+    return buildChartKey(norm);
+  } catch {
+    return '';
+  }
+}
+
+export function resolveBestAvailableBirthInput({
+  activeInputData = null,
+  formDraftData = null,
+  savedProfiles = [],
+  history = [],
+  scopeKey = '',
+} = {}) {
+  const fromActive = tryNormalizeCandidate(activeInputData);
+  if (fromActive) return fromActive;
+
+  if (formDraftData?.hasUserName === true) {
+    const fromDraft = tryNormalizeCandidate(formDraftData);
+    if (fromDraft) return fromDraft;
+  }
+
+  const profiles = Array.isArray(savedProfiles) ? savedProfiles : [];
+  const defaultProf = profiles.find((p) => p?.isDefaultSelf);
+  const fromDefaultProf = tryNormalizeCandidate(defaultProf);
+  if (fromDefaultProf) return fromDefaultProf;
+
+  const fromLocalDef = tryNormalizeCandidate(readLocalDefaultProfile(scopeKey));
+  if (fromLocalDef) return fromLocalDef;
+
+  const fromSelfStorage = tryNormalizeCandidate(getDefaultSelfProfile(undefined, scopeKey));
+  if (fromSelfStorage) return fromSelfStorage;
+
+  if (profiles.length > 0) {
+    const fromFirstProf = tryNormalizeCandidate(profiles[0]);
+    if (fromFirstProf) return fromFirstProf;
+  }
+
+  const validReadings = (Array.isArray(history) ? history : []).filter(
+    (r) => r && !r._decryptionError && (!r.type || r.type === 'tuvi-laso') && r?.data?.inputData,
+  );
+  const favReading = validReadings.find((r) => r?.data?.favorite === true);
+  if (favReading) {
+    const fromFav = tryNormalizeCandidate(favReading.data.inputData);
+    if (fromFav) return fromFav;
+  }
+  for (const row of validReadings) {
+    const fromRow = tryNormalizeCandidate(row.data.inputData);
+    if (fromRow) return fromRow;
+  }
+
+  if (scopeKey) {
+    const fromGuestSelf = tryNormalizeCandidate(getDefaultSelfProfile(undefined, ''));
+    if (fromGuestSelf) return fromGuestSelf;
+    const fromGuestLocal = tryNormalizeCandidate(readLocalDefaultProfile(''));
+    if (fromGuestLocal) return fromGuestLocal;
+  }
+
+  return null;
+}
+
+function buildEditorDefaults(sourceInput, saveAsDefault = true) {
   if (sourceInput) {
     try {
       const draft = extractProfileDraftFromInputData(sourceInput);
       return {
-        name: draft.name || 'Bản thân',
+        name: draft.name || '',
         gender: draft.gender === 0 ? 0 : 1,
         calendarType: draft.calendarType || 'solar',
         day: draft.day || 15,
@@ -420,14 +502,14 @@ function buildEditorDefaults(sourceInput) {
         year: draft.year || 1995,
         isLeapMonth: Boolean(draft.isLeapMonth),
         hourValue: draft.hourValue ?? 0,
-        saveAsDefault: true,
+        saveAsDefault: Boolean(saveAsDefault),
       };
     } catch {
       // Fallback below
     }
   }
   return {
-    name: 'Bản thân',
+    name: '',
     gender: 1,
     calendarType: 'solar',
     day: 15,
@@ -442,6 +524,9 @@ function buildEditorDefaults(sourceInput) {
 export default function TuViAnnualPage({
   savedProfiles = [],
   activeInputData = null,
+  formDraftData = null,
+  history = [],
+  historyLoading = false,
   onProfilesChange,
   onOpenMonthInChart,
   isAuthenticated = false,
@@ -455,75 +540,141 @@ export default function TuViAnnualPage({
   const [targetYear, setTargetYear] = useState(currentLunar.lunarYear);
   const [selectedMonth, setSelectedMonth] = useState(currentLunar.lunarMonth);
   const [visibleSeries, setVisibleSeries] = useState(['overall', 'career', 'wealth']);
-  const [activeBirthInput, setActiveBirthInput] = useState(() => {
-    if (activeInputData) return activeInputData;
-    const defLocal = readLocalDefaultProfile(scopeKey);
-    if (defLocal) return defLocal;
-    const defSelf = getDefaultSelfProfile(undefined, scopeKey);
-    if (defSelf) {
-      try {
-        return profileToBirthInputPayload(defSelf);
-      } catch {
-        // Ignore invalid local profile
-      }
-    }
-    if (savedProfiles.length > 0) {
-      try {
-        return profileToBirthInputPayload(savedProfiles[0]);
-      } catch {
-        // Ignore
-      }
-    }
-    return null;
-  });
+  const [activeBirthInput, setActiveBirthInput] = useState(() =>
+    resolveBestAvailableBirthInput({
+      activeInputData,
+      formDraftData,
+      savedProfiles,
+      history,
+      scopeKey,
+    }),
+  );
+  const [defaultProfileInput, setDefaultProfileInput] = useState(
+    () => readLocalDefaultProfile(scopeKey) || null,
+  );
+  const [defaultProfileLoaded, setDefaultProfileLoaded] = useState(() => !isAuthenticated);
 
-  const [showEditor, setShowEditor] = useState(() => !activeBirthInput);
-  const [editorForm, setEditorForm] = useState(() => buildEditorDefaults(activeBirthInput));
+  const [showEditor, setShowEditor] = useState(() => !activeBirthInput && !isAuthenticated);
+  const [editorForm, setEditorForm] = useState(() => buildEditorDefaults(activeBirthInput, true));
   const [formError, setFormError] = useState('');
 
   // DB sync & AI state
   const [serverRecordId, setServerRecordId] = useState(null);
-  const [syncStatus, setSyncStatus] = useState(''); // '' | 'syncing' | 'synced' | 'local' | 'error'
-  const [syncMessage, setSyncMessage] = useState('');
   const [aiResult, setAiResult] = useState(null);
-  const [aiMeta, setAiMeta] = useState(null);
   const [aiBusy, setAiBusy] = useState(false);
   const [aiError, setAiError] = useState('');
   const [aiConfig, setAiConfig] = useState({ models: ['combo1'], configured: null });
   const [aiModel, setAiModel] = useState('combo1');
   const [copyMessage, setCopyMessage] = useState('');
   const abortRef = useRef(null);
+  const savedProfilesRef = useRef(savedProfiles);
+  savedProfilesRef.current = savedProfiles;
+  const onProfilesChangeRef = useRef(onProfilesChange);
+  onProfilesChangeRef.current = onProfilesChange;
 
-  // Sync activeInputData if user navigates from chart
+  const savedDefaultProfile = useMemo(
+    () => (Array.isArray(savedProfiles) ? savedProfiles.find((p) => p?.isDefaultSelf) || null : null),
+    [savedProfiles],
+  );
+
+  const defaultChartKey = useMemo(
+    () =>
+      tryBuildChartKey(savedDefaultProfile) ||
+      tryBuildChartKey(defaultProfileInput) ||
+      tryBuildChartKey(readLocalDefaultProfile(scopeKey)),
+    [savedDefaultProfile, defaultProfileInput, scopeKey],
+  );
+
+  // Sync from Lá số cá nhân (active chart, typed form draft, saved profiles, or history)
   useEffect(() => {
     if (activeInputData) {
-      setActiveBirthInput(activeInputData);
-      setEditorForm(buildEditorDefaults(activeInputData));
-      setShowEditor(false);
+      const norm = tryNormalizeCandidate(activeInputData);
+      if (norm) {
+        setActiveBirthInput(norm);
+        setEditorForm(buildEditorDefaults(norm, true));
+        setShowEditor(false);
+        return;
+      }
     }
-  }, [activeInputData]);
+    if (!activeBirthInput) {
+      const resolved = resolveBestAvailableBirthInput({
+        activeInputData: null,
+        formDraftData,
+        savedProfiles,
+        history,
+        scopeKey,
+      });
+      if (resolved) {
+        setActiveBirthInput(resolved);
+        setEditorForm(buildEditorDefaults(resolved, true));
+        setShowEditor(false);
+      }
+    }
+  }, [activeInputData, activeBirthInput, formDraftData, savedProfiles, history, scopeKey]);
 
-  // Load default birth profile from DB when authenticated & no active chart passed
+  // Load default birth profile from DB when authenticated
   useEffect(() => {
     let cancelled = false;
-    if (!isAuthenticated || activeInputData) return undefined;
+    if (!isAuthenticated) {
+      setDefaultProfileLoaded(true);
+      setDefaultProfileInput(readLocalDefaultProfile(scopeKey) || null);
+      return undefined;
+    }
+
+    setDefaultProfileLoaded(false);
+    const localDef = readLocalDefaultProfile(scopeKey);
+    if (localDef) {
+      setDefaultProfileInput(localDef);
+    }
+
     getDefaultTuviProfile()
       .then((res) => {
         if (cancelled) return;
-        if (res?.profile) {
-          writeLocalDefaultProfile(scopeKey, res.profile);
-          setActiveBirthInput((prev) => prev || res.profile);
-          setEditorForm(buildEditorDefaults(res.profile));
+        const normProf = res?.profile ? tryNormalizeCandidate(res.profile) : null;
+        if (normProf) {
+          writeLocalDefaultProfile(scopeKey, normProf);
+          setDefaultProfileInput(normProf);
+
+          const profKey = tryBuildChartKey(normProf);
+          const alreadyInSaved = savedProfilesRef.current.some(
+            (p) => tryBuildChartKey(p) === profKey,
+          );
+          if (!alreadyInSaved) {
+            try {
+              const hasDefaultInSaved = savedProfilesRef.current.some((p) => p?.isDefaultSelf);
+              const draft = extractProfileDraftFromInputData(normProf, {
+                isDefaultSelf: !hasDefaultInSaved,
+                relation: 'self',
+              });
+              const { profiles } = saveProfile(draft, undefined, scopeKey);
+              if (onProfilesChangeRef.current) onProfilesChangeRef.current(profiles);
+            } catch {
+              // Ignore local profile sync errors
+            }
+          }
+
+          setActiveBirthInput((prev) => prev || normProf);
           setShowEditor(false);
         }
       })
       .catch(() => {
         // Silent fallback to local profile
+      })
+      .finally(() => {
+        if (!cancelled) setDefaultProfileLoaded(true);
       });
+
     return () => {
       cancelled = true;
     };
-  }, [isAuthenticated, activeInputData, scopeKey]);
+  }, [isAuthenticated, scopeKey]);
+
+  // Open editor only after auth default profile & history finish loading with nothing found
+  useEffect(() => {
+    if (!activeBirthInput && (!isAuthenticated || (defaultProfileLoaded && !historyLoading))) {
+      setShowEditor(true);
+    }
+  }, [activeBirthInput, isAuthenticated, defaultProfileLoaded, historyLoading]);
 
   // Load AI config
   useEffect(() => {
@@ -561,13 +712,8 @@ export default function TuViAnnualPage({
     const cachedLocal = readLocalAnnualCache(scopeKey, chartKey, targetYear);
     if (cachedLocal?.aiResult) {
       setAiResult(cachedLocal.aiResult);
-      setAiMeta({
-        model: cachedLocal.aiModel || null,
-        generatedAt: cachedLocal.aiGeneratedAt || null,
-      });
     } else {
       setAiResult(null);
-      setAiMeta(null);
     }
     setServerRecordId(cachedLocal?.id || null);
 
@@ -581,13 +727,8 @@ export default function TuViAnnualPage({
         aiModel: cachedLocal?.aiModel || null,
         aiGeneratedAt: cachedLocal?.aiGeneratedAt || null,
       });
-      setSyncStatus('local');
-      setSyncMessage('Lưu tạm trên thiết bị (Đăng nhập để lưu DB dùng mọi nơi)');
       return undefined;
     }
-
-    setSyncStatus('syncing');
-    setSyncMessage('Đang đồng bộ dữ liệu năm...');
 
     (async () => {
       try {
@@ -598,7 +739,6 @@ export default function TuViAnnualPage({
           setServerRecordId(existing.id);
           if (existing.aiResult) {
             setAiResult(existing.aiResult);
-            setAiMeta({ model: existing.aiModel, generatedAt: existing.aiGeneratedAt });
           }
           // Refresh deterministic result only if formulaVersion upgraded
           if (existing.formulaVersion !== ANNUAL_FORMULA_VERSION) {
@@ -616,8 +756,6 @@ export default function TuViAnnualPage({
           } else {
             writeLocalAnnualCache(scopeKey, chartKey, targetYear, existing);
           }
-          setSyncStatus('synced');
-          setSyncMessage(`Đã lưu DB cho năm ${targetYear} · Dùng lại suốt năm`);
         } else {
           const createdRes = await upsertAnnualForecast({
             chartKey,
@@ -630,21 +768,21 @@ export default function TuViAnnualPage({
           if (createdRes?.forecast) {
             setServerRecordId(createdRes.forecast.id);
             writeLocalAnnualCache(scopeKey, chartKey, targetYear, createdRes.forecast);
+            if (!defaultChartKey) {
+              writeLocalDefaultProfile(scopeKey, forecast.birthProfile);
+              setDefaultProfileInput(forecast.birthProfile);
+            }
           }
-          setSyncStatus('synced');
-          setSyncMessage(`Đã lưu lá số năm ${targetYear} vào DB`);
         }
-      } catch (err) {
-        if (cancelled) return;
-        setSyncStatus('error');
-        setSyncMessage(err.message || 'Chưa đồng bộ được DB');
+      } catch {
+        // Keep local forecast & cache silently when network/DB is unavailable
       }
     })();
 
     return () => {
       cancelled = true;
     };
-  }, [forecast, targetYear, isAuthenticated, scopeKey]);
+  }, [forecast, targetYear, isAuthenticated, scopeKey, defaultChartKey]);
 
   const handleSelectProfile = useCallback((prof) => {
     if (!prof) return;
@@ -652,7 +790,7 @@ export default function TuViAnnualPage({
     try {
       const payload = profileToBirthInputPayload(prof);
       setActiveBirthInput(payload);
-      setEditorForm(buildEditorDefaults(payload));
+      setEditorForm(buildEditorDefaults(payload, Boolean(prof.isDefaultSelf)));
       setShowEditor(false);
     } catch (err) {
       setFormError(err.message || 'Không thể nạp hồ sơ này.');
@@ -678,11 +816,15 @@ export default function TuViAnnualPage({
         relation: editorForm.saveAsDefault ? 'self' : 'other',
       };
       const normalized = normalizeBirthInputForAnnual(draft);
+      const shouldBeDefault = Boolean(editorForm.saveAsDefault) || !defaultChartKey;
       setActiveBirthInput(normalized);
       setShowEditor(false);
 
-      if (editorForm.saveAsDefault) {
+      if (shouldBeDefault) {
+        draft.isDefaultSelf = true;
+        draft.relation = 'self';
         writeLocalDefaultProfile(scopeKey, normalized);
+        setDefaultProfileInput(normalized);
         const { profiles } = saveProfile(draft, undefined, scopeKey);
         if (onProfilesChange) onProfilesChange(profiles);
         if (isAuthenticated) {
@@ -699,6 +841,7 @@ export default function TuViAnnualPage({
     const bp = forecast.birthProfile;
     const payload = activeBirthInput || bp;
     writeLocalDefaultProfile(scopeKey, payload);
+    setDefaultProfileInput(payload);
     const draft = extractProfileDraftFromInputData(payload, {
       isDefaultSelf: true,
       relation: 'self',
@@ -708,7 +851,6 @@ export default function TuViAnnualPage({
     if (isAuthenticated) {
       try {
         await saveDefaultTuviProfile(payload);
-        setSyncMessage('Đã đặt làm lá số mặc định của tài khoản');
       } catch {
         // Keep local default
       }
@@ -774,9 +916,6 @@ export default function TuViAnnualPage({
       }
 
       setAiResult(parsed.data);
-      setAiMeta({ model: aiModel, generatedAt: new Date().toISOString() });
-      setSyncStatus('synced');
-      setSyncMessage(`Đã lưu luận giải AI năm ${forecast.targetYear} vào DB`);
       fetchQuota();
     } catch (err) {
       if (!abort.signal.aborted) {
@@ -793,7 +932,7 @@ export default function TuViAnnualPage({
     const prompt = buildAnnualAiPrompt(forecast);
     try {
       await navigator.clipboard.writeText(prompt);
-      setCopyMessage('Đã copy prompt 12 tháng — dán vào Gemini hoặc ChatGPT để xem miễn phí!');
+      setCopyMessage('Đã sao chép prompt — dán vào Gemini hoặc ChatGPT để xem luận giải.');
       setTimeout(() => setCopyMessage(''), 4000);
     } catch {
       setCopyMessage('Không copy tự động được. Vui lòng thử lại.');
@@ -846,6 +985,15 @@ export default function TuViAnnualPage({
   }, [forecast, selectedMonthData]);
 
   const activeChartKey = forecast?.chartKey || '';
+  const isCurrentDefault = Boolean(activeChartKey && defaultChartKey && activeChartKey === defaultChartKey);
+  const hasActiveInSaved = useMemo(
+    () =>
+      Boolean(activeChartKey) &&
+      savedProfiles.some((prof) => tryBuildChartKey(prof) === activeChartKey),
+    [savedProfiles, activeChartKey],
+  );
+  const isInitialHydrating =
+    !forecast && isAuthenticated && (!defaultProfileLoaded || historyLoading);
 
   return (
     <div className="tv-annual-page">
@@ -854,35 +1002,18 @@ export default function TuViAnnualPage({
         <div className="tv-annual-title-row">
           <div>
             <h2>
-              <span aria-hidden="true">📅</span> Tử Vi Cả Năm &amp; Biểu Đồ 12 Tháng
+              <span aria-hidden="true">📅</span> {forecast ? `Tử Vi Năm ${forecast.targetYear}` : 'Tử Vi Cả Năm'}
             </h2>
             <p className="tv-annual-subtitle">
-              Hôm nay là <strong>Ngày {currentLunar.lunarDay} Tháng {currentLunar.lunarMonth} Âm lịch{currentLunar.isLeapMonth ? ' (Nhuận)' : ''}</strong> · Năm {currentLunar.yearCanChi} ({currentLunar.lunarYear})
+              Hôm nay: <strong>Ngày {currentLunar.lunarDay} tháng {currentLunar.lunarMonth}{currentLunar.isLeapMonth ? ' nhuận' : ''} Âm lịch</strong> · Năm {currentLunar.yearCanChi} ({currentLunar.lunarYear})
             </p>
-          </div>
-          <div className="tv-annual-sync-badges">
-            {activeChartKey && (
-              <span className="tv-annual-pill-badge" title="Mã định danh lá số theo ngày giờ sinh & giới tính">
-                🪪 {activeChartKey}
-              </span>
-            )}
-            {syncMessage && (
-              <span className={`tv-annual-pill-badge ${syncStatus === 'synced' ? 'is-synced' : ''}`}>
-                {syncStatus === 'synced' ? '☁️' : syncStatus === 'syncing' ? '⏳' : '💾'} {syncMessage}
-              </span>
-            )}
           </div>
         </div>
 
         <div className="tv-annual-controls-bar">
           <div className="tv-annual-profile-pills">
             {savedProfiles.map((prof) => {
-              let profKey = '';
-              try {
-                profKey = buildChartKey(profileToBirthInputPayload(prof));
-              } catch {
-                profKey = '';
-              }
+              const profKey = tryBuildChartKey(prof);
               const isAct = profKey && profKey === activeChartKey;
               return (
                 <button
@@ -896,19 +1027,34 @@ export default function TuViAnnualPage({
                 </button>
               );
             })}
-            <button
-              type="button"
-              className="tv-annual-action-btn"
-              onClick={() => setShowEditor((v) => !v)}
-            >
-              {showEditor ? 'Đóng chỉnh sửa' : '✏️ Nhập / Đổi ngày sinh'}
-            </button>
+            {forecast && !hasActiveInSaved && (
+              <span className="tv-annual-profile-chip is-active">
+                <span>{isCurrentDefault ? '⭐' : '👤'}</span>
+                <span>{forecast.birthProfile.name}</span>
+              </span>
+            )}
             {forecast && (
               <button
                 type="button"
                 className="tv-annual-action-btn"
+                onClick={() => {
+                  setShowEditor((v) => {
+                    const next = !v;
+                    if (next) {
+                      setEditorForm(buildEditorDefaults(activeBirthInput, isCurrentDefault || !defaultChartKey));
+                    }
+                    return next;
+                  });
+                }}
+              >
+                {showEditor ? 'Đóng' : '✏️ Đổi ngày sinh'}
+              </button>
+            )}
+            {forecast && !isCurrentDefault && (
+              <button
+                type="button"
+                className="tv-annual-action-btn"
                 onClick={handleSetCurrentAsDefault}
-                title="Đặt lá số này làm mặc định cho tài khoản của bạn"
               >
                 ⭐ Đặt làm mặc định
               </button>
@@ -926,6 +1072,18 @@ export default function TuViAnnualPage({
                 {yr}
               </button>
             ))}
+            {Math.abs(targetYear - currentLunar.lunarYear) > 1 && (
+              <button
+                type="button"
+                className="tv-annual-year-btn"
+                onClick={() => {
+                  setTargetYear(currentLunar.lunarYear);
+                  setSelectedMonth(currentLunar.lunarMonth);
+                }}
+              >
+                Về năm nay
+              </button>
+            )}
             <select
               className="tv-annual-year-select"
               aria-label="Chọn năm xem"
@@ -950,11 +1108,11 @@ export default function TuViAnnualPage({
                   type="text"
                   value={editorForm.name}
                   onChange={(e) => setEditorForm((f) => ({ ...f, name: e.target.value }))}
-                  placeholder="Tên đương số"
+                  placeholder="Nhập họ tên..."
                 />
               </label>
               <label className="tv-annual-field">
-                Giới tính (bắt buộc định danh)
+                Giới tính
                 <select
                   value={editorForm.gender}
                   onChange={(e) => setEditorForm((f) => ({ ...f, gender: Number(e.target.value) }))}
@@ -1004,7 +1162,7 @@ export default function TuViAnnualPage({
                 />
               </label>
               <label className="tv-annual-field">
-                Giờ sinh (12 canh giờ)
+                Giờ sinh
                 <select
                   value={editorForm.hourValue}
                   onChange={(e) => setEditorForm((f) => ({ ...f, hourValue: Number(e.target.value) }))}
@@ -1042,10 +1200,10 @@ export default function TuViAnnualPage({
                   checked={editorForm.saveAsDefault}
                   onChange={(e) => setEditorForm((f) => ({ ...f, saveAsDefault: e.target.checked }))}
                 />
-                Lưu làm lá số mặc định của tôi
+                Lưu làm lá số mặc định
               </label>
               <button type="submit" className="tv-annual-action-btn is-primary">
-                Tính Tử Vi 12 Tháng
+                Xem Tử Vi 12 Tháng
               </button>
             </div>
           </form>
@@ -1058,33 +1216,28 @@ export default function TuViAnnualPage({
         </section>
       )}
 
-      {!forecast && !forecastBundle?.error && (
-        <section className="tv-annual-card tv-annual-empty-prompt">
-          <p>Nhập ngày sinh, giờ sinh và giới tính ở phía trên để xem biểu đồ Tử Vi 12 tháng.</p>
+      {isInitialHydrating && (
+        <section className="tv-annual-card tv-annual-empty-prompt" role="status">
+          <p>Đang tải lá số của bạn...</p>
         </section>
       )}
 
       {forecast && (
         <>
           {/* ===== 2. TIÊU ĐIỂM THÁNG HIỆN TẠI & THÁNG TIẾP THEO ===== */}
-          {spotlight ? (
+          {spotlight && (
             <section className="tv-annual-card" aria-label="Lời khuyên tháng hiện tại và tháng tiếp theo">
               <div className="tv-annual-section-head">
-                <div>
-                  <h3>
-                    <span aria-hidden="true">🎯</span> Tháng Hiện Tại &amp; Tháng Tiếp Theo
-                  </h3>
-                  <p className="tv-annual-section-sub">
-                    Theo dõi nhanh việc nên ưu tiên và việc cần hạn chế / tránh né trong tháng này &amp; chuẩn bị cho tháng tới
-                  </p>
-                </div>
+                <h3>
+                  <span aria-hidden="true">🎯</span> Tháng Hiện Tại &amp; Tháng Tiếp Theo
+                </h3>
               </div>
 
               <div className="tv-spotlight-grid">
                 {[
                   {
                     key: 'curr',
-                    kicker: '📍 Tháng hiện tại (Đang diễn ra)',
+                    kicker: '📍 Tháng hiện tại',
                     data: spotlight.currentMonthData,
                     yr: currentLunar.lunarYear,
                     isCurrent: true,
@@ -1093,8 +1246,8 @@ export default function TuViAnnualPage({
                   {
                     key: 'next',
                     kicker: spotlight.nextMonthCrossesYear
-                      ? `⏭️ Tháng tiếp theo (Sang năm ${currentLunar.nextMonth.lunarYear})`
-                      : '⏭️ Tháng tiếp theo (Chuẩn bị trước)',
+                      ? `⏭️ Tháng tiếp theo · Năm ${currentLunar.nextMonth.lunarYear}`
+                      : '⏭️ Tháng tiếp theo',
                     data: spotlight.nextMonthData,
                     yr: currentLunar.nextMonth.lunarYear,
                     isCurrent: false,
@@ -1122,7 +1275,6 @@ export default function TuViAnnualPage({
                           {data.scores100.overall}
                           <span>/100</span>
                         </div>
-                        <div className="tv-spotlight-meta">{data.tierLabel}</div>
                       </div>
                     </div>
 
@@ -1158,29 +1310,6 @@ export default function TuViAnnualPage({
                 ))}
               </div>
             </section>
-          ) : (
-            <section className="tv-annual-card">
-              <div className="tv-annual-section-head">
-                <div>
-                  <h3>
-                    <span aria-hidden="true">🎯</span> Bạn đang xem năm {targetYear}
-                  </h3>
-                  <p className="tv-annual-section-sub">
-                    Chuyển về năm {currentLunar.lunarYear} để xem tiêu điểm Tháng {currentLunar.lunarMonth} Âm lịch hiện tại và tháng kế tiếp.
-                  </p>
-                </div>
-                <button
-                  type="button"
-                  className="tv-annual-action-btn is-primary"
-                  onClick={() => {
-                    setTargetYear(currentLunar.lunarYear);
-                    setSelectedMonth(currentLunar.lunarMonth);
-                  }}
-                >
-                  Về Tháng {currentLunar.lunarMonth}/{currentLunar.lunarYear} hiện tại
-                </button>
-              </div>
-            </section>
           )}
 
           {/* ===== 3. TỔNG QUAN CẢ NĂM & AI ENRICHMENT ===== */}
@@ -1191,7 +1320,7 @@ export default function TuViAnnualPage({
                   <span aria-hidden="true">🏛️</span> Tổng Quan Năm {forecast.targetYear} ({forecast.yearCanChi})
                 </h3>
                 <p className="tv-annual-section-sub">
-                  {forecast.birthProfile.name} · {forecast.age} tuổi âm · Lưu Niên Đẩu Quân khởi T1 tại cung {forecast.douJunChiName}
+                  {forecast.birthProfile.name} · {forecast.birthProfile.gender === 0 ? 'Nữ' : 'Nam'} · {forecast.age} tuổi âm
                 </p>
               </div>
             </div>
@@ -1202,7 +1331,7 @@ export default function TuViAnnualPage({
                   <div>
                     <div className="tv-annual-big-num">
                       {forecast.annualOverallScore100}
-                      <span> / 100 điểm ({forecast.annualOverallStars}★)</span>
+                      <span>/100</span>
                     </div>
                   </div>
                   <span className={`tv-posture-pill is-${forecast.annualPosture}`}>
@@ -1224,6 +1353,9 @@ export default function TuViAnnualPage({
                       ⛰️ {forecast.activeDaXian.label}
                     </span>
                   )}
+                  <span className="tv-annual-meta-tag">
+                    🌙 Đẩu Quân: <strong>T1 tại {forecast.douJunChiName}</strong>
+                  </span>
                   {forecast.leapMonthNumber > 0 && (
                     <span className="tv-annual-meta-tag">
                       🌓 Năm có tháng {forecast.leapMonthNumber} nhuận
@@ -1249,7 +1381,7 @@ export default function TuViAnnualPage({
 
               <div className="tv-annual-peaks-panel">
                 <div className="tv-annual-rank-box">
-                  <h4>🌟 Top 3 Tháng Thuận Lợi Nhất</h4>
+                  <h4>🌟 Tháng thuận lợi nhất</h4>
                   <div className="tv-annual-rank-pills">
                     {forecast.topMonths.map((m) => (
                       <button
@@ -1258,14 +1390,14 @@ export default function TuViAnnualPage({
                         className="tv-annual-rank-pill"
                         onClick={() => setSelectedMonth(m.month)}
                       >
-                        🚀 T{m.month} ({m.scores100.overall}đ · {m.canChiMonth})
+                        🚀 Tháng {m.month} · {m.scores100.overall}đ
                       </button>
                     ))}
                   </div>
                 </div>
 
                 <div className="tv-annual-rank-box">
-                  <h4>🛡️ Top 3 Tháng Cần Thận Trọng / Giữ Nhịp</h4>
+                  <h4>🛡️ Tháng cần thận trọng</h4>
                   <div className="tv-annual-rank-pills">
                     {forecast.cautionMonths.map((m) => (
                       <button
@@ -1274,7 +1406,7 @@ export default function TuViAnnualPage({
                         className="tv-annual-rank-pill"
                         onClick={() => setSelectedMonth(m.month)}
                       >
-                        ⚠️ T{m.month} ({m.scores100.overall}đ · {m.canChiMonth})
+                        ⚠️ Tháng {m.month} · {m.scores100.overall}đ
                       </button>
                     ))}
                   </div>
@@ -1282,20 +1414,20 @@ export default function TuViAnnualPage({
               </div>
             </div>
 
-            {/* AI Annual Summary Cache Box */}
+            {/* AI Annual Summary */}
             <div className="tv-annual-ai-box">
               <div className="tv-annual-ai-head">
                 <div>
                   <strong>
-                    <span aria-hidden="true">✨</span> Phân Tích Chuyên Sâu Cả Năm Bằng AI (Cache DB dùng lại suốt năm)
+                    <span aria-hidden="true">✨</span> Luận Giải Chuyên Sâu Cả Năm Bằng AI
                   </strong>
-                  <div style={{ fontSize: '0.82rem', color: 'var(--text-secondary)', marginTop: 2 }}>
-                    {aiResult
-                      ? `Đã lưu luận giải AI${aiMeta?.model ? ` (${aiMeta.model})` : ''} · Không tốn thêm lượt khi xem lại.`
-                      : isAuthenticated
-                        ? `Chỉ tốn 1 lượt (${remaining} lượt còn lại · ${planLabel}) để AI tổng hợp cho cả 12 tháng.`
-                        : 'Đăng nhập để dùng AI luận giải và lưu DB cả năm, hoặc copy prompt miễn phí sang Gemini.'}
-                  </div>
+                  {!aiResult && (
+                    <div style={{ fontSize: '0.82rem', color: 'var(--text-secondary)', marginTop: 2 }}>
+                      {isAuthenticated
+                        ? `Tổng hợp vận trình và lời khuyên hành động cho 12 tháng (${remaining} lượt còn lại · ${planLabel}).`
+                        : 'Đăng nhập để luận giải tự động bằng AI, hoặc sao chép prompt để hỏi Gemini / ChatGPT.'}
+                    </div>
+                  )}
                 </div>
                 <div className="tv-annual-ai-actions">
                   {aiConfig.models.length > 1 && (
@@ -1320,19 +1452,19 @@ export default function TuViAnnualPage({
                     disabled={aiBusy}
                   >
                     {aiBusy
-                      ? 'Đang phân tích 12 tháng...'
+                      ? 'Đang luận giải...'
                       : aiResult
-                        ? '🔄 Tạo lại luận giải AI (1 lượt)'
+                        ? '🔄 Luận giải lại'
                         : isAuthenticated
-                          ? '✨ Phân tích AI cả năm (1 lượt)'
-                          : '🔑 Đăng nhập để chạy AI'}
+                          ? '✨ Luận giải AI'
+                          : '🔑 Đăng nhập để dùng AI'}
                   </button>
                   <button
                     type="button"
                     className="tv-annual-action-btn"
                     onClick={handleCopyPrompt}
                   >
-                    📋 Copy Prompt Gemini (Miễn phí)
+                    📋 Sao chép Prompt
                   </button>
                 </div>
               </div>
@@ -1389,14 +1521,9 @@ export default function TuViAnnualPage({
           {/* ===== 4. BIỂU ĐỒ 12 THÁNG TƯƠNG TÁC ===== */}
           <section className="tv-annual-card" aria-label="Biểu đồ 12 tháng">
             <div className="tv-annual-section-head">
-              <div>
-                <h3>
-                  <span aria-hidden="true">📈</span> Biểu Đồ Vận Trình 12 Tháng Năm {forecast.targetYear}
-                </h3>
-                <p className="tv-annual-section-sub">
-                  Bấm vào từng tháng trên biểu đồ để xem chi tiết việc nên làm &amp; hạn chế của tháng đó
-                </p>
-              </div>
+              <h3>
+                <span aria-hidden="true">📈</span> Biểu Đồ Vận Trình 12 Tháng
+              </h3>
               <div className="tv-annual-series-bar" role="group" aria-label="Bật tắt trục chỉ số">
                 {ANNUAL_SERIES.map((s) => {
                   const on = visibleSeries.includes(s.id);
@@ -1438,18 +1565,13 @@ export default function TuViAnnualPage({
           {/* ===== 5. LƯỚI 12 THÁNG & CHI TIẾT THÁNG ĐANG CHỌN ===== */}
           <section className="tv-annual-card" aria-label="Lưới 12 tháng và chi tiết tháng">
             <div className="tv-annual-section-head">
-              <div>
-                <h3>
-                  <span aria-hidden="true">🗓️</span> Chi Tiết Từng Tháng Âm Lịch (T1 – T12)
-                </h3>
-                <p className="tv-annual-section-sub">
-                  Chọn một tháng bên dưới để xem điểm 6 phương diện, Tứ Hóa và hướng dẫn hành động
-                </p>
-              </div>
+              <h3>
+                <span aria-hidden="true">🗓️</span> Chi Tiết 12 Tháng Âm Lịch
+              </h3>
               <div className="tv-annual-color-legend" aria-label="Chú thích màu sắc tháng">
-                <span className="tv-legend-pill is-expand">🟢 Cát (≥75đ)</span>
-                <span className="tv-legend-pill is-steady">🟡 Bình hòa (55–74đ)</span>
-                <span className="tv-legend-pill is-defend">🔴 Hung / Hạn chế (&lt;55đ)</span>
+                <span className="tv-legend-pill is-expand">🟢 Cát</span>
+                <span className="tv-legend-pill is-steady">🟡 Bình hòa</span>
+                <span className="tv-legend-pill is-defend">🔴 Hung</span>
               </div>
             </div>
 
@@ -1497,7 +1619,7 @@ export default function TuViAnnualPage({
                     <h4 style={{ fontSize: '1.18rem', color: 'var(--text-primary)' }}>
                       Tháng {selectedMonthData.month} Âm lịch ({selectedMonthData.canChiMonth}) ·{' '}
                       <span style={{ color: selectedMonthData.tierColor }}>
-                        {selectedMonthData.scores100.overall}/100 ({selectedMonthData.tierLabel})
+                        {selectedMonthData.scores100.overall}/100
                       </span>
                     </h4>
                     <p className="tv-spotlight-meta">
