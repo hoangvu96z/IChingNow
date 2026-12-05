@@ -1,0 +1,777 @@
+/* ============================================================================
+ * TuViAnnualPage.css — Trang Tử Vi Cả Năm & Biểu Đồ 12 Tháng
+ * Kế thừa các biến màu Light/Dark của TuViNow
+ * ============================================================================ */
+
+.tv-annual-page {
+  width: 100%;
+  max-width: 1120px;
+  margin: 0 auto 48px;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.tv-annual-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-lg);
+  padding: 20px;
+  box-shadow: var(--shadow-card);
+}
+
+/* ─── Header & Profile Bar ────────────────────────────────────────────────── */
+.tv-annual-topbar {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.tv-annual-title-row {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 12px;
+}
+
+.tv-annual-title-row h2 {
+  font-family: var(--font-serif);
+  font-size: 1.6rem;
+  font-weight: 700;
+  color: var(--text-primary);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.tv-annual-subtitle {
+  margin-top: 4px;
+  color: var(--text-secondary);
+  font-size: 0.92rem;
+}
+
+.tv-annual-sync-badges {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.tv-annual-pill-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 11px;
+  border-radius: 999px;
+  font-size: 0.78rem;
+  font-weight: 600;
+  border: 1px solid var(--border-subtle);
+  background: var(--bg-secondary);
+  color: var(--text-secondary);
+}
+
+.tv-annual-pill-badge.is-synced {
+  border-color: rgba(16, 185, 129, 0.35);
+  background: rgba(16, 185, 129, 0.12);
+  color: #047857;
+}
+
+[data-theme="dark"] .tv-annual-pill-badge.is-synced {
+  color: #6ee7b7;
+}
+
+.tv-annual-controls-bar {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  padding-top: 12px;
+  border-top: 1px dashed var(--border-subtle);
+}
+
+.tv-annual-profile-pills {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.tv-annual-profile-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 12px;
+  border-radius: 999px;
+  border: 1px solid var(--border-subtle);
+  background: var(--bg-secondary);
+  color: var(--text-secondary);
+  font-size: 0.84rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.16s ease;
+}
+
+.tv-annual-profile-chip:hover {
+  border-color: var(--accent-gold);
+  color: var(--text-primary);
+}
+
+.tv-annual-profile-chip.is-active {
+  background: var(--accent-gold-dim);
+  border-color: var(--border-gold);
+  color: var(--accent-gold-bright);
+}
+
+.tv-annual-year-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.tv-annual-year-btn,
+.tv-annual-action-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 7px 13px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border-subtle);
+  background: var(--bg-secondary);
+  color: var(--text-primary);
+  font-size: 0.85rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.16s ease;
+}
+
+.tv-annual-year-btn.is-active {
+  background: var(--accent-purple-dim);
+  border-color: var(--border-purple);
+  color: var(--accent-purple);
+}
+
+.tv-annual-action-btn.is-primary {
+  background: var(--btn-submit-bg);
+  color: var(--btn-submit-color);
+  border-color: transparent;
+}
+
+.tv-annual-action-btn:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.tv-annual-year-select {
+  padding: 7px 10px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border-subtle);
+  background: var(--bg-input);
+  color: var(--text-primary);
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+
+/* ─── Inline Birth Editor Form ────────────────────────────────────────────── */
+.tv-annual-birth-editor {
+  margin-top: 10px;
+  padding: 16px;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border-gold);
+  background: var(--bg-secondary);
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.tv-annual-birth-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 10px;
+}
+
+.tv-annual-field {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  font-size: 0.82rem;
+  color: var(--text-secondary);
+  font-weight: 600;
+}
+
+.tv-annual-field input,
+.tv-annual-field select {
+  padding: 8px 10px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border-subtle);
+  background: var(--bg-input);
+  color: var(--text-primary);
+  font-size: 0.9rem;
+}
+
+.tv-annual-editor-footer {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+}
+
+.tv-annual-checkbox-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.86rem;
+  color: var(--text-primary);
+  cursor: pointer;
+}
+
+/* ─── Spotlight: Tháng Hiện Tại & Tháng Tiếp Theo ─────────────────────────── */
+.tv-annual-section-head {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 14px;
+}
+
+.tv-annual-section-head h3 {
+  font-family: var(--font-serif);
+  font-size: 1.3rem;
+  font-weight: 700;
+  color: var(--text-primary);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.tv-annual-section-sub {
+  font-size: 0.85rem;
+  color: var(--text-secondary);
+}
+
+.tv-spotlight-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.tv-spotlight-card {
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border-subtle);
+  background: var(--bg-secondary);
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.tv-spotlight-card.is-current {
+  border-color: var(--border-gold);
+  box-shadow: var(--shadow-glow-gold);
+}
+
+.tv-spotlight-card-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 10px;
+}
+
+.tv-spotlight-kicker {
+  display: inline-block;
+  font-size: 0.75rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--accent-gold);
+  margin-bottom: 3px;
+}
+
+.tv-spotlight-card h4 {
+  font-size: 1.08rem;
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
+.tv-spotlight-meta {
+  font-size: 0.82rem;
+  color: var(--text-secondary);
+  margin-top: 2px;
+}
+
+.tv-spotlight-score-box {
+  text-align: right;
+  flex-shrink: 0;
+}
+
+.tv-spotlight-score-num {
+  font-size: 1.35rem;
+  font-weight: 800;
+  color: var(--text-primary);
+}
+
+.tv-spotlight-score-num span {
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--text-muted);
+}
+
+.tv-posture-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-size: 0.78rem;
+  font-weight: 700;
+  width: fit-content;
+}
+
+.tv-posture-pill.is-expand {
+  background: rgba(16, 185, 129, 0.14);
+  color: #047857;
+}
+
+.tv-posture-pill.is-steady {
+  background: rgba(245, 158, 11, 0.14);
+  color: #b45309;
+}
+
+.tv-posture-pill.is-defend {
+  background: rgba(239, 68, 68, 0.14);
+  color: #b91c1c;
+}
+
+[data-theme="dark"] .tv-posture-pill.is-expand { color: #6ee7b7; }
+[data-theme="dark"] .tv-posture-pill.is-steady { color: #fcd34d; }
+[data-theme="dark"] .tv-posture-pill.is-defend { color: #fda4af; }
+
+.tv-guidance-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.tv-guidance-block-title {
+  font-size: 0.82rem;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.tv-guidance-block-title.is-do {
+  color: #15803d;
+}
+
+.tv-guidance-block-title.is-avoid {
+  color: #b91c1c;
+}
+
+[data-theme="dark"] .tv-guidance-block-title.is-do { color: #86efac; }
+[data-theme="dark"] .tv-guidance-block-title.is-avoid { color: #fca5a5; }
+
+.tv-guidance-item {
+  padding: 9px 11px;
+  border-radius: var(--radius-sm);
+  background: var(--bg-card);
+  border-left: 3px solid var(--border-subtle);
+  font-size: 0.85rem;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.tv-guidance-item.is-do {
+  border-left-color: #10b981;
+}
+
+.tv-guidance-item.is-avoid {
+  border-left-color: #ef4444;
+}
+
+.tv-guidance-item strong {
+  color: var(--text-primary);
+  font-size: 0.87rem;
+}
+
+.tv-guidance-item p {
+  color: var(--text-secondary);
+  line-height: 1.42;
+}
+
+.tv-guidance-evidence {
+  font-size: 0.76rem;
+  color: var(--text-muted);
+  font-style: italic;
+}
+
+/* ─── Annual Overview Hero ────────────────────────────────────────────────── */
+.tv-annual-hero-grid {
+  display: grid;
+  grid-template-columns: 1.2fr 1fr;
+  gap: 16px;
+}
+
+.tv-annual-score-panel {
+  padding: 16px;
+  border-radius: var(--radius-md);
+  background: var(--bg-secondary);
+  border: 1px solid var(--border-subtle);
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.tv-annual-big-score-row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.tv-annual-big-num {
+  font-size: 2.2rem;
+  font-weight: 800;
+  color: var(--text-primary);
+  line-height: 1;
+}
+
+.tv-annual-big-num span {
+  font-size: 0.95rem;
+  font-weight: 600;
+  color: var(--text-muted);
+}
+
+.tv-annual-meta-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.tv-annual-meta-tag {
+  padding: 4px 10px;
+  border-radius: var(--radius-sm);
+  background: var(--bg-card);
+  border: 1px solid var(--border-subtle);
+  font-size: 0.8rem;
+  color: var(--text-secondary);
+}
+
+.tv-annual-peaks-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.tv-annual-rank-box {
+  padding: 12px 14px;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border-subtle);
+  background: var(--bg-secondary);
+}
+
+.tv-annual-rank-box h4 {
+  font-size: 0.9rem;
+  font-weight: 700;
+  color: var(--text-primary);
+  margin-bottom: 8px;
+}
+
+.tv-annual-rank-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+}
+
+.tv-annual-rank-pill {
+  padding: 5px 10px;
+  border-radius: 999px;
+  border: 1px solid var(--border-subtle);
+  background: var(--bg-card);
+  color: var(--text-primary);
+  font-size: 0.8rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: transform 0.12s ease, border-color 0.12s ease;
+}
+
+.tv-annual-rank-pill:hover {
+  transform: translateY(-1px);
+  border-color: var(--accent-gold);
+}
+
+/* ─── AI Enrichment Box ───────────────────────────────────────────────────── */
+.tv-annual-ai-box {
+  margin-top: 16px;
+  padding: 16px;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border-purple);
+  background: var(--accent-purple-dim);
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.tv-annual-ai-head {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+}
+
+.tv-annual-ai-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.tv-annual-ai-cols {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.tv-annual-ai-list {
+  padding: 12px;
+  border-radius: var(--radius-sm);
+  background: var(--bg-card);
+  border: 1px solid var(--border-subtle);
+}
+
+.tv-annual-ai-list h5 {
+  font-size: 0.88rem;
+  margin-bottom: 6px;
+  color: var(--text-primary);
+}
+
+.tv-annual-ai-list ul {
+  padding-left: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  font-size: 0.85rem;
+  color: var(--text-secondary);
+}
+
+/* ─── 12-Month SVG Chart ──────────────────────────────────────────────────── */
+.tv-annual-svg-wrap {
+  width: 100%;
+  overflow-x: auto;
+}
+
+.tv-annual-svg {
+  width: 100%;
+  min-width: 580px;
+  height: auto;
+  display: block;
+}
+
+/* ─── 12-Month Grid + Selected Month Detail ───────────────────────────────── */
+.tv-months-heatmap-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 10px;
+  margin-bottom: 18px;
+}
+
+.tv-month-tile {
+  text-align: left;
+  padding: 11px 12px;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border-subtle);
+  background: var(--bg-secondary);
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  transition: all 0.15s ease;
+}
+
+.tv-month-tile:hover {
+  border-color: var(--accent-gold);
+  transform: translateY(-1px);
+}
+
+.tv-month-tile.is-selected {
+  border: 2px solid var(--accent-purple);
+  background: var(--bg-card);
+  box-shadow: var(--shadow-glow-purple);
+}
+
+.tv-month-tile.is-current-lunar {
+  border-color: var(--border-gold);
+}
+
+.tv-month-tile-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 6px;
+}
+
+.tv-month-tile-title {
+  font-weight: 700;
+  font-size: 0.92rem;
+  color: var(--text-primary);
+}
+
+.tv-month-tile-score {
+  font-weight: 800;
+  font-size: 0.88rem;
+  color: var(--text-primary);
+}
+
+.tv-month-tile-meta {
+  font-size: 0.77rem;
+  color: var(--text-secondary);
+}
+
+.tv-month-tile-flags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+.tv-mini-flag {
+  font-size: 0.7rem;
+  font-weight: 700;
+  padding: 2px 6px;
+  border-radius: 999px;
+  background: var(--bg-card);
+  border: 1px solid var(--border-subtle);
+  color: var(--text-secondary);
+}
+
+.tv-mini-flag.is-now {
+  background: var(--accent-gold-dim);
+  border-color: var(--border-gold);
+  color: var(--accent-gold-bright);
+}
+
+.tv-mini-flag.is-warn {
+  background: rgba(239, 68, 68, 0.14);
+  border-color: rgba(239, 68, 68, 0.35);
+  color: #b91c1c;
+}
+
+[data-theme="dark"] .tv-mini-flag.is-warn { color: #fda4af; }
+
+.tv-month-detail-panel {
+  padding: 18px;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border-subtle);
+  background: var(--bg-secondary);
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.tv-month-detail-head {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 12px;
+}
+
+.tv-month-detail-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.tv-axis-bars-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+  gap: 10px;
+}
+
+.tv-axis-bar-card {
+  padding: 10px 12px;
+  border-radius: var(--radius-sm);
+  background: var(--bg-card);
+  border: 1px solid var(--border-subtle);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.tv-axis-bar-top {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+.tv-axis-track {
+  height: 7px;
+  border-radius: 999px;
+  background: var(--bg-secondary);
+  overflow: hidden;
+}
+
+.tv-axis-fill {
+  height: 100%;
+  border-radius: 999px;
+}
+
+.tv-guidance-two-cols {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.tv-sihua-strip {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.tv-sihua-chip {
+  padding: 5px 10px;
+  border-radius: var(--radius-sm);
+  background: var(--bg-card);
+  border: 1px solid var(--border-subtle);
+  font-size: 0.8rem;
+  color: var(--text-secondary);
+}
+
+.tv-annual-empty-prompt {
+  text-align: center;
+  padding: 28px 18px;
+  color: var(--text-secondary);
+}
+
+@media (max-width: 900px) {
+  .tv-spotlight-grid,
+  .tv-annual-hero-grid,
+  .tv-annual-ai-cols,
+  .tv-guidance-two-cols {
+    grid-template-columns: 1fr;
+  }
+
+  .tv-months-heatmap-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 600px) {
+  .tv-annual-card {
+    padding: 14px;
+  }
+
+  .tv-months-heatmap-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}

@@ -9,6 +9,7 @@ import TuViOverviewDashboard from './components/TuViOverviewDashboard.jsx';
 import TuViAiPanel from './components/TuViAiPanel.jsx';
 import HopHonPage from './components/HopHonPage.jsx';
 import HuyenKhongPage from './components/HuyenKhongPage.jsx';
+import TuViAnnualPage from './components/TuViAnnualPage.jsx';
 import { useReadingsApi } from './hooks/useReadingsApi';
 import { getHistoryRestoreError } from './utils/historyRestore.js';
 import TuViHistoryModal from './components/TuViHistoryModal.jsx';
@@ -171,6 +172,7 @@ function ReadingSession({
 function resolvePageFromHash(hash = '') {
   if (hash === '#hop-hon') return 'hop-hon';
   if (hash === '#huyen-khong') return 'huyen-khong';
+  if (hash === '#van-han-nam') return 'van-han-nam';
   return 'la-so';
 }
 
@@ -607,6 +609,39 @@ export default function App() {
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }, []);
 
+  const handleOpenMonthInChart = useCallback((birthInput, targetViewYear, targetLunarMonth) => {
+    if (!birthInput) return;
+    try {
+      const canIdx = ((Number(targetViewYear) - 4) % 10 + 10) % 10;
+      const chiIdx = ((Number(targetViewYear) - 4) % 12 + 12) % 12;
+      const payload = {
+        ...birthInput,
+        viewYear: Number(targetViewYear),
+        namXem: Number(targetViewYear),
+        viewYearCanIndex: canIdx,
+        viewYearChiIndex: chiIdx,
+      };
+      const nextChart = anLaSoTuVi(payload);
+      const natalBase = computePureNatalChart(payload, nextChart);
+      natalChartResultRef.current = natalBase;
+      inputDataRef.current = payload;
+      setInputData(payload);
+      setChartResult(nextChart);
+      setYunxianState({
+        mode: 'liuyue',
+        daXianChiIndex: null,
+        viewYear: Number(targetViewYear),
+        lunarMonth: Number(targetLunarMonth) || 1,
+      });
+      setShowForm(false);
+      window.location.hash = 'la-so';
+      setPage('la-so');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    } catch (err) {
+      setHistoryActionError(err.message || 'Không thể mở tháng đã chọn trên lá số.');
+    }
+  }, []);
+
   const handleUpsertLifeEvent = useCallback((eventInput) => {
     if (!eventInput) return;
     const normalizedEvent = normalizeLifeEvent(eventInput);
@@ -798,6 +833,7 @@ export default function App() {
       <main className="app-content">
         <nav className="tuvi-page-nav" aria-label="Chức năng Tử Vi">
           <a href="#la-so" aria-current={page === 'la-so' ? 'page' : undefined}>Lá số cá nhân</a>
+          <a href="#van-han-nam" aria-current={page === 'van-han-nam' ? 'page' : undefined}>📅 Tử Vi Năm</a>
           <a href="#hop-hon" aria-current={page === 'hop-hon' ? 'page' : undefined}>♡ Hợp hôn</a>
           <a href="#huyen-khong" aria-current={page === 'huyen-khong' ? 'page' : undefined}>🧭 Huyền Không</a>
         </nav>
@@ -807,6 +843,17 @@ export default function App() {
           </div>
         )}
         <HistoryLoadErrorNotice error={historyError} onRetry={loadHistory} />
+        {page === 'van-han-nam' && (
+          <TuViAnnualPage
+            savedProfiles={savedProfiles}
+            activeInputData={inputData}
+            onProfilesChange={handleProfilesChange}
+            onOpenMonthInChart={handleOpenMonthInChart}
+            isAuthenticated={isAuthenticated}
+            user={user}
+            onLogin={login}
+          />
+        )}
         {page === 'hop-hon' && <HopHonPage />}
         {page === 'huyen-khong' && <HuyenKhongPage savedProfiles={savedProfiles} />}
         {page === 'la-so' && showForm && !chartResult && (
@@ -874,6 +921,18 @@ export default function App() {
                   isAuthenticated={isAuthenticated}
                   compact
                 />
+                <button
+                  type="button"
+                  className="tuvi-rectify-hour-btn"
+                  onClick={() => {
+                    window.location.hash = 'van-han-nam';
+                    setPage('van-han-nam');
+                    window.scrollTo({ top: 0, behavior: 'smooth' });
+                  }}
+                  title="Xem biểu đồ 12 tháng, việc nên làm & hạn chế theo từng tháng trong năm"
+                >
+                  <span aria-hidden="true">📅</span> Vận hạn 12 tháng
+                </button>
                 {/* Nút kết hợp Kinh Dịch */}
                 <button
                   type="button"

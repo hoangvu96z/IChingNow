@@ -322,12 +322,24 @@ export function buildYunxianOverlay(chart, options = {}) {
   }
   const luuNienPalaceMap = luuNienChiIndex !== null ? getLuuNienPalaceNames(luuNienChiIndex) : {};
 
-  // 3. Xác định Lưu Nguyệt (khởi từ cung Lưu Niên Đẩu Quân hoặc theo Địa Chi tháng)
+  // 3. Xác định Lưu Nguyệt (khởi từ cung Lưu Niên Đẩu Quân nếu có tháng/giờ sinh, ngược lại theo Địa Chi tháng)
   const lunarMonth = options.lunarMonth || 1;
   let liuYueSiHua = null;
   let luuNguyetPalaceMap = {};
   if (liuNianSiHua) {
-    liuYueSiHua = getLiuYueSiHua(liuNianSiHua.stemIndex, lunarMonth, options, schoolConfig);
+    const tieuHanIdx = Number.isInteger(options.tieuHanChiIndex)
+      ? options.tieuHanChiIndex
+      : (chart?.tieuHanCung ? DIA_CHI.indexOf(chart.tieuHanCung) : -1);
+    liuYueSiHua = getLiuYueSiHua(
+      liuNianSiHua.stemIndex,
+      lunarMonth,
+      {
+        ...options,
+        yearBranchIndex: luuNienChiIndex,
+        tieuHanChiIndex: tieuHanIdx >= 0 ? tieuHanIdx : null,
+      },
+      schoolConfig,
+    );
     luuNguyetPalaceMap = getLuuNguyetPalaceNames(liuYueSiHua.branchIndex);
   }
 

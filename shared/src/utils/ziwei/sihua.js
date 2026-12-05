@@ -196,6 +196,51 @@ export function getEffectiveLiuYueMonth(month, options = {}) {
   return normalizedMonth >= 12 ? 1 : normalizedMonth + 1;
 }
 
+/**
+ * Tính vị trí cung Lưu Niên Đẩu Quân (Tháng 1 Âm lịch cá nhân hóa của năm xem).
+ * Công thức chuẩn Tử Vi: Từ cung mốc (Lưu Thái Tuế hoặc Tiểu Hạn), đếm nghịch tới tháng sinh,
+ * rồi từ đó đếm thuận tới giờ sinh (giờ Tý = 0).
+ */
+export function getLuuNienDauQuanChi({
+  yearBranchIndex,
+  tieuHanChiIndex = null,
+  birthLunarMonth = 1,
+  birthHourIndex = 0,
+  anchor = 'luu-thai-tue',
+} = {}) {
+  const rawAnchor =
+    anchor === 'tieu-han' && Number.isInteger(tieuHanChiIndex)
+      ? tieuHanChiIndex
+      : yearBranchIndex;
+  const anchorChi = ((Math.trunc(Number(rawAnchor) || 0) % 12) + 12) % 12;
+  const monthNum = Math.max(1, Math.min(12, Math.trunc(Number(birthLunarMonth) || 1)));
+  const hourIdx = ((Math.trunc(Number(birthHourIndex) || 0) % 12) + 12) % 12;
+  return ((anchorChi - (monthNum - 1) + hourIdx) % 12 + 12) % 12;
+}
+
+/**
+ * Sao Lưu Nguyệt bổ trợ theo Thiên Can tháng (Lộc Tồn, Kình Dương, Đà La)
+ * và Địa Chi Nguyệt Kiến tháng (Thiên Mã).
+ */
+export function getLiuYueExtraStars(monthStemIndex, monthNguyetKienBranchIndex) {
+  const locTonMap = { 0: 2, 1: 3, 2: 5, 3: 6, 4: 5, 5: 6, 6: 8, 7: 9, 8: 11, 9: 0 };
+  const maMap = {
+    0: 2, 4: 2, 8: 2,
+    2: 8, 6: 8, 10: 8,
+    3: 5, 7: 5, 11: 5,
+    1: 11, 5: 11, 9: 11,
+  };
+  const stemIdx = resolveStemIndex(monthStemIndex);
+  const nkBranch = ((Math.trunc(Number(monthNguyetKienBranchIndex) || 0) % 12) + 12) % 12;
+  const locTonChi = locTonMap[stemIdx] ?? 2;
+  return {
+    locTonChi,
+    kinhDuongChi: (locTonChi + 1) % 12,
+    daLaChi: (locTonChi + 11) % 12,
+    thienMaChi: maMap[nkBranch] ?? 2,
+  };
+}
+
 export function getLiuYueSiHua(yearStem, month, options = {}, schoolConfig = {}) {
   const effectiveMonth = getEffectiveLiuYueMonth(month, options);
   const yStem = resolveStemIndex(yearStem);
@@ -205,12 +250,38 @@ export function getLiuYueSiHua(yearStem, month, options = {}, schoolConfig = {})
     ? resolveStemIndex(options.nextYearStem ?? ((yStem + 1) % 10))
     : yStem;
   const stemIndex = getLiuYueStemIndex(sourceYearStem, effectiveMonth);
-  const branchIndex = (effectiveMonth + 1) % 12; // Tháng 1 = Dần (2)
+  const nguyetKienBranchIndex = (effectiveMonth + 1) % 12; // Tháng 1 = Dần (2)
+
+  const hasBirthMonth = Number.isInteger(Number(options?.birthLunarMonth)) && Number(options?.birthLunarMonth) >= 1;
+  const hasBirthHour = options?.birthHourIndex !== undefined && options?.birthHourIndex !== null && Number.isFinite(Number(options.birthHourIndex));
+  const hasAnchor = Number.isInteger(options?.yearBranchIndex) || Number.isInteger(options?.anchorChiIndex);
+
+  let branchIndex = nguyetKienBranchIndex;
+  let douJunChi = null;
+  let branchMode = 'nguyet-kien';
+
+  if (hasBirthMonth && hasBirthHour && hasAnchor) {
+    const anchorMode = schoolConfig?.liuYueAnchor || options?.liuYueAnchor || 'luu-thai-tue';
+    const yearBranch = Number.isInteger(options?.anchorChiIndex) ? options.anchorChiIndex : options.yearBranchIndex;
+    douJunChi = getLuuNienDauQuanChi({
+      yearBranchIndex: yearBranch,
+      tieuHanChiIndex: options?.tieuHanChiIndex ?? null,
+      birthLunarMonth: Number(options.birthLunarMonth),
+      birthHourIndex: Number(options.birthHourIndex),
+      anchor: anchorMode,
+    });
+    branchIndex = (douJunChi + effectiveMonth - 1) % 12;
+    branchMode = 'dau-quan';
+  }
+
   return {
     stemIndex,
     stemName: THIEN_CAN[stemIndex],
     branchIndex,
     branchName: DIA_CHI[branchIndex],
+    nguyetKienBranchIndex,
+    douJunChi,
+    branchMode,
     month: effectiveMonth,
     transforms: getSiHuaByStem(stemIndex, schoolConfig),
   };

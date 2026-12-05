@@ -1,0 +1,220 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+
+import {
+  getLuuNienDauQuanChi,
+  getLiuYueSiHua,
+  getLiuYueExtraStars,
+} from '../../shared/src/utils/ziwei/sihua.js';
+import {
+  ANNUAL_FORMULA_VERSION,
+  buildChartKey,
+  getCurrentLunarContext,
+  getLunarMonthSolarRange,
+  buildAnnual12MonthForecast,
+  buildSpotlightPair,
+} from '../src/utils/tuviAnnualEngine.js';
+import {
+  buildAnnualAiPrompt,
+  parseAnnualAiResponse,
+} from '../src/utils/buildAnnualAiPrompt.js';
+
+test('buildChartKey normalizes solar/lunar inputs and differentiates gender, hour, and leap month', () => {
+  const solarInput = {
+    name: 'Test User',
+    calendarType: 'solar',
+    year: 1996,
+    month: 9,
+    day: 27, // 15/08/1996 Lunar (Bính Tý)
+    hourIndex: 6, // Ngọ
+    gender: 1,
+  };
+  const lunarInput = {
+    name: 'Test User 2',
+    calendarType: 'lunar',
+    year: 1996,
+    month: 8,
+    day: 15,
+    isLeapMonth: false,
+    hourIndex: 6,
+    gender: 1,
+  };
+
+  const kSolar = buildChartKey(solarInput);
+  const kLunar = buildChartKey(lunarInput);
+  assert.equal(kSolar, 'tv1:1996-08-15:h06:g1:v11');
+  assert.equal(kLunar, kSolar);
+
+  const kFemale = buildChartKey({ ...lunarInput, gender: 0 });
+  assert.equal(kFemale, 'tv1:1996-08-15:h06:g0:v11');
+  assert.notEqual(kFemale, kSolar);
+
+  const kDiffHour = buildChartKey({ ...lunarInput, hourIndex: 7 });
+  assert.equal(kDiffHour, 'tv1:1996-08-15:h07:g1:v11');
+
+  const kLeap = buildChartKey({
+    calendarType: 'lunar',
+    year: 2023,
+    month: 2,
+    day: 10,
+    isLeapMonth: true,
+    hourIndex: 2,
+    gender: 0,
+  });
+  assert.equal(kLeap, 'tv1:2023-02-10L:h02:g0:v11');
+});
+
+test('getLuuNienDauQuanChi & getLiuYueSiHua preserve backwards compatibility and compute Đẩu Quân', () => {
+  // Legacy call without birth coords preserves Nguyệt Kiến (Month 1 = Dần = 2)
+  const legacyM1 = getLiuYueSiHua(2, 1); // Bính year, Month 1
+  assert.equal(legacyM1.branchMode, 'nguyet-kien');
+  assert.equal(legacyM1.branchIndex, 2); // Dần
+  assert.equal(legacyM1.stemName, 'Canh'); // Ngũ Hổ Độn Bính khởi Canh Dần
+
+  // Personalized Đẩu Quân call:
+  // Year 2026 = Bính Ngọ (yearBranchIndex = 6). Birth Lunar Month 8, Birth Hour Ngọ (6):
+  // douJun = (6 - (8 - 1) + 6 + 120) % 12 = 5 (Tỵ)
+  const dq = getLuuNienDauQuanChi({
+    yearBranchIndex: 6,
+    birthLunarMonth: 8,
+    birthHourIndex: 6,
+  });
+  assert.equal(dq, 5);
+
+  const personalM1 = getLiuYueSiHua(2, 1, {
+    yearBranchIndex: 6,
+    birthLunarMonth: 8,
+    birthHourIndex: 6,
+  });
+  assert.equal(personalM1.branchMode, 'dau-quan');
+  assert.equal(personalM1.douJunChi, 5);
+  assert.equal(personalM1.branchIndex, 5); // Month 1 at Tỵ
+
+  const personalM10 = getLiuYueSiHua(2, 10, {
+    yearBranchIndex: 6,
+    birthLunarMonth: 8,
+    birthHourIndex: 6,
+  });
+  assert.equal(personalM10.branchIndex, (5 + 9) % 12); // Dần (2)
+  assert.equal(personalM10.nguyetKienBranchIndex, 11); // Hợi
+
+  const extras = getLiuYueExtraStars(personalM10.stemIndex, personalM10.nguyetKienBranchIndex);
+  assert.ok(Number.isInteger(extras.locTonChi) && extras.locTonChi >= 0 && extras.locTonChi < 12);
+  assert.equal(extras.kinhDuongChi, (extras.locTonChi + 1) % 12);
+  assert.equal(extras.daLaChi, (extras.locTonChi + 11) % 12);
+});
+
+test('buildAnnual12MonthForecast computes 12 differentiated months with solar ranges & evidence-backed guidance', () => {
+  const input = {
+    name: 'Nguyễn Văn A',
+    calendarType: 'solar',
+    year: 1995,
+    month: 5,
+    day: 20,
+    hourIndex: 4, // Thìn
+    gender: 1,
+  };
+
+  const forecast = buildAnnual12MonthForecast(input, 2026);
+  assert.equal(forecast.formulaVersion, ANNUAL_FORMULA_VERSION);
+  assert.equal(forecast.targetYear, 2026);
+  assert.equal(forecast.yearCanChi, 'Bính Ngọ');
+  assert.equal(forecast.months.length, 12);
+  assert.equal(forecast.topMonths.length, 3);
+  assert.equal(forecast.cautionMonths.length, 3);
+
+  const overallScores = new Set();
+  for (let i = 0; i < 12; i++) {
+    const m = forecast.months[i];
+    assert.equal(m.month, i + 1);
+    assert.ok(m.scores100.overall >= 25 && m.scores100.overall <= 98);
+    assert.ok(m.solarRangeLabel.includes('–'));
+    assert.ok(m.shouldDo.length >= 2, `Month ${m.month} should have >=2 shouldDo items`);
+    assert.ok(m.avoid.length >= 2, `Month ${m.month} should have >=2 avoid items`);
+    for (const item of [...m.shouldDo, ...m.avoid]) {
+      assert.ok(item.title && item.evidence, 'Each guidance item must carry evidence');
+    }
+    overallScores.add(m.scores100.overall);
+  }
+  assert.ok(overallScores.size > 1, 'Scores across 12 months should differentiate');
+
+  // Verify 2025 leap 6th month metadata
+  const leapRange = getLunarMonthSolarRange(2025, 6);
+  assert.equal(leapRange.hasLeapVariant, true);
+  assert.ok(leapRange.leapSolarRangeLabel);
+});
+
+test('buildSpotlightPair handles normal month and Month 12 -> Month 1 next year rollover', () => {
+  const input = {
+    name: 'Test User',
+    calendarType: 'solar',
+    year: 1992,
+    month: 3,
+    day: 10,
+    hourIndex: 2,
+    gender: 0,
+  };
+
+  // 2026-12-05 is Lunar 2026-10-27 (Month 10 -> Month 11 same year)
+  const ctxDec5 = getCurrentLunarContext(new Date(2026, 11, 5));
+  assert.equal(ctxDec5.lunarYear, 2026);
+  assert.equal(ctxDec5.lunarMonth, 10);
+  const spotNormal = buildSpotlightPair(input, new Date(2026, 11, 5));
+  assert.equal(spotNormal.currentMonthData.month, 10);
+  assert.equal(spotNormal.nextMonthData.month, 11);
+  assert.equal(spotNormal.nextMonthCrossesYear, false);
+
+  // 2027-01-20 is Lunar Month 12 of 2026 -> next month rolls to Month 1 of 2027
+  const spotRollover = buildSpotlightPair(input, new Date(2027, 0, 20));
+  assert.equal(spotRollover.currentMonthData.month, 12);
+  assert.equal(spotRollover.nextMonthData.month, 1);
+  assert.equal(spotRollover.nextMonthCrossesYear, true);
+  assert.equal(spotRollover.nextYearForecast.targetYear, spotRollover.currentYearForecast.targetYear + 1);
+});
+
+test('buildAnnualAiPrompt and parseAnnualAiResponse handle structured JSON & fenced responses safely', () => {
+  const forecast = buildAnnual12MonthForecast(
+    {
+      name: 'Minh',
+      calendarType: 'lunar',
+      year: 1998,
+      month: 7,
+      day: 12,
+      hourIndex: 8,
+      gender: 1,
+    },
+    2026,
+  );
+  const prompt = buildAnnualAiPrompt(forecast);
+  assert.ok(prompt.includes('T1 ('));
+  assert.ok(prompt.includes('T12 ('));
+  assert.ok(prompt.length < 8000);
+
+  const fencedJson = [
+    'Đây là kết quả:',
+    '```json',
+    JSON.stringify({
+      yearHeadline: 'Năm 2026 tăng tốc ổn định',
+      yearOverview: 'Tổng quan cả năm khá thuận lợi.',
+      keyOpportunities: ['Mở rộng khách hàng', 'Tích lũy tài sản'],
+      keyWarnings: ['Tránh vay quá sức'],
+      months: {
+        '10': {
+          theme: 'Giữ nhịp',
+          shouldDo: ['Rà soát kế hoạch'],
+          avoid: ['Đầu tư mạo hiểm'],
+          advice: 'Bình tĩnh xử lý từng việc.',
+        },
+      },
+    }),
+    '```',
+  ].join('\n');
+
+  const okParsed = parseAnnualAiResponse(fencedJson);
+  assert.equal(okParsed.ok, true);
+  assert.equal(okParsed.data.yearHeadline, 'Năm 2026 tăng tốc ổn định');
+  assert.equal(okParsed.data.months['10'].advice, 'Bình tĩnh xử lý từng việc.');
+
+  const badParsed = parseAnnualAiResponse('không phải json');
+  assert.equal(badParsed.ok, false);
+});

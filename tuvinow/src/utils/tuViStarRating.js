@@ -751,6 +751,9 @@ export function evaluateActiveYunxianRating(result, inputData, yunxianState, pal
     daXianChiIndex: yunxianState?.daXianChiIndex,
     viewYear: yunxianState?.viewYear || result?.viewYear,
     lunarMonth: yunxianState?.lunarMonth || 1,
+    birthLunarMonth: inputData?.lunarMonth,
+    birthHourIndex: inputData?.lunarHourIndex,
+    schoolConfig: inputData?.schoolConfig,
   });
 
   const palates = result?.palates || [];
@@ -894,6 +897,8 @@ export function buildChartStarEvaluation(result, inputData, yunxianState) {
     daXianChiIndex: yunxianState?.daXianChiIndex,
     viewYear: yunxianState?.viewYear || effectiveResult?.viewYear,
     lunarMonth: yunxianState?.lunarMonth || 1,
+    birthLunarMonth: inputData?.lunarMonth,
+    birthHourIndex: inputData?.lunarHourIndex,
     schoolConfig: inputData?.schoolConfig,
     birthYear: inputData?.lunarYear,
   });
