@@ -8,6 +8,39 @@ import SaveToNoteNowButton from '../../../shared/src/components/SaveToNoteNowBut
 import { buildChartStarEvaluation } from '../utils/tuViStarRating.js';
 import { buildTuViNoteNowPayload } from '../utils/tuviTimelineModel.js';
 
+const ROTATED_PALACE_SHORT_MAP = {
+  'Mệnh': 'Mệnh',
+  'Phụ': 'Phụ Mẫu',
+  'Phúc': 'Phúc Đức',
+  'Điền': 'Điền Trạch',
+  'Quan': 'Quan Lộc',
+  'Nô': 'Nô Bộc',
+  'Di': 'Thiên Di',
+  'Tật': 'Tật Ách',
+  'Tài': 'Tài Bạch',
+  'Tử': 'Tử Tức',
+  'Phối': 'Phu Thê',
+  'Huynh': 'Huynh Đệ',
+};
+
+function formatRotatedRoleLabel(rawRole) {
+  const s = String(rawRole || '').trim();
+  if (!s) return '';
+  if (s.startsWith('LN.')) {
+    const base = s.slice(3).trim();
+    return `${ROTATED_PALACE_SHORT_MAP[base] || base} (năm)`;
+  }
+  if (s.startsWith('ĐH.')) {
+    const base = s.slice(3).trim();
+    return `${ROTATED_PALACE_SHORT_MAP[base] || base} (Đại Hạn)`;
+  }
+  if (s.startsWith('LNg.')) {
+    const base = s.slice(4).trim();
+    return `${ROTATED_PALACE_SHORT_MAP[base] || base} (tháng)`;
+  }
+  return s;
+}
+
 function RadarChart({ aspects = [], natalAspects = null, isDynamic = false }) {
   const size = 340;
   const cx = 170;
@@ -551,10 +584,10 @@ export default function TuViOverviewDashboard({
                   <div key={p.chiIndex} className={`tuvi-palace-rating-card ${p.badgeClass}`}>
                     <div className="tuvi-palace-rating-top">
                       <div className="tuvi-palace-name-col">
-                        <span className="tuvi-palace-rating-name">Cung {p.palaceName}</span>
+                        <span className="tuvi-palace-rating-name">Cung {p.palaceName}</span>{' '}
                         <span className="tuvi-palace-chi-tag">({p.chiName})</span>
                         {p.rotatedRole && (
-                          <span className="tuvi-palace-rotated-pill">{p.rotatedRole}</span>
+                          <span className="tuvi-palace-rotated-pill">{formatRotatedRoleLabel(p.rotatedRole)}</span>
                         )}
                       </div>
                       <span className={`tuvi-tier-badge mini ${p.badgeClass}`}>

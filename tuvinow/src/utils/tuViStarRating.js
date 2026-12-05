@@ -1153,7 +1153,7 @@ function buildScoreBreakdown({
       : `Vô Chính Diệu${menhBase.isTuan || menhBase.isTriet ? ' (đắc Tuần/Triệt)' : ' (mượn 70% đối cung)'}`;
     breakdown.push({
       label: `Nền tảng Mệnh & Tam Phương Tứ Chính (${chinhDesc})`,
-      value: `${natalScore}/5.0★ (${Math.round(natalScore * 20)}/100)`,
+      value: `${Number(natalScore).toFixed(1)}/5.0★ (${Math.round(natalScore * 20)}/100)`,
       tone: natalScore >= 3.5 ? 'positive' : natalScore < 2.9 ? 'negative' : 'neutral',
       source: 'Tử Vi Đẩu Số Tân Biên (45% Bản cung · 25% Xung chiếu · 30% Tam hợp)',
     });
@@ -1174,7 +1174,7 @@ function buildScoreBreakdown({
     const dxPalaceRating = (palaceRatings || []).find((r) => r.chiIndex === dx.chiIndex);
     breakdown.push({
       label: `Đại Hạn 10 năm (${dx.startAge}–${dx.endAge} tuổi · Cung ${dx.natalChucNang} tại ${dx.chiName})`,
-      value: dxPalaceRating ? `${dxPalaceRating.stars}/5.0★` : 'Đang hành vận',
+      value: dxPalaceRating ? `${Number(dxPalaceRating.stars).toFixed(1)}/5.0★` : 'Đang hành vận',
       tone: dxPalaceRating && dxPalaceRating.stars >= 3.5 ? 'positive' : dxPalaceRating && dxPalaceRating.stars < 2.9 ? 'negative' : 'neutral',
       source: 'Nguyên tắc Thiên – Địa – Nhân (35% Đại Hạn trong năm)',
     });
@@ -1187,7 +1187,7 @@ function buildScoreBreakdown({
     const t = ln.transforms || {};
     breakdown.push({
       label: `Lưu Thái Tuế ${ln.branchName}${thText} (Hóa Lộc: ${t['Hóa Lộc'] || '—'}, Hóa Kỵ: ${t['Hóa Kỵ'] || '—'})`,
-      value: lnPalaceRating ? `${lnPalaceRating.stars}/5.0★` : 'Đang xét',
+      value: lnPalaceRating ? `${Number(lnPalaceRating.stars).toFixed(1)}/5.0★` : 'Đang xét',
       tone: overallScore >= 3.5 ? 'positive' : overallScore < 2.8 ? 'negative' : 'neutral',
       source: 'Tân Biên (65% Lưu Thái Tuế + 35% Tiểu Hạn)',
     });
@@ -1199,7 +1199,7 @@ function buildScoreBreakdown({
     const t = ly.transforms || {};
     breakdown.push({
       label: `Lưu Nguyệt khởi Đẩu Quân tại ${ly.branchName} (Hóa Lộc: ${t['Hóa Lộc'] || '—'}, Hóa Kỵ: ${t['Hóa Kỵ'] || '—'})`,
-      value: lyPalaceRating ? `${lyPalaceRating.stars}/5.0★` : 'Đang xét',
+      value: lyPalaceRating ? `${Number(lyPalaceRating.stars).toFixed(1)}/5.0★` : 'Đang xét',
       tone: lyPalaceRating && lyPalaceRating.stars >= 3.5 ? 'positive' : lyPalaceRating && lyPalaceRating.stars < 2.9 ? 'negative' : 'neutral',
       source: 'Tử Vi Đẩu Số Toàn Thư · Lưu Niên Đẩu Quân',
     });

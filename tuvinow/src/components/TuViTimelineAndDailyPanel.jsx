@@ -15,12 +15,12 @@ function TimelineSvgChart({
   selectedYear,
   onSelectYear,
 }) {
-  const width = 680;
-  const height = 228;
-  const padLeft = 38;
-  const padRight = 18;
-  const padTop = 24;
-  const padBottom = 38;
+  const width = 700;
+  const height = 246;
+  const padLeft = 52;
+  const padRight = 24;
+  const padTop = 26;
+  const padBottom = 48;
   const plotW = width - padLeft - padRight;
   const plotH = height - padTop - padBottom;
 
@@ -58,7 +58,7 @@ function TimelineSvgChart({
                 y2={y}
                 className="tv-tl-grid-line"
               />
-              <text x={padLeft - 6} y={y + 4} textAnchor="end" className="tv-tl-axis-label">
+              <text x={padLeft - 8} y={y + 4} textAnchor="end" className="tv-tl-axis-label">
                 {lvl.toFixed(1)}★
               </text>
             </g>
@@ -82,7 +82,7 @@ function TimelineSvgChart({
               )}
               <text
                 x={x}
-                y={height - 16}
+                y={height - 24}
                 textAnchor="middle"
                 className={`tv-tl-year-label ${isSelected ? 'is-selected' : ''}`}
               >
@@ -90,7 +90,7 @@ function TimelineSvgChart({
               </text>
               <text
                 x={x}
-                y={height - 4}
+                y={height - 6}
                 textAnchor="middle"
                 className="tv-tl-age-label"
               >

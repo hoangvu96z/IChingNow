@@ -4675,7 +4675,8 @@ body {
 .tuvi-hub-tabs {
   display: flex;
   align-items: center;
-  gap: 8px;
+  flex-wrap: wrap;
+  gap: 6px;
   background: var(--bg-card);
   padding: 6px;
   border-radius: var(--radius-lg);
@@ -4691,19 +4692,19 @@ body {
 }
 
 .tuvi-hub-tab {
-  flex: 1;
-  min-width: 180px;
+  flex: 1 0 auto;
+  min-width: max-content;
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: 8px;
-  padding: 12px 16px;
+  padding: 10px 14px;
   border-radius: var(--radius-md);
   border: 1px solid transparent;
   background: transparent;
   color: var(--text-secondary);
   font-family: var(--font-sans);
-  font-size: 0.92rem;
+  font-size: 0.88rem;
   font-weight: 600;
   cursor: pointer;
   transition: all 0.2s ease;
@@ -5333,7 +5334,9 @@ body {
 .tuvi-palace-name-col {
   display: flex;
   align-items: baseline;
-  gap: 4px;
+  flex-wrap: wrap;
+  gap: 6px;
+  min-width: 0;
 }
 
 .tuvi-palace-rating-name {
@@ -5538,11 +5541,14 @@ body {
   }
   .tuvi-hub-tabs {
     padding: 4px;
+    flex-wrap: nowrap;
+    justify-content: flex-start;
   }
   .tuvi-hub-tab {
-    min-width: 140px;
-    padding: 10px 12px;
-    font-size: 0.84rem;
+    flex: 0 0 auto;
+    min-width: max-content;
+    padding: 9px 12px;
+    font-size: 0.82rem;
   }
   .tuvi-big-score {
     font-size: 2.6rem;
@@ -8156,9 +8162,15 @@ dialog.tv-native-dialog::backdrop {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
+  .tuvi-hub-tabs {
+    flex-wrap: nowrap;
+    justify-content: flex-start;
+  }
+
   .tuvi-hub-tab {
-    min-width: 120px;
-    padding: 8px 10px;
+    flex: 0 0 auto;
+    min-width: max-content;
+    padding: 8px 12px;
     font-size: 0.8rem;
   }
 
@@ -8289,21 +8301,27 @@ dialog.tv-native-dialog::backdrop {
   align-items: flex-start;
   justify-content: space-between;
   gap: 12px;
-  padding: 7px 10px;
+  padding: 8px 10px;
   border-radius: 8px;
   background: var(--bg-card, rgba(255, 255, 255, 0.7));
   border: 1px solid var(--border-color, rgba(148, 163, 184, 0.18));
   font-size: 0.82rem;
 }
 
+.tuvi-breakdown-row > div:first-child {
+  min-width: 0;
+  flex: 1;
+}
+
 .tuvi-breakdown-row strong {
   display: block;
   color: var(--text-primary);
+  font-weight: 600;
 }
 
 .tuvi-breakdown-source {
   display: block;
-  font-size: 0.76rem;
+  font-size: 0.75rem;
   color: var(--text-secondary);
   margin-top: 2px;
 }
@@ -8311,11 +8329,12 @@ dialog.tv-native-dialog::backdrop {
 .tuvi-breakdown-val {
   font-weight: 700;
   white-space: nowrap;
+  flex-shrink: 0;
   color: var(--text-primary);
 }
 
 .tuvi-breakdown-row.is-positive .tuvi-breakdown-val {
-  color: #16a34a;
+  color: #059669;
 }
 
 .tuvi-breakdown-row.is-negative .tuvi-breakdown-val {
@@ -8332,89 +8351,21 @@ dialog.tv-native-dialog::backdrop {
 }
 
 [data-theme="dark"] .tuvi-breakdown-row.is-positive .tuvi-breakdown-val {
-  color: #4ade80;
-}
-
-[data-theme="dark"] .tuvi-breakdown-row.is-negative .tuvi-breakdown-val {
-  color: #f87171;
-}
-
-.tuvi-score-basis-drawer {
-  margin-top: 14px;
-  border: 1px solid var(--border-subtle, rgba(148, 163, 184, 0.25));
-  border-radius: 10px;
-  background: var(--bg-subtle, rgba(148, 163, 184, 0.06));
-  padding: 9px 13px;
-}
-
-.tuvi-score-basis-drawer summary {
-  cursor: pointer;
-  font-size: 0.85rem;
-  font-weight: 600;
-  color: var(--text-secondary);
-  user-select: none;
-}
-
-.tuvi-score-basis-drawer[open] summary {
-  margin-bottom: 10px;
-  color: var(--text-primary);
-}
-
-.tuvi-score-basis-body {
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-}
-
-.tuvi-breakdown-rows {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-}
-
-.tuvi-breakdown-row {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  padding: 7px 10px;
-  border-radius: 8px;
-  background: var(--bg-card);
-  border: 1px solid var(--border-subtle, rgba(148, 163, 184, 0.2));
-  font-size: 0.83rem;
-}
-
-.tuvi-breakdown-row strong {
-  display: block;
-  color: var(--text-primary);
-  font-weight: 600;
-}
-
-.tuvi-breakdown-source {
-  display: block;
-  font-size: 0.75rem;
-  color: var(--text-secondary);
-  margin-top: 1px;
-}
-
-.tuvi-breakdown-val {
-  font-weight: 700;
-  white-space: nowrap;
-  color: var(--text-primary);
-}
-
-.tuvi-breakdown-row.is-positive .tuvi-breakdown-val {
-  color: #059669;
-}
-
-.tuvi-breakdown-row.is-negative .tuvi-breakdown-val {
-  color: #dc2626;
-}
-
-[data-theme="dark"] .tuvi-breakdown-row.is-positive .tuvi-breakdown-val {
   color: #34d399;
 }
 
 [data-theme="dark"] .tuvi-breakdown-row.is-negative .tuvi-breakdown-val {
   color: #f87171;
+}
+
+@media (max-width: 640px) {
+  .tuvi-breakdown-row {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 4px;
+  }
+
+  .tuvi-breakdown-val {
+    white-space: normal;
+  }
 }

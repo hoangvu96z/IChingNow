@@ -127,6 +127,8 @@ function AnnualChartJsChart({
   const chartInstanceRef = useRef(null);
   const onSelectMonthRef = useRef(onSelectMonth);
   onSelectMonthRef.current = onSelectMonth;
+  const selectedMonthRef = useRef(selectedMonth);
+  selectedMonthRef.current = selectedMonth;
 
   const [isDark, setIsDark] = useState(() =>
     typeof document !== 'undefined' &&
@@ -165,7 +167,8 @@ function AnnualChartJsChart({
     const yMin = Math.max(0, Math.floor((minScore - 10) / 10) * 10);
 
     const currentIdx = months.findIndex((m) => m.month === currentLunarMonth);
-    const selectedIdx = months.findIndex((m) => m.month === selectedMonth);
+    const activeSelectedMonth = selectedMonthRef.current;
+    const selectedIdx = months.findIndex((m) => m.month === activeSelectedMonth);
 
     const ctx = canvas.getContext('2d');
     const overallGrad = ctx
@@ -186,7 +189,7 @@ function AnnualChartJsChart({
       return {
         label: serie.label,
         serieId: serie.id,
-        data: months.map((m) => m.scores100[serie.id]),
+        data: months.map((m) => Number(m.scores100?.[serie.id] ?? 60)),
         borderColor: serie.color,
         backgroundColor: isOverall ? overallGrad : hexToRgba(serie.color, 0.08),
         fill: isOverall,
@@ -194,7 +197,7 @@ function AnnualChartJsChart({
         cubicInterpolationMode: 'monotone',
         borderWidth: isOverall ? 3 : 2.2,
         pointRadius: months.map((m) =>
-          m.month === selectedMonth ? 6 : isOverall ? 4 : 3,
+          m.month === activeSelectedMonth ? 6 : isOverall ? 4 : 3,
         ),
         pointHoverRadius: 7,
         pointBorderWidth: 2,
@@ -229,6 +232,7 @@ function AnnualChartJsChart({
       options: {
         responsive: true,
         maintainAspectRatio: false,
+        animation: false,
         interaction: {
           mode: 'index',
           intersect: false,
@@ -347,7 +351,23 @@ function AnnualChartJsChart({
       chart.destroy();
       chartInstanceRef.current = null;
     };
-  }, [months, visibleSeries, selectedMonth, currentLunarMonth, nextLunarMonth, isDark]);
+  }, [months, visibleSeries, currentLunarMonth, nextLunarMonth, isDark]);
+
+  useEffect(() => {
+    const chart = chartInstanceRef.current;
+    if (!chart || !months.length) return;
+    const selectedIdx = months.findIndex((m) => m.month === selectedMonth);
+    chart.options.plugins.annualHighlightPlugin = {
+      currentIdx: months.findIndex((m) => m.month === currentLunarMonth),
+      selectedIdx,
+      isDark,
+    };
+    chart.data.datasets.forEach((ds) => {
+      const baseRadius = ds.serieId === 'overall' ? 4 : 3;
+      ds.pointRadius = months.map((m) => (m.month === selectedMonth ? 6 : baseRadius));
+    });
+    chart.update('none');
+  }, [months, selectedMonth, currentLunarMonth, isDark]);
 
   return (
     <div className="tv-annual-chart-canvas-wrap" role="region" aria-label="Biểu đồ vận hạn 12 tháng Âm lịch">

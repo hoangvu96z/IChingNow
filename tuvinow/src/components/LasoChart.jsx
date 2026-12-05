@@ -477,9 +477,12 @@ export default function LasoChart({
             type="button"
             className={`timenav-tab ${yunxianMode === 'daxian' ? 'is-active' : ''}`}
             onClick={() => {
-              const targetDaXian = (selectedDaXianChiIndex === null && ziweiMeta?.daXianList?.[0])
-                ? ziweiMeta.daXianList[0].chiIndex
-                : selectedDaXianChiIndex;
+              const targetDaXian =
+                selectedDaXianChiIndex ??
+                currentActiveDaXian?.chiIndex ??
+                ziweiMeta?.activeDaXian?.chiIndex ??
+                ziweiMeta?.daXianList?.[0]?.chiIndex ??
+                null;
               updateYunxian({ mode: 'daxian', daXianChiIndex: targetDaXian });
             }}
           >
@@ -488,14 +491,14 @@ export default function LasoChart({
           <button
             type="button"
             className={`timenav-tab ${yunxianMode === 'liunian' ? 'is-active' : ''}`}
-            onClick={() => updateYunxian({ mode: 'liunian' })}
+            onClick={() => updateYunxian({ mode: 'liunian', daXianChiIndex: null })}
           >
             📅 Lưu Niên (1 Năm)
           </button>
           <button
             type="button"
             className={`timenav-tab ${yunxianMode === 'liuyue' ? 'is-active' : ''}`}
-            onClick={() => updateYunxian({ mode: 'liuyue' })}
+            onClick={() => updateYunxian({ mode: 'liuyue', daXianChiIndex: null })}
           >
             🌙 Lưu Nguyệt (Tháng)
           </button>
