@@ -30,30 +30,79 @@ import { anLaSoTuVi, getLiuYueExtraStars } from './tuViEngine.js';
 function resolveEffectiveChartForRating(result, inputData = {}, yunxianState = null) {
   if (!result || !yunxianState) return result;
   const mode = yunxianState.mode;
+
+  if (mode === 'mingpan' || mode === 'daxian') {
+    const hasAnnualStars = Array.isArray(result.palates) && result.palates.some(
+      (p) => Array.isArray(p.phuTinh) && p.phuTinh.some((s) => String(s).startsWith('L.')),
+    );
+    if (!hasAnnualStars) return result;
+    return {
+      ...result,
+      viewYear: undefined,
+      palates: result.palates.map((p) => ({
+        ...p,
+        phuTinh: (p.phuTinh || []).filter((s) => !String(s).startsWith('L.')),
+      })),
+    };
+  }
+
   if (mode !== 'liunian' && mode !== 'liuyue') return result;
 
   const targetYear = yunxianState.viewYear !== undefined && yunxianState.viewYear !== null
     ? Number(yunxianState.viewYear)
     : null;
   if (!targetYear || !Number.isFinite(targetYear)) return result;
-  if (result.viewYear === targetYear) return result;
+
+  const viewYearCanIndex = ((targetYear - 4) % 10 + 10) % 10;
+  const viewYearChiIndex = ((targetYear - 4) % 12 + 12) % 12;
+  const hasExactAnnualChart =
+    result.viewYear === targetYear &&
+    Array.isArray(result.palates?.[viewYearChiIndex]?.phuTinh) &&
+    result.palates[viewYearChiIndex].phuTinh.includes('L.Thái Tuế');
+  if (hasExactAnnualChart) return result;
+
+  const lunarYear = Number(inputData?.lunarYear ?? inputData?.namSinh ?? inputData?.year);
+  const lunarMonth = Number(inputData?.lunarMonth ?? inputData?.month);
+  const lunarDay = Number(inputData?.lunarDay ?? inputData?.day);
+  const lunarHourIndex = Number(inputData?.lunarHourIndex ?? inputData?.hourIndex);
+  const yearCanIndex = Number.isInteger(inputData?.yearCanIndex)
+    ? inputData.yearCanIndex
+    : Number.isInteger(lunarYear)
+      ? ((lunarYear - 4) % 10 + 10) % 10
+      : null;
+  const yearChiIndex = Number.isInteger(inputData?.yearChiIndex)
+    ? inputData.yearChiIndex
+    : Number.isInteger(lunarYear)
+      ? ((lunarYear - 4) % 12 + 12) % 12
+      : null;
+  const gender =
+    inputData?.gender === 1 || inputData?.gender === 'nam' || inputData?.gender === 'male'
+      ? 1
+      : inputData?.gender === 0 || inputData?.gender === 'nu' || inputData?.gender === 'female'
+        ? 0
+        : null;
 
   if (
-    inputData &&
-    Number.isInteger(inputData.yearCanIndex) &&
-    Number.isInteger(inputData.yearChiIndex) &&
-    Number.isInteger(inputData.lunarMonth) &&
-    Number.isInteger(inputData.lunarDay) &&
-    Number.isInteger(inputData.lunarHourIndex) &&
-    Number.isInteger(inputData.gender) &&
-    Number.isInteger(inputData.lunarYear) &&
-    targetYear >= inputData.lunarYear
+    Number.isInteger(yearCanIndex) &&
+    Number.isInteger(yearChiIndex) &&
+    Number.isInteger(lunarMonth) &&
+    Number.isInteger(lunarDay) &&
+    Number.isInteger(lunarHourIndex) &&
+    Number.isInteger(gender) &&
+    Number.isInteger(lunarYear) &&
+    targetYear >= lunarYear
   ) {
     try {
-      const viewYearCanIndex = ((targetYear - 4) % 10 + 10) % 10;
-      const viewYearChiIndex = ((targetYear - 4) % 12 + 12) % 12;
       return anLaSoTuVi({
         ...inputData,
+        lunarYear,
+        namSinh: lunarYear,
+        lunarMonth,
+        lunarDay,
+        lunarHourIndex,
+        yearCanIndex,
+        yearChiIndex,
+        gender,
         viewYear: targetYear,
         namXem: targetYear,
         viewYearCanIndex,

@@ -59,6 +59,7 @@ function computePureNatalChart(baseInput, candidateResult) {
     const pure = anLaSoTuVi({
       ...baseInput,
       viewYear: undefined,
+      namXem: undefined,
       viewYearCanIndex: undefined,
       viewYearChiIndex: undefined,
     });
@@ -242,6 +243,8 @@ export default function App() {
     lunarMonth: null,
   });
 
+  const yunxianStateRef = useRef(yunxianState);
+  yunxianStateRef.current = yunxianState;
   const natalChartResultRef = useRef(null);
   const inFlightSavePromiseRef = useRef(null);
   const readingIdRef = useRef(null);
@@ -288,6 +291,7 @@ export default function App() {
   }, [isAuthenticated, user?.id, profileScopeKey, historyLoading, history]);
 
   const handleYunxianChange = useCallback((nextState) => {
+    const prevYunxian = yunxianStateRef.current;
     setYunxianState((prev) => {
       const merged = { ...prev, ...nextState };
       if (merged.mode === 'liuyue' && (merged.lunarMonth === null || merged.lunarMonth === undefined)) {
@@ -298,29 +302,40 @@ export default function App() {
       return merged;
     });
 
-    const targetMode = nextState.mode ?? yunxianState.mode;
+    const targetMode = nextState.mode ?? prevYunxian.mode;
     const targetViewYear = nextState.viewYear !== undefined && nextState.viewYear !== null
       ? Number(nextState.viewYear)
-      : yunxianState.viewYear;
+      : prevYunxian.viewYear;
 
     if (inputData?.lunarYear && inputData?.lunarMonth && inputData?.lunarDay) {
-      if ((targetMode === 'liunian' || targetMode === 'liuyue') && targetViewYear && chartResult?.viewYear !== targetViewYear) {
-        try {
-          const canIdx = ((targetViewYear - 4) % 10 + 10) % 10;
-          const chiIdx = ((targetViewYear - 4) % 12 + 12) % 12;
-          const updatedChart = anLaSoTuVi({
-            ...inputData,
-            viewYear: targetViewYear,
-            viewYearCanIndex: canIdx,
-            viewYearChiIndex: chiIdx,
-          });
-          if (updatedChart && updatedChart.palates) {
-            setChartResult(updatedChart);
+      if ((targetMode === 'liunian' || targetMode === 'liuyue') && targetViewYear) {
+        const canIdx = ((targetViewYear - 4) % 10 + 10) % 10;
+        const chiIdx = ((targetViewYear - 4) % 12 + 12) % 12;
+        const hasMatchingAnnualStars =
+          chartResult?.viewYear === targetViewYear &&
+          Array.isArray(chartResult?.palates?.[chiIdx]?.phuTinh) &&
+          chartResult.palates[chiIdx].phuTinh.includes('L.Thái Tuế');
+
+        if (!hasMatchingAnnualStars) {
+          try {
+            const updatedChart = anLaSoTuVi({
+              ...inputData,
+              viewYear: targetViewYear,
+              namXem: targetViewYear,
+              viewYearCanIndex: canIdx,
+              viewYearChiIndex: chiIdx,
+            });
+            if (updatedChart && updatedChart.palates) {
+              setChartResult(updatedChart);
+            }
+          } catch (err) {
+            console.error('Failed to recalculate chart for target viewYear:', err);
           }
-        } catch (err) {
-          console.error('Failed to recalculate chart for target viewYear:', err);
         }
-      } else if ((targetMode === 'mingpan' || targetMode === 'daxian') && chartResult?.viewYear) {
+      } else if (
+        (targetMode === 'mingpan' || targetMode === 'daxian') &&
+        (chartResult?.viewYear || chartResult?.palates?.some((p) => (p.phuTinh || []).some((s) => String(s).startsWith('L.'))))
+      ) {
         if (natalChartResultRef.current && Array.isArray(natalChartResultRef.current.palates)) {
           setChartResult(natalChartResultRef.current);
         } else {
@@ -328,6 +343,7 @@ export default function App() {
             const natalChart = anLaSoTuVi({
               ...inputData,
               viewYear: undefined,
+              namXem: undefined,
               viewYearCanIndex: undefined,
               viewYearChiIndex: undefined,
             });
@@ -341,7 +357,7 @@ export default function App() {
         }
       }
     }
-  }, [inputData, chartResult?.viewYear, yunxianState.mode, yunxianState.viewYear]);
+  }, [inputData, chartResult]);
 
   const [showForm, setShowForm] = useState(true);
   const [showHistoryModal, setShowHistoryModal] = useState(false);

@@ -426,4 +426,52 @@ test('annual-v5 zero-drift distribution across 432 months enforces realistic Cá
       `Month ${mo.month} Tử Vi Năm score must equal Lá số cá nhân Lưu Nguyệt score`,
     );
   }
+
+  // Verify year-stepping and partial/stale namXem input parity (2026 -> 2027 and 2028 -> 2027)
+  const chart2028 = anLaSoTuVi({
+    ...chartInput,
+    viewYear: 2028,
+    namXem: 2028,
+    viewYearCanIndex: 4,
+    viewYearChiIndex: 8,
+  });
+  const stalePartialInput = {
+    lunarYear: 1996,
+    lunarMonth: 2,
+    lunarDay: 19,
+    lunarHourIndex: 3,
+    gender: 1,
+    namXem: 2028,
+    viewYear: 2028,
+  };
+  const eval2027FromStale2028 = buildChartStarEvaluation(chart2028, stalePartialInput, {
+    mode: 'liunian',
+    viewYear: 2027,
+  });
+  assert.equal(eval2027FromStale2028.overall.score100, vuFc.annualOverallScore100);
+  assert.equal(eval2027FromStale2028.overall.score, vuFc.annualOverallStars);
+
+  const tl2027FromStale2028 = buildTenYearTimelineModel(chart2028, stalePartialInput, {
+    windowMode: 'rolling',
+    referenceYear: 2027,
+  });
+  const tl2027Entry = tl2027FromStale2028.years.find((y) => y.year === 2027);
+  assert.equal(tl2027Entry?.scores100?.overall, vuFc.annualOverallScore100);
+
+  // App.jsx year-stepping must override namXem so L.Thái Tuế moves to Mùi (chiIndex 7) in 2027
+  const stepped2027 = anLaSoTuVi({
+    ...stalePartialInput,
+    yearCanIndex: 2,
+    yearChiIndex: 0,
+    viewYear: 2027,
+    namXem: 2027,
+    viewYearCanIndex: 3,
+    viewYearChiIndex: 7,
+  });
+  assert.ok(stepped2027.palates[7].phuTinh.includes('L.Thái Tuế'));
+  const evalStepped2027 = buildChartStarEvaluation(stepped2027, stalePartialInput, {
+    mode: 'liunian',
+    viewYear: 2027,
+  });
+  assert.equal(evalStepped2027.overall.score100, vuFc.annualOverallScore100);
 });
