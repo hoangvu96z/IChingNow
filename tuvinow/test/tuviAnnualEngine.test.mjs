@@ -123,7 +123,7 @@ test('buildAnnual12MonthForecast computes 12 differentiated months with solar ra
   assert.equal(forecast.topMonths.length, 3);
   assert.equal(forecast.cautionMonths.length, 3);
 
-  const overallScores = new Set();
+  const overallScores = [];
   for (let i = 0; i < 12; i++) {
     const m = forecast.months[i];
     assert.equal(m.month, i + 1);
@@ -134,9 +134,14 @@ test('buildAnnual12MonthForecast computes 12 differentiated months with solar ra
     for (const item of [...m.shouldDo, ...m.avoid]) {
       assert.ok(item.title && item.evidence, 'Each guidance item must carry evidence');
     }
-    overallScores.add(m.scores100.overall);
+    if (m.overlaps.kyTrungKy) {
+      assert.equal(m.posture, 'defend');
+      assert.ok(m.scores100.overall < 55, `Kỵ Trùng Kỵ month ${m.month} must score < 55`);
+    }
+    overallScores.push(m.scores100.overall);
   }
-  assert.ok(overallScores.size > 1, 'Scores across 12 months should differentiate');
+  const spread = Math.max(...overallScores) - Math.min(...overallScores);
+  assert.ok(spread >= 20, `Expected meaningful Cát/Hung spread >= 20đ across 12 months, got ${spread}`);
 
   // Verify 2025 leap 6th month metadata
   const leapRange = getLunarMonthSolarRange(2025, 6);

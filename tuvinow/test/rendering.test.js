@@ -287,7 +287,7 @@ test('comprehensive SSR rendering of TuViPatternsPanel, LasoChart TimeNav, Birth
     assert.ok(liuyueChartHtml.includes('liuyue-subnav'));
     assert.ok(liuyueChartHtml.includes('liuyue-chip'));
 
-    // 3. BirthInputForm with FAMOUS_CHARTS, Chân Thái Dương Thời, and Cấu Hình Trường Phái
+    // 3. BirthInputForm with Chân Thái Dương Thời and Cấu Hình Trường Phái (without famous-charts strip)
     const birthFormHtml = renderToStaticMarkup(
       React.createElement(BirthInputForm, {
         onSubmit: () => {},
@@ -295,11 +295,7 @@ test('comprehensive SSR rendering of TuViPatternsPanel, LasoChart TimeNav, Birth
         initialShowSchoolConfig: true,
       })
     );
-    assert.ok(birthFormHtml.includes('Chọn Nhanh Lá Số Mẫu / Danh Nhân'));
-    assert.ok(birthFormHtml.includes('famous-charts-strip'));
-    for (const famous of FAMOUS_CHARTS.slice(0, 5)) {
-      assert.ok(birthFormHtml.includes(famous.name), `FAMOUS_CHARTS should contain ${famous.name}`);
-    }
+    assert.equal(birthFormHtml.includes('famous-charts-strip'), false);
     // Chân Thái Dương Thời section & controls
     assert.ok(birthFormHtml.includes('Hiệu Chỉnh Giờ Mặt Trời Thật (Chân Thái Dương Thời)'));
     assert.ok(birthFormHtml.includes('Tỉnh / Thành phố nơi sinh'));

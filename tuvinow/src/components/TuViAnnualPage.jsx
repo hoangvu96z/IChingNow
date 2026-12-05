@@ -199,7 +199,15 @@ function AnnualChartJsChart({
         pointHoverRadius: 7,
         pointBorderWidth: 2,
         pointBorderColor: isDark ? '#141428' : '#ffffff',
-        pointBackgroundColor: serie.color,
+        pointBackgroundColor: isOverall
+          ? months.map((m) =>
+              m.posture === 'expand'
+                ? '#10b981'
+                : m.posture === 'defend'
+                  ? '#ef4444'
+                  : '#f59e0b',
+            )
+          : serie.color,
         order: isOverall ? 1 : 2,
       };
     });
@@ -1097,7 +1105,7 @@ export default function TuViAnnualPage({
                 ].map(({ key, kicker, data, yr, isCurrent, aiM }) => (
                   <article
                     key={key}
-                    className={`tv-spotlight-card ${isCurrent ? 'is-current' : ''}`}
+                    className={`tv-spotlight-card is-posture-${data.posture} ${isCurrent ? 'is-current' : ''}`}
                   >
                     <div className="tv-spotlight-card-top">
                       <div>
@@ -1438,6 +1446,11 @@ export default function TuViAnnualPage({
                   Chọn một tháng bên dưới để xem điểm 6 phương diện, Tứ Hóa và hướng dẫn hành động
                 </p>
               </div>
+              <div className="tv-annual-color-legend" aria-label="Chú thích màu sắc tháng">
+                <span className="tv-legend-pill is-expand">🟢 Cát (≥75đ)</span>
+                <span className="tv-legend-pill is-steady">🟡 Bình hòa (55–74đ)</span>
+                <span className="tv-legend-pill is-defend">🔴 Hung / Hạn chế (&lt;55đ)</span>
+              </div>
             </div>
 
             <div className="tv-months-heatmap-grid">
@@ -1449,7 +1462,7 @@ export default function TuViAnnualPage({
                   <button
                     key={m.month}
                     type="button"
-                    className={`tv-month-tile ${isSelected ? 'is-selected' : ''} ${isCurrent ? 'is-current-lunar' : ''}`}
+                    className={`tv-month-tile is-posture-${m.posture} ${isSelected ? 'is-selected' : ''} ${isCurrent ? 'is-current-lunar' : ''}`}
                     onClick={() => setSelectedMonth(m.month)}
                   >
                     <div className="tv-month-tile-top">

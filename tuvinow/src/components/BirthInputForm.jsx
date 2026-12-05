@@ -18,7 +18,6 @@ import {
   formatSignedMinutes,
   DEFAULT_SCHOOL_CONFIG,
   SCHOOL_OPTIONS,
-  FAMOUS_CHARTS,
 } from '../utils/tuViZiweiModule.js';
 import { isValidLunarDateWithLeap } from '../utils/tuviProfiles.js';
 import BirthHourRectifierModal from './BirthHourRectifierModal.jsx';
@@ -400,21 +399,6 @@ export default function BirthInputForm({
     }
   };
 
-  // Chọn lá số mẫu / danh nhân
-  const handleSelectFamousChart = (chart) => {
-    setName(chart.name);
-    setNameError('');
-    setIsLunar(false);
-    setIsLeapMonth(false);
-    setYear(chart.solarYear);
-    setMonth(chart.solarMonth);
-    setDay(chart.solarDay);
-    setHourIndex(chart.hourIndex);
-    setGender(chart.gender);
-    setViewYear('');
-    setFormError('');
-  };
-
   // Thay đổi địa điểm nơi sinh
   const handleLocationChange = (e) => {
     const id = e.target.value;
@@ -512,27 +496,6 @@ export default function BirthInputForm({
 
   return (
     <div className="form-container">
-      {/* Chọn Nhanh Lá Số Mẫu / Danh Nhân */}
-      <div className="famous-charts-strip" aria-label="Chọn nhanh lá số mẫu hoặc danh nhân">
-        <div className="famous-charts-label">
-          <span>🌟 Chọn Nhanh Lá Số Mẫu / Danh Nhân:</span>
-        </div>
-        <div className="famous-charts-scroll">
-          {FAMOUS_CHARTS.map((c) => (
-            <button
-              key={c.id}
-              type="button"
-              className="famous-chart-chip"
-              onClick={() => handleSelectFamousChart(c)}
-              title={`${c.subtitle} · ${c.solarDay}/${c.solarMonth}/${c.solarYear}`}
-            >
-              <span className="famous-chart-name">{c.name}</span>
-              <span className="famous-chart-sub">({c.category})</span>
-            </button>
-          ))}
-        </div>
-      </div>
-
       <form className="form-card" onSubmit={handleSubmit}>
         <h2 className="form-title">🔮 Lập Lá Số Tử Vi</h2>
         <p className="form-subtitle">Nhập thông tin ngày giờ sinh để an lá số Tử Vi Đẩu{'\u00A0'}Số</p>

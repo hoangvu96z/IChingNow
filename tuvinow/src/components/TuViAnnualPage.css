@@ -270,9 +270,38 @@
   gap: 12px;
 }
 
+.tv-spotlight-card.is-posture-expand {
+  background: rgba(16, 185, 129, 0.09);
+  border-color: rgba(16, 185, 129, 0.42);
+}
+
+.tv-spotlight-card.is-posture-steady {
+  background: rgba(245, 158, 11, 0.09);
+  border-color: rgba(245, 158, 11, 0.42);
+}
+
+.tv-spotlight-card.is-posture-defend {
+  background: rgba(239, 68, 68, 0.09);
+  border-color: rgba(239, 68, 68, 0.45);
+}
+
+[data-theme="dark"] .tv-spotlight-card.is-posture-expand {
+  background: rgba(16, 185, 129, 0.13);
+  border-color: rgba(52, 211, 153, 0.4);
+}
+
+[data-theme="dark"] .tv-spotlight-card.is-posture-steady {
+  background: rgba(245, 158, 11, 0.13);
+  border-color: rgba(251, 191, 36, 0.4);
+}
+
+[data-theme="dark"] .tv-spotlight-card.is-posture-defend {
+  background: rgba(239, 68, 68, 0.14);
+  border-color: rgba(248, 113, 113, 0.45);
+}
+
 .tv-spotlight-card.is-current {
-  border-color: var(--border-gold);
-  box-shadow: var(--shadow-glow-gold);
+  box-shadow: 0 0 0 2px rgba(245, 158, 11, 0.35), var(--shadow-glow-gold);
 }
 
 .tv-spotlight-card-top {
@@ -614,7 +643,46 @@
   margin-top: 6px;
 }
 
-/* ─── 12-Month Grid + Selected Month Detail ───────────────────────────────── */
+/* ─── 12-Month Grid + Semantic Colors (Cát / Bình Hòa / Hung) ────────────── */
+.tv-annual-color-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.tv-legend-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-size: 0.78rem;
+  font-weight: 700;
+  border: 1px solid transparent;
+}
+
+.tv-legend-pill.is-expand {
+  background: rgba(16, 185, 129, 0.14);
+  border-color: rgba(16, 185, 129, 0.4);
+  color: #047857;
+}
+
+.tv-legend-pill.is-steady {
+  background: rgba(245, 158, 11, 0.14);
+  border-color: rgba(245, 158, 11, 0.4);
+  color: #b45309;
+}
+
+.tv-legend-pill.is-defend {
+  background: rgba(239, 68, 68, 0.14);
+  border-color: rgba(239, 68, 68, 0.4);
+  color: #b91c1c;
+}
+
+[data-theme="dark"] .tv-legend-pill.is-expand { color: #6ee7b7; }
+[data-theme="dark"] .tv-legend-pill.is-steady { color: #fcd34d; }
+[data-theme="dark"] .tv-legend-pill.is-defend { color: #fca5a5; }
+
 .tv-months-heatmap-grid {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
@@ -626,7 +694,7 @@
   text-align: left;
   padding: 11px 12px;
   border-radius: var(--radius-md);
-  border: 1px solid var(--border-subtle);
+  border: 1.5px solid var(--border-subtle);
   background: var(--bg-secondary);
   cursor: pointer;
   display: flex;
@@ -635,19 +703,52 @@
   transition: all 0.15s ease;
 }
 
+.tv-month-tile.is-posture-expand {
+  background: rgba(16, 185, 129, 0.11);
+  border-color: rgba(16, 185, 129, 0.45);
+}
+
+.tv-month-tile.is-posture-steady {
+  background: rgba(245, 158, 11, 0.11);
+  border-color: rgba(245, 158, 11, 0.45);
+}
+
+.tv-month-tile.is-posture-defend {
+  background: rgba(239, 68, 68, 0.11);
+  border-color: rgba(239, 68, 68, 0.48);
+}
+
+[data-theme="dark"] .tv-month-tile.is-posture-expand {
+  background: rgba(16, 185, 129, 0.15);
+  border-color: rgba(52, 211, 153, 0.42);
+}
+
+[data-theme="dark"] .tv-month-tile.is-posture-steady {
+  background: rgba(245, 158, 11, 0.15);
+  border-color: rgba(251, 191, 36, 0.42);
+}
+
+[data-theme="dark"] .tv-month-tile.is-posture-defend {
+  background: rgba(239, 68, 68, 0.16);
+  border-color: rgba(248, 113, 113, 0.45);
+}
+
 .tv-month-tile:hover {
-  border-color: var(--accent-gold);
-  transform: translateY(-1px);
+  transform: translateY(-2px);
+  filter: brightness(0.98);
 }
 
 .tv-month-tile.is-selected {
-  border: 2px solid var(--accent-purple);
-  background: var(--bg-card);
-  box-shadow: var(--shadow-glow-purple);
+  box-shadow: 0 0 0 2.5px var(--accent-purple), var(--shadow-glow-purple);
+  border-color: var(--accent-purple);
 }
 
 .tv-month-tile.is-current-lunar {
-  border-color: var(--border-gold);
+  box-shadow: 0 0 0 2px var(--border-gold);
+}
+
+.tv-month-tile.is-selected.is-current-lunar {
+  box-shadow: 0 0 0 2.5px var(--accent-purple), var(--shadow-glow-purple);
 }
 
 .tv-month-tile-top {
