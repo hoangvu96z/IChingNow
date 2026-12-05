@@ -1,4 +1,14 @@
 import React, { useState, useEffect, useMemo, useCallback, useRef } from 'react';
+import {
+  Chart,
+  LineController,
+  LineElement,
+  PointElement,
+  LinearScale,
+  CategoryScale,
+  Filler,
+  Tooltip,
+} from 'chart.js';
 import SaveToNoteNowButton from '../../../shared/src/components/SaveToNoteNowButton.jsx';
 import { usePlan } from '../hooks/usePlan.js';
 import { GIO_SINH_OPTIONS } from '../utils/lunarConverter.js';
@@ -33,6 +43,16 @@ import {
 } from '../services/tuviAnnualApi.js';
 import './TuViAnnualPage.css';
 
+Chart.register(
+  LineController,
+  LineElement,
+  PointElement,
+  LinearScale,
+  CategoryScale,
+  Filler,
+  Tooltip,
+);
+
 const AXIS_LABELS = [
   { id: 'overall', label: 'Tổng quan', color: '#f59e0b' },
   { id: 'career', label: 'Sự nghiệp', color: '#8b5cf6' },
@@ -42,7 +62,60 @@ const AXIS_LABELS = [
   { id: 'social', label: 'Quý nhân', color: '#3b82f6' },
 ];
 
-function AnnualSvgChart({
+const annualHighlightPlugin = {
+  id: 'annualHighlightPlugin',
+  beforeDatasetsDraw(chart, _args, pluginOptions) {
+    const { ctx, chartArea, scales } = chart;
+    if (!chartArea || !scales?.x) return;
+    const { top, bottom } = chartArea;
+    const xScale = scales.x;
+    const { currentIdx, selectedIdx, isDark } = pluginOptions || {};
+
+    if (typeof currentIdx === 'number' && currentIdx >= 0) {
+      const xCenter = xScale.getPixelForValue(currentIdx);
+      const halfBand = 22;
+      ctx.save();
+      ctx.fillStyle = isDark ? 'rgba(245, 158, 11, 0.14)' : 'rgba(245, 158, 11, 0.11)';
+      ctx.beginPath();
+      if (typeof ctx.roundRect === 'function') {
+        ctx.roundRect(xCenter - halfBand, top + 2, halfBand * 2, bottom - top - 4, 8);
+      } else {
+        ctx.rect(xCenter - halfBand, top + 2, halfBand * 2, bottom - top - 4);
+      }
+      ctx.fill();
+
+      ctx.font = '700 10px Inter, system-ui, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillStyle = isDark ? '#fcd34d' : '#b45309';
+      ctx.fillText('Hiện tại', xCenter, top + 14);
+      ctx.restore();
+    }
+
+    if (typeof selectedIdx === 'number' && selectedIdx >= 0) {
+      const xSel = xScale.getPixelForValue(selectedIdx);
+      ctx.save();
+      ctx.strokeStyle = isDark ? 'rgba(167, 139, 250, 0.7)' : 'rgba(126, 34, 206, 0.55)';
+      ctx.lineWidth = 1.5;
+      ctx.setLineDash([4, 4]);
+      ctx.beginPath();
+      ctx.moveTo(xSel, top);
+      ctx.lineTo(xSel, bottom);
+      ctx.stroke();
+      ctx.restore();
+    }
+  },
+};
+
+function hexToRgba(hex, alpha) {
+  const clean = String(hex || '').replace('#', '');
+  if (clean.length !== 6) return `rgba(245, 158, 11, ${alpha})`;
+  const r = parseInt(clean.slice(0, 2), 16);
+  const g = parseInt(clean.slice(2, 4), 16);
+  const b = parseInt(clean.slice(4, 6), 16);
+  return `rgba(${r}, ${g}, ${b}, ${alpha})`;
+}
+
+function AnnualChartJsChart({
   months = [],
   visibleSeries = ['overall', 'career', 'wealth'],
   selectedMonth,
@@ -50,138 +123,231 @@ function AnnualSvgChart({
   nextLunarMonth,
   onSelectMonth,
 }) {
-  const width = 760;
-  const height = 248;
-  const padLeft = 42;
-  const padRight = 20;
-  const padTop = 26;
-  const padBottom = 42;
-  const plotW = width - padLeft - padRight;
-  const plotH = height - padTop - padBottom;
+  const canvasRef = useRef(null);
+  const chartInstanceRef = useRef(null);
+  const onSelectMonthRef = useRef(onSelectMonth);
+  onSelectMonthRef.current = onSelectMonth;
 
-  const xAt = (idx) =>
-    months.length <= 1 ? padLeft + plotW / 2 : padLeft + (idx / (months.length - 1)) * plotW;
+  const [isDark, setIsDark] = useState(() =>
+    typeof document !== 'undefined' &&
+    document.documentElement.getAttribute('data-theme') === 'dark',
+  );
 
-  const yAt = (score100) => {
-    const clamped = Math.max(20, Math.min(100, Number(score100) || 60));
-    const ratio = (clamped - 20) / 80;
-    return padTop + plotH - ratio * plotH;
-  };
+  useEffect(() => {
+    if (typeof document === 'undefined' || typeof MutationObserver === 'undefined') {
+      return undefined;
+    }
+    const el = document.documentElement;
+    const syncTheme = () => setIsDark(el.getAttribute('data-theme') === 'dark');
+    syncTheme();
+    const observer = new MutationObserver(syncTheme);
+    observer.observe(el, { attributes: true, attributeFilter: ['data-theme'] });
+    return () => observer.disconnect();
+  }, []);
 
-  const activeConfigs = ANNUAL_SERIES.filter((s) => visibleSeries.includes(s.id));
-  const gridLevels = [40, 60, 80, 100];
+  useEffect(() => {
+    const canvas = canvasRef.current;
+    if (!canvas || !months.length) return undefined;
+
+    if (chartInstanceRef.current) {
+      chartInstanceRef.current.destroy();
+      chartInstanceRef.current = null;
+    }
+
+    const activeConfigs = ANNUAL_SERIES.filter((s) => visibleSeries.includes(s.id));
+    let minScore = 100;
+    for (const m of months) {
+      for (const s of activeConfigs) {
+        const val = Number(m.scores100?.[s.id] ?? 60);
+        if (val < minScore) minScore = val;
+      }
+    }
+    const yMin = Math.max(0, Math.floor((minScore - 10) / 10) * 10);
+
+    const currentIdx = months.findIndex((m) => m.month === currentLunarMonth);
+    const selectedIdx = months.findIndex((m) => m.month === selectedMonth);
+
+    const ctx = canvas.getContext('2d');
+    const overallGrad = ctx
+      ? (() => {
+          const grad = ctx.createLinearGradient(0, 12, 0, 290);
+          grad.addColorStop(0, isDark ? 'rgba(245, 158, 11, 0.28)' : 'rgba(245, 158, 11, 0.22)');
+          grad.addColorStop(1, 'rgba(245, 158, 11, 0.0)');
+          return grad;
+        })()
+      : 'rgba(245, 158, 11, 0.14)';
+
+    const gridColor = isDark ? 'rgba(148, 163, 184, 0.16)' : 'rgba(148, 163, 184, 0.28)';
+    const tickColor = isDark ? '#cbd5e1' : '#475569';
+    const selectedTickColor = isDark ? '#c4b5fd' : '#6b21a8';
+
+    const datasets = activeConfigs.map((serie) => {
+      const isOverall = serie.id === 'overall';
+      return {
+        label: serie.label,
+        serieId: serie.id,
+        data: months.map((m) => m.scores100[serie.id]),
+        borderColor: serie.color,
+        backgroundColor: isOverall ? overallGrad : hexToRgba(serie.color, 0.08),
+        fill: isOverall,
+        tension: 0.4,
+        cubicInterpolationMode: 'monotone',
+        borderWidth: isOverall ? 3 : 2.2,
+        pointRadius: months.map((m) =>
+          m.month === selectedMonth ? 6 : isOverall ? 4 : 3,
+        ),
+        pointHoverRadius: 7,
+        pointBorderWidth: 2,
+        pointBorderColor: isDark ? '#141428' : '#ffffff',
+        pointBackgroundColor: serie.color,
+        order: isOverall ? 1 : 2,
+      };
+    });
+
+    const chart = new Chart(canvas, {
+      type: 'line',
+      data: {
+        labels: months.map((m) => {
+          const sub =
+            m.month === currentLunarMonth
+              ? `${m.palaceChiName} · Nay`
+              : m.month === nextLunarMonth
+                ? `${m.palaceChiName} · Tới`
+                : m.palaceChiName;
+          return [`T${m.month}`, sub];
+        }),
+        datasets,
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        interaction: {
+          mode: 'index',
+          intersect: false,
+        },
+        onHover: (event, elements) => {
+          const target = event?.native?.target;
+          if (target) {
+            target.style.cursor = elements?.length ? 'pointer' : 'default';
+          }
+        },
+        onClick: (event) => {
+          const pts = chart.getElementsAtEventForMode(
+            event,
+            'index',
+            { intersect: false },
+            true,
+          );
+          if (pts?.length > 0) {
+            const clickedMonth = months[pts[0].index];
+            if (clickedMonth && onSelectMonthRef.current) {
+              onSelectMonthRef.current(clickedMonth.month);
+            }
+          }
+        },
+        plugins: {
+          legend: { display: false },
+          annualHighlightPlugin: {
+            currentIdx,
+            selectedIdx,
+            isDark,
+          },
+          tooltip: {
+            backgroundColor: isDark ? 'rgba(15, 23, 42, 0.94)' : 'rgba(255, 255, 255, 0.97)',
+            titleColor: isDark ? '#f8fafc' : '#111827',
+            bodyColor: isDark ? '#e2e8f0' : '#334155',
+            footerColor: isDark ? '#fcd34d' : '#92400e',
+            borderColor: isDark ? 'rgba(167, 139, 250, 0.4)' : '#cbd5e1',
+            borderWidth: 1,
+            padding: 12,
+            cornerRadius: 10,
+            displayColors: true,
+            boxPadding: 5,
+            callbacks: {
+              title(items) {
+                const idx = items?.[0]?.dataIndex ?? 0;
+                const m = months[idx];
+                if (!m) return '';
+                return `Tháng ${m.month} ÂL (${m.canChiMonth}) · ${m.solarRangeLabel}`;
+              },
+              label(ctxItem) {
+                const idx = ctxItem.dataIndex;
+                const m = months[idx];
+                const sId = ctxItem.dataset?.serieId || 'overall';
+                const stars = m?.ratings?.[sId] ?? (ctxItem.parsed.y / 20).toFixed(1);
+                return ` ${ctxItem.dataset.label}: ${ctxItem.parsed.y}đ (${stars}★)`;
+              },
+              afterBody(items) {
+                const idx = items?.[0]?.dataIndex ?? 0;
+                const m = months[idx];
+                if (!m) return [];
+                return [
+                  '',
+                  `${m.postureLabel} · LNg.Mệnh: ${m.palaceChiName} (${m.natalPalaceRole})`,
+                ];
+              },
+            },
+          },
+        },
+        scales: {
+          x: {
+            grid: {
+              display: false,
+            },
+            border: {
+              color: gridColor,
+            },
+            ticks: {
+              font: {
+                family: 'Inter, system-ui, sans-serif',
+                size: 11.5,
+                weight: '600',
+              },
+              color(ctxTick) {
+                return ctxTick.index === selectedIdx ? selectedTickColor : tickColor;
+              },
+              padding: 6,
+            },
+          },
+          y: {
+            min: yMin,
+            max: 100,
+            border: {
+              display: false,
+            },
+            grid: {
+              color: gridColor,
+              tickLength: 0,
+            },
+            ticks: {
+              stepSize: 10,
+              color: tickColor,
+              font: {
+                family: 'Inter, system-ui, sans-serif',
+                size: 11,
+                weight: '600',
+              },
+              padding: 8,
+              callback(value) {
+                return `${value}đ`;
+              },
+            },
+          },
+        },
+      },
+      plugins: [annualHighlightPlugin],
+    });
+
+    chartInstanceRef.current = chart;
+    return () => {
+      chart.destroy();
+      chartInstanceRef.current = null;
+    };
+  }, [months, visibleSeries, selectedMonth, currentLunarMonth, nextLunarMonth, isDark]);
 
   return (
-    <div className="tv-annual-svg-wrap">
-      <svg
-        className="tv-annual-svg"
-        viewBox={`0 0 ${width} ${height}`}
-        role="img"
-        aria-label="Biểu đồ vận hạn 12 tháng Âm lịch"
-      >
-        {gridLevels.map((lvl) => {
-          const y = yAt(lvl);
-          return (
-            <g key={lvl}>
-              <line
-                x1={padLeft}
-                y1={y}
-                x2={width - padRight}
-                y2={y}
-                className="tv-tl-grid-line"
-              />
-              <text x={padLeft - 6} y={y + 4} textAnchor="end" className="tv-tl-axis-label">
-                {lvl}đ
-              </text>
-            </g>
-          );
-        })}
-
-        {months.map((m, idx) => {
-          const x = xAt(idx);
-          const isSelected = m.month === selectedMonth;
-          const isCurr = m.month === currentLunarMonth;
-          const isNext = m.month === nextLunarMonth;
-          return (
-            <g
-              key={`col-${m.month}`}
-              style={{ cursor: 'pointer' }}
-              onClick={() => onSelectMonth && onSelectMonth(m.month)}
-            >
-              {isCurr && (
-                <rect
-                  x={x - 16}
-                  y={padTop}
-                  width={32}
-                  height={plotH}
-                  rx={6}
-                  fill="rgba(245, 158, 11, 0.14)"
-                />
-              )}
-              {isSelected && (
-                <line
-                  x1={x}
-                  y1={padTop}
-                  x2={x}
-                  y2={padTop + plotH}
-                  className="tv-tl-selected-guide"
-                />
-              )}
-              <text
-                x={x}
-                y={height - 20}
-                textAnchor="middle"
-                className={`tv-tl-year-label ${isSelected ? 'is-selected' : ''}`}
-              >
-                T{m.month}
-              </text>
-              <text x={x} y={height - 6} textAnchor="middle" className="tv-tl-age-label">
-                {isCurr ? 'Hiện tại' : isNext ? 'Tháng tới' : m.palaceChiName}
-              </text>
-            </g>
-          );
-        })}
-
-        {activeConfigs.map((serie) => {
-          const points = months
-            .map((m, idx) => `${xAt(idx).toFixed(1)},${yAt(m.scores100[serie.id]).toFixed(1)}`)
-            .join(' ');
-          return (
-            <g key={serie.id}>
-              <polyline
-                fill="none"
-                stroke={serie.color}
-                strokeWidth={serie.id === 'overall' ? 3 : 2}
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                points={points}
-              />
-              {months.map((m, idx) => {
-                const cx = xAt(idx);
-                const cy = yAt(m.scores100[serie.id]);
-                const isSel = m.month === selectedMonth;
-                return (
-                  <circle
-                    key={`${serie.id}-${m.month}`}
-                    cx={cx}
-                    cy={cy}
-                    r={isSel ? 6 : serie.id === 'overall' ? 4.2 : 3}
-                    fill={serie.color}
-                    stroke="var(--bg-card)"
-                    strokeWidth="1.6"
-                    style={{ cursor: 'pointer' }}
-                    onClick={() => onSelectMonth && onSelectMonth(m.month)}
-                  >
-                    <title>
-                      {`Tháng ${m.month} (${m.canChiMonth}) · ${serie.label}: ${m.scores100[serie.id]}/100 (${m.ratings[serie.id]}/5.0★)`}
-                    </title>
-                  </circle>
-                );
-              })}
-            </g>
-          );
-        })}
-      </svg>
+    <div className="tv-annual-chart-canvas-wrap" role="region" aria-label="Biểu đồ vận hạn 12 tháng Âm lịch">
+      <canvas ref={canvasRef} />
     </div>
   );
 }
@@ -1223,19 +1389,20 @@ export default function TuViAnnualPage({
                   Bấm vào từng tháng trên biểu đồ để xem chi tiết việc nên làm &amp; hạn chế của tháng đó
                 </p>
               </div>
-              <div className="tv-td-series-bar" role="group" aria-label="Bật tắt trục chỉ số">
+              <div className="tv-annual-series-bar" role="group" aria-label="Bật tắt trục chỉ số">
                 {ANNUAL_SERIES.map((s) => {
                   const on = visibleSeries.includes(s.id);
                   return (
                     <button
                       key={s.id}
                       type="button"
-                      className={`tv-td-series-chip ${on ? 'is-on' : ''}`}
+                      className={`tv-annual-series-chip ${on ? 'is-on' : ''}`}
+                      style={{ '--chip-color': s.color }}
                       aria-pressed={on}
                       onClick={() => toggleSeries(s.id)}
                     >
                       <span
-                        className="tv-td-series-dot"
+                        className="tv-annual-series-dot"
                         style={{ backgroundColor: s.color }}
                         aria-hidden="true"
                       />
@@ -1246,7 +1413,7 @@ export default function TuViAnnualPage({
               </div>
             </div>
 
-            <AnnualSvgChart
+            <AnnualChartJsChart
               months={forecast.months}
               visibleSeries={visibleSeries}
               selectedMonth={selectedMonthData?.month}

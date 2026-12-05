@@ -562,17 +562,56 @@
   color: var(--text-secondary);
 }
 
-/* ─── 12-Month SVG Chart ──────────────────────────────────────────────────── */
-.tv-annual-svg-wrap {
-  width: 100%;
-  overflow-x: auto;
+/* ─── 12-Month Chart.js Canvas & Series Chips ─────────────────────────────── */
+.tv-annual-series-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
 }
 
-.tv-annual-svg {
+.tv-annual-series-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 6px 12px;
+  border-radius: 999px;
+  border: 1px solid var(--border-subtle);
+  background: var(--bg-secondary);
+  color: var(--text-muted);
+  font-size: 0.83rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.16s ease;
+  outline: none;
+}
+
+.tv-annual-series-chip:hover {
+  border-color: var(--chip-color, var(--accent-gold));
+  color: var(--text-primary);
+}
+
+.tv-annual-series-chip:focus-visible {
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--chip-color, var(--accent-purple)) 45%, transparent);
+}
+
+.tv-annual-series-chip.is-on {
+  background: color-mix(in srgb, var(--chip-color, var(--accent-gold)) 14%, var(--bg-card));
+  border-color: color-mix(in srgb, var(--chip-color, var(--accent-gold)) 55%, var(--border-subtle));
+  color: var(--text-primary);
+}
+
+.tv-annual-series-dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.tv-annual-chart-canvas-wrap {
+  position: relative;
   width: 100%;
-  min-width: 580px;
-  height: auto;
-  display: block;
+  height: 320px;
+  margin-top: 6px;
 }
 
 /* ─── 12-Month Grid + Selected Month Detail ───────────────────────────────── */
@@ -769,6 +808,10 @@
 @media (max-width: 600px) {
   .tv-annual-card {
     padding: 14px;
+  }
+
+  .tv-annual-chart-canvas-wrap {
+    height: 270px;
   }
 
   .tv-months-heatmap-grid {
