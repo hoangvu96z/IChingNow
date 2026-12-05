@@ -25,7 +25,7 @@ import {
   getDaXianPalaceNames,
   DIA_CHI,
 } from './tuViZiweiModule.js';
-import { anLaSoTuVi } from './tuViEngine.js';
+import { anLaSoTuVi, getLiuYueExtraStars } from './tuViEngine.js';
 
 function resolveEffectiveChartForRating(result, inputData = {}, yunxianState = null) {
   if (!result || !yunxianState) return result;
@@ -73,27 +73,57 @@ function palaceHasStarName(palace, targetStar) {
 }
 
 export const STAR_BRIGHTNESS_DELTAS = {
-  M: 0.75,
-  V: 0.55,
-  Đ: 0.30,
-  B: 0.05,
-  H: -0.60,
+  M: 0.65,
+  V: 0.44,
+  Đ: 0.20,
+  B: 0.00,
+  H: -0.68,
 };
 
-export const AUSPICIOUS_SECONDARY_STARS = [
+export const LUC_CAT_STARS = new Set([
   'Tả Phụ',
   'Hữu Bật',
-  'Thiên Khôi',
-  'Thiên Việt',
   'Văn Xương',
   'Văn Khúc',
+  'Thiên Khôi',
+  'Thiên Việt',
+]);
+
+export const MINOR_AUSPICIOUS_STARS = new Set([
   'Thiên Mã',
   'Ân Quang',
   'Thiên Quý',
-  'Đào Hoa',
+  'Thiên Quan',
+  'Thiên Phúc',
   'Hồng Loan',
   'Thiên Hỷ',
+  'Đào Hoa',
+  'Long Trì',
+  'Phượng Các',
+]);
+
+export const AUSPICIOUS_SECONDARY_STARS = [
+  ...LUC_CAT_STARS,
+  ...MINOR_AUSPICIOUS_STARS,
 ];
+
+export const MINOR_MALEFIC_PENALTIES = {
+  'Thiên Hình': -0.16,
+  'Thiên Riêu': -0.14,
+  'Kiếp Sát': -0.14,
+  'Đại Hao': -0.16,
+  'Tiểu Hao': -0.10,
+  'Tang Môn': -0.15,
+  'Bạch Hổ': -0.15,
+  'Thiên Khốc': -0.11,
+  'Thiên Hư': -0.11,
+  'Cô Thần': -0.11,
+  'Quả Tú': -0.11,
+  'Tuế Phá': -0.13,
+  'Phá Toái': -0.09,
+  'Lưu Hà': -0.11,
+  'Quan Phù': -0.09,
+};
 
 const SI_MUA_BRANCHES = new Set([1, 4, 7, 10]); // Sửu, Thìn, Mùi, Tuất
 
@@ -121,8 +151,8 @@ export function renderStarsText(stars) {
  * - >= 4.2★ (>= 84đ): Thượng Cát
  * - >= 3.8★ (76–83đ): Cát Lợi
  * - >= 3.5★ (70–75đ): Khá Tốt
- * - >= 2.8★ (56–69đ): Bình Hòa
- * - <  2.8★ (<  56đ): Cần Lưu Ý
+ * - >= 2.7★ (54–69đ): Bình Hòa
+ * - <  2.7★ (<  54đ): Cần Lưu Ý
  */
 export function getRatingTier(stars) {
   const num = typeof stars === 'number' ? stars : parseFloat(stars) || 0;
@@ -150,7 +180,7 @@ export function getRatingTier(stars) {
       badgeClass: 'tier-kha-tot',
     };
   }
-  if (num >= 2.8) {
+  if (num >= 2.7) {
     return {
       tierKey: 'binh-hoa',
       tierLabel: 'Bình Hòa',
@@ -192,8 +222,8 @@ function getNormalizedMajorDelta(starList) {
     .filter((v) => v !== null);
   if (deltas.length === 0) return 0;
   const avgDelta = deltas.reduce((s, d) => s + d, 0) / deltas.length;
-  // Hai chính tinh đồng cung cùng Miếu/Vượng được cộng thêm lực tương hỗ nhẹ (+0.10), tránh cộng gấp đôi thô
-  const synergy = deltas.length >= 2 && deltas.every((d) => d >= 0.50) ? 0.10 : 0;
+  // Hai chính tinh đồng cung cùng Miếu/Vượng được cộng thêm lực tương hỗ nhẹ (+0.12), tránh cộng gấp đôi thô
+  const synergy = deltas.length >= 2 && deltas.every((d) => d >= 0.40) ? 0.12 : 0;
   return avgDelta + synergy;
 }
 
@@ -233,9 +263,9 @@ function evaluateIntrinsicPalaceEnergy(palace, allPalaces = [], school = 'v11') 
     e0 += getNormalizedMajorDelta(chinhTinh);
 
     if (palace.isTuan || palace.isTriet) {
-      if (hasMieuVuong) e0 -= 0.18;
-      else if (allHam) e0 += 0.22;
-      else e0 -= 0.05;
+      if (hasMieuVuong) e0 -= 0.24;
+      else if (allHam) e0 += 0.24;
+      else e0 -= 0.06;
     }
   } else {
     const oppChiIndex = (palace.chiIndex + 6) % 12;
@@ -244,9 +274,7 @@ function evaluateIntrinsicPalaceEnergy(palace, allPalaces = [], school = 'v11') 
       hasMieuVuong = hasMieuVuongInStars(oppPalace.chinhTinh);
       e0 += getNormalizedMajorDelta(oppPalace.chinhTinh) * 0.70;
     }
-    if (palace.isTuan || palace.isTriet) {
-      e0 += 0.30;
-    }
+    e0 += (palace.isTuan || palace.isTriet) ? 0.24 : -0.10;
   }
 
   const hasKongJie = cleanNonAnnual.includes('Địa Không') || cleanNonAnnual.includes('Địa Kiếp');
@@ -254,23 +282,27 @@ function evaluateIntrinsicPalaceEnergy(palace, allPalaces = [], school = 'v11') 
 
   // Cát hóa & Lộc Tồn tại bản cung
   if (nonAnnual.some((s) => s.includes('Hóa Lộc'))) e0 += 0.48;
-  if (nonAnnual.some((s) => s.includes('Hóa Quyền'))) e0 += 0.38;
-  if (hasKhoa) e0 += 0.38;
+  if (nonAnnual.some((s) => s.includes('Hóa Quyền'))) e0 += 0.36;
+  if (hasKhoa) e0 += 0.34;
   if (cleanNonAnnual.includes('Lộc Tồn')) {
     const locPoisedByVoid = Boolean(palace.isTuan || palace.isTriet || hasKongJie);
-    e0 += locPoisedByVoid ? 0.20 : 0.42;
+    e0 += locPoisedByVoid ? -0.08 : 0.40;
   }
 
-  // Phụ tinh cát tường + thành cặp
-  let goodCount = 0;
-  for (const sName of AUSPICIOUS_SECONDARY_STARS) {
-    if (cleanNonAnnual.includes(sName)) goodCount += 1;
+  // Phụ tinh cát tường + Hình–Ám–Bại–Hao đối xứng không thiên lệch
+  let catBonus = 0;
+  let hungPen = 0;
+  for (const sName of cleanNonAnnual) {
+    if (LUC_CAT_STARS.has(sName)) catBonus += 0.17;
+    else if (MINOR_AUSPICIOUS_STARS.has(sName)) catBonus += 0.08;
+    if (MINOR_MALEFIC_PENALTIES[sName] !== undefined) {
+      hungPen += MINOR_MALEFIC_PENALTIES[sName];
+    }
   }
-  let pairBonus = 0;
-  if (cleanNonAnnual.includes('Tả Phụ') && cleanNonAnnual.includes('Hữu Bật')) pairBonus += 0.10;
-  if (cleanNonAnnual.includes('Văn Xương') && cleanNonAnnual.includes('Văn Khúc')) pairBonus += 0.10;
-  if (cleanNonAnnual.includes('Thiên Khôi') && cleanNonAnnual.includes('Thiên Việt')) pairBonus += 0.10;
-  e0 += Math.min(0.75, goodCount * 0.14 + pairBonus);
+  if (cleanNonAnnual.includes('Tả Phụ') && cleanNonAnnual.includes('Hữu Bật')) catBonus += 0.12;
+  if (cleanNonAnnual.includes('Văn Xương') && cleanNonAnnual.includes('Văn Khúc')) catBonus += 0.12;
+  if (cleanNonAnnual.includes('Thiên Khôi') && cleanNonAnnual.includes('Thiên Việt')) catBonus += 0.12;
+  e0 += Math.min(0.70, catBonus) + Math.max(-0.62, hungPen);
 
   // Chế hóa Sát tinh: Tham Lang Miếu/Vượng đồng cung Hỏa/Linh thành cách Hỏa/Linh Tham bạo phát
   const thamLangEntry = chinhTinh.find((s) => String(s).startsWith('Tham Lang'));
@@ -278,34 +310,34 @@ function evaluateIntrinsicPalaceEnergy(palace, allPalaces = [], school = 'v11') 
   const hasHuoLing = cleanNonAnnual.includes('Hỏa Tinh') || cleanNonAnnual.includes('Linh Tinh');
   const skipHuoLingPenalty = Boolean(isThamMieuVuong && hasHuoLing);
   if (skipHuoLingPenalty) {
-    e0 += 0.35;
+    e0 += 0.36;
   }
 
   // Sát tinh & Hóa Kỵ gốc (xét độ sáng 7 cấp + chính tinh chế hóa)
-  const shaMod = hasMieuVuong ? 0.65 : allHam ? 1.15 : 1.0;
+  const shaMod = hasMieuVuong ? 0.80 : allHam ? 1.15 : 1.0;
   if (nonAnnual.some((s) => s.includes('Hóa Kỵ'))) {
-    const kyBase = hasKhoa ? -0.24 : -0.46;
+    const kyBase = hasKhoa ? -0.32 : -0.64;
     e0 += kyBase * shaMod;
   }
 
   for (const rawName of cleanNonAnnual) {
     if (rawName === 'Địa Không' || rawName === 'Địa Kiếp') {
       const t = getStarBrightnessTier(rawName, palace.chiIndex, school);
-      const base = t === 'bright' ? -0.22 : t === 'dim' ? -0.45 : -0.36;
+      const base = t === 'bright' ? -0.24 : t === 'dim' ? -0.46 : -0.38;
       e0 += base * shaMod;
     } else if (rawName === 'Kình Dương' || rawName === 'Đà La') {
       if (rawName === 'Kình Dương' && SI_MUA_BRANCHES.has(palace.chiIndex)) {
         // Dương Nhẫn Nhập Miếu tại Tứ Mộ: có cát tinh thành uy quyền, thiếu cát tinh giảm sát lực
-        e0 += goodCount > 0 ? 0.08 : -0.08;
+        e0 += catBonus > 0 ? 0.10 : -0.08;
       } else {
         const t = getStarBrightnessTier(rawName, palace.chiIndex, school);
-        const base = t === 'bright' ? -0.16 : t === 'dim' ? -0.42 : -0.32;
+        const base = t === 'bright' ? -0.20 : t === 'dim' ? -0.42 : -0.34;
         e0 += base * shaMod;
       }
     } else if (rawName === 'Hỏa Tinh' || rawName === 'Linh Tinh') {
       if (!skipHuoLingPenalty) {
         const t = getStarBrightnessTier(rawName, palace.chiIndex, school);
-        const base = t === 'bright' ? -0.16 : t === 'dim' ? -0.38 : -0.28;
+        const base = t === 'bright' ? -0.18 : t === 'dim' ? -0.38 : -0.30;
         e0 += base * shaMod;
       }
     }
@@ -353,16 +385,25 @@ export function evaluatePalaceRating(palace, allPalaces = [], result = null, yun
   const eHop2 = intrinsicMap.get(hop2Chi)?.e0 ?? 3.0;
 
   let score = allPalaces.length >= 4
-    ? eSelf * 0.45 + eXung * 0.25 + eHop1 * 0.15 + eHop2 * 0.15
+    ? eSelf * 0.50 + eXung * 0.24 + eHop1 * 0.13 + eHop2 * 0.13
     : eSelf;
 
+  if (allPalaces.length >= 4) {
+    const supportAvg = (eXung + eHop1 + eHop2) / 3;
+    if (eSelf >= 3.30 && supportAvg >= 3.20) score += 0.22;
+    else if (eSelf <= 2.70 && supportAvg <= 2.80) score -= 0.22;
+  }
+
   // Đối cung Hóa Kỵ xung thẳng ("Kỵ xung nặng hơn Kỵ tọa")
+  const selfHasNatalKy = (palace.phuTinh || []).some((s) => !String(s).startsWith('L.') && s.includes('Hóa Kỵ'));
   const oppPalace = allPalaces.find((p) => p.chiIndex === xungChi);
+  let oppHasNatalKy = false;
   if (oppPalace) {
     const oppNonAnnual = (oppPalace.phuTinh || []).filter((s) => !String(s).startsWith('L.'));
     if (oppNonAnnual.some((s) => s.includes('Hóa Kỵ'))) {
-      const shieldFactor = isVoChinhDieu && (palace.isTuan || palace.isTriet) ? 0.60 : 1.0;
-      score -= 0.26 * shieldFactor;
+      oppHasNatalKy = true;
+      const shieldFactor = isVoChinhDieu && (palace.isTuan || palace.isTriet) ? 0.65 : 1.0;
+      score -= 0.36 * shieldFactor;
     }
   }
 
@@ -393,7 +434,7 @@ export function evaluatePalaceRating(palace, allPalaces = [], result = null, yun
   let rotatedRole = null;
   const activeTransforms = [];
   if (yunxianContext && yunxianContext.mode && yunxianContext.mode !== 'mingpan') {
-    const { mode, overlay } = yunxianContext;
+    const { mode, overlay, liuYueExtraStars } = yunxianContext;
     if (mode === 'daxian') {
       rotatedRole = overlay?.daXianPalaceMap?.[palace.chiIndex] || null;
     } else if (mode === 'liunian') {
@@ -404,29 +445,32 @@ export function evaluatePalaceRating(palace, allPalaces = [], result = null, yun
 
     const activeLayers = [];
     if (mode === 'daxian' && overlay?.sihuaLayers?.daXian?.transforms) {
-      activeLayers.push({ transforms: overlay.sihuaLayers.daXian.transforms, weight: 0.90, humanSuffix: 'đại hạn' });
+      activeLayers.push({ transforms: overlay.sihuaLayers.daXian.transforms, weight: 0.95, humanSuffix: 'đại hạn' });
     } else if (mode === 'liunian') {
       if (overlay?.sihuaLayers?.daXian?.transforms) {
-        activeLayers.push({ transforms: overlay.sihuaLayers.daXian.transforms, weight: 0.45, humanSuffix: 'đại hạn' });
+        activeLayers.push({ transforms: overlay.sihuaLayers.daXian.transforms, weight: 0.38, humanSuffix: 'đại hạn' });
       }
       if (overlay?.sihuaLayers?.liuNian?.transforms) {
-        activeLayers.push({ transforms: overlay.sihuaLayers.liuNian.transforms, weight: 0.95, humanSuffix: 'năm' });
+        activeLayers.push({ transforms: overlay.sihuaLayers.liuNian.transforms, weight: 1.15, humanSuffix: 'năm' });
       }
     } else if (mode === 'liuyue') {
       if (overlay?.sihuaLayers?.daXian?.transforms) {
-        activeLayers.push({ transforms: overlay.sihuaLayers.daXian.transforms, weight: 0.30, humanSuffix: 'đại hạn' });
+        activeLayers.push({ transforms: overlay.sihuaLayers.daXian.transforms, weight: 0.22, humanSuffix: 'đại hạn' });
       }
       if (overlay?.sihuaLayers?.liuNian?.transforms) {
-        activeLayers.push({ transforms: overlay.sihuaLayers.liuNian.transforms, weight: 0.50, humanSuffix: 'năm' });
+        activeLayers.push({ transforms: overlay.sihuaLayers.liuNian.transforms, weight: 0.42, humanSuffix: 'năm' });
       }
       if (overlay?.sihuaLayers?.liuYue?.transforms) {
-        activeLayers.push({ transforms: overlay.sihuaLayers.liuYue.transforms, weight: 0.95, humanSuffix: 'tháng' });
+        activeLayers.push({ transforms: overlay.sihuaLayers.liuYue.transforms, weight: 1.15, humanSuffix: 'tháng' });
       }
     }
 
     const hopPalaces = [hop1Chi, hop2Chi]
       .map((b) => allPalaces.find((item) => item.chiIndex === b))
       .filter(Boolean);
+
+    let kyHits = selfHasNatalKy || oppHasNatalKy ? 1 : 0;
+    let dynKyHits = 0;
 
     for (const { transforms, weight, humanSuffix } of activeLayers) {
       const locStar = transforms['Hóa Lộc'];
@@ -435,7 +479,7 @@ export function evaluatePalaceRating(palace, allPalaces = [], result = null, yun
       const kyStar = transforms['Hóa Kỵ'];
 
       if (palaceHasStarName(palace, locStar)) {
-        score += 0.52 * weight;
+        score += 0.54 * weight;
         activeTransforms.push(`Hóa Lộc ${humanSuffix}`);
       } else if (oppPalace && palaceHasStarName(oppPalace, locStar)) {
         score += 0.24 * weight;
@@ -444,61 +488,85 @@ export function evaluatePalaceRating(palace, allPalaces = [], result = null, yun
       }
 
       if (palaceHasStarName(palace, quyenStar)) {
-        score += 0.42 * weight;
+        score += 0.38 * weight;
         activeTransforms.push(`Hóa Quyền ${humanSuffix}`);
       } else if (oppPalace && palaceHasStarName(oppPalace, quyenStar)) {
-        score += 0.18 * weight;
+        score += 0.16 * weight;
       } else if (hopPalaces.some((hp) => palaceHasStarName(hp, quyenStar))) {
-        score += 0.11 * weight;
+        score += 0.10 * weight;
       }
 
       if (palaceHasStarName(palace, khoaStar)) {
-        score += 0.40 * weight;
+        score += 0.34 * weight;
         activeTransforms.push(`Hóa Khoa ${humanSuffix}`);
       } else if (oppPalace && palaceHasStarName(oppPalace, khoaStar)) {
-        score += 0.18 * weight;
+        score += 0.14 * weight;
       } else if (hopPalaces.some((hp) => palaceHasStarName(hp, khoaStar))) {
-        score += 0.11 * weight;
+        score += 0.08 * weight;
       }
 
       if (palaceHasStarName(palace, kyStar)) {
-        score -= 0.48 * weight * shaMod;
+        score -= 0.78 * weight;
+        kyHits += 1;
+        dynKyHits += 1;
         activeTransforms.push(`Hóa Kỵ ${humanSuffix}`);
       } else if (oppPalace && palaceHasStarName(oppPalace, kyStar)) {
-        // Kỵ xung đối cung tác động mạnh hơn Tam hợp xung quanh
-        score -= 0.56 * weight * shaMod;
+        // Kỵ xung đối cung tác động mạnh hơn Tam hợp xung quanh ("Nhất Kỵ năng hoại tam Hóa")
+        score -= 0.86 * weight;
+        kyHits += 1;
+        dynKyHits += 1;
       } else if (hopPalaces.some((hp) => palaceHasStarName(hp, kyStar))) {
-        score -= 0.18 * weight * shaMod;
+        score -= 0.25 * weight;
       }
     }
 
-    // Sao Lưu Niên (`L.`) trên Bản cung (1.0) & Xung chiếu (0.4)
+    if (dynKyHits >= 1 && kyHits >= 2) {
+      score -= 0.45;
+      if (!activeTransforms.includes('Điệp Kỵ hội chiếu')) {
+        activeTransforms.push('Điệp Kỵ hội chiếu');
+      }
+    }
+
+    // Sao Lưu Niên (`L.`) trên Bản cung (1.0) & Xung chiếu (0.45)
     if (mode === 'liunian' || mode === 'liuyue') {
-      const annualWeight = mode === 'liunian' ? 0.78 : 0.48;
+      const annualWeight = mode === 'liunian' ? 0.90 : 0.45;
       const evalAnnualStars = (targetPalace, ratio) => {
         if (!targetPalace) return;
         const stars = (targetPalace.phuTinh || []).filter((s) => String(s).startsWith('L.'));
         for (const s of stars) {
           const raw = String(s).trim();
-          if (raw === 'L.Lộc Tồn') score += 0.34 * annualWeight * ratio;
-          else if (raw === 'L.Thiên Mã' || raw === 'L.Thiên Khôi' || raw === 'L.Thiên Việt') {
-            score += 0.22 * annualWeight * ratio;
+          if (raw === 'L.Lộc Tồn') score += 0.40 * annualWeight * ratio;
+          else if (raw === 'L.Thiên Khôi' || raw === 'L.Thiên Việt') {
+            score += 0.26 * annualWeight * ratio;
+          } else if (raw === 'L.Thiên Mã') {
+            score += 0.24 * annualWeight * ratio;
           } else if (raw === 'L.Hồng Loan' || raw === 'L.Thiên Hỷ') {
-            score += 0.16 * annualWeight * ratio;
+            score += 0.14 * annualWeight * ratio;
           } else if (raw === 'L.Kình Dương' || raw === 'L.Đà La') {
-            score -= 0.28 * annualWeight * ratio * shaMod;
-          } else if (
-            raw === 'L.Bạch Hổ' ||
-            raw === 'L.Tang Môn' ||
-            raw === 'L.Thiên Khốc' ||
-            raw === 'L.Thiên Hư'
-          ) {
-            score -= 0.16 * annualWeight * ratio * shaMod;
+            score -= 0.32 * annualWeight * ratio;
+          } else if (raw === 'L.Bạch Hổ' || raw === 'L.Tang Môn') {
+            score -= 0.16 * annualWeight * ratio;
+          } else if (raw === 'L.Thiên Khốc' || raw === 'L.Thiên Hư') {
+            score -= 0.14 * annualWeight * ratio;
           }
         }
       };
       evalAnnualStars(palace, 1.0);
-      evalAnnualStars(oppPalace, 0.40);
+      evalAnnualStars(oppPalace, 0.45);
+    }
+
+    // Sao Lưu Nguyệt (Lộc Tồn / Kình Đà / Thiên Mã của tháng)
+    if (mode === 'liuyue' && liuYueExtraStars) {
+      if (liuYueExtraStars.locTonChi === palace.chiIndex) score += 0.34;
+      else if (liuYueExtraStars.locTonChi === xungChi) score += 0.15;
+
+      if (liuYueExtraStars.thienMaChi === palace.chiIndex) score += 0.18;
+
+      if (liuYueExtraStars.kinhDuongChi === palace.chiIndex || liuYueExtraStars.daLaChi === palace.chiIndex) {
+        score -= 0.34;
+      } else if (liuYueExtraStars.kinhDuongChi === xungChi || liuYueExtraStars.daLaChi === xungChi) {
+        score -= 0.16;
+      }
     }
   }
 
@@ -530,7 +598,7 @@ export function evaluatePalaceRating(palace, allPalaces = [], result = null, yun
       summary = `Chính tinh ${starNames} thế cung cát lợi, khí sắc vững vàng, thuận lợi phát triển bền bỉ.${transformSuffix}`;
     } else if (stars >= 3.5) {
       summary = `Chính tinh ${starNames} tương đối ổn định, giữ nhịp đều và phát huy sở trường sẽ đạt kết quả tốt.${transformSuffix}`;
-    } else if (stars >= 2.8) {
+    } else if (stars >= 2.7) {
       summary = `Chính tinh ${starNames} ở thế bình hòa, nên kiên trì bồi đắp nền tảng và cân nhắc kỹ trước thay đổi lớn.${transformSuffix}`;
     } else {
       summary = `Chính tinh ${starNames} gặp nhiều sát tinh xung hội, cần bình tĩnh kiểm soát rủi ro và giữ gìn sức khỏe.${transformSuffix}`;
@@ -619,25 +687,25 @@ function buildLayerRatingsFromMap(ratings, palaceMap, prefix) {
 }
 
 function evaluateTatAchSafety(palace, includeAnnual = false) {
-  let healthSafety = 3.25;
+  let healthSafety = 3.00;
   if (!palace) return healthSafety;
   const allTatAchStars = [
     ...(palace.chinhTinh || []),
     ...(palace.phuTinh || []).filter((s) => includeAnnual || !String(s).startsWith('L.')),
   ];
-  if (allTatAchStars.some((s) => s.includes('Hóa Khoa'))) healthSafety += 0.45;
-  if (allTatAchStars.some((s) => s.includes('Thiên Lương'))) healthSafety += 0.45;
-  if (allTatAchStars.some((s) => s.includes('Thiên Đồng'))) healthSafety += 0.35;
-  if (palace.isTuan || palace.isTriet) healthSafety += 0.35;
+  if (allTatAchStars.some((s) => s.includes('Hóa Khoa'))) healthSafety += 0.42;
+  if (allTatAchStars.some((s) => s.includes('Thiên Lương'))) healthSafety += 0.38;
+  if (allTatAchStars.some((s) => s.includes('Thiên Đồng'))) healthSafety += 0.30;
+  if (palace.isTuan || palace.isTriet) healthSafety += 0.24;
   if (allTatAchStars.some((s) => s.includes('Bác Sỹ') || s.includes('Ân Quang') || s.includes('Thiên Quý'))) {
-    healthSafety += 0.22;
+    healthSafety += 0.18;
   }
   for (const s of allTatAchStars) {
     const raw = String(s).split('(')[0].trim().replace(/^L\./, '');
-    if (raw === 'Địa Không' || raw === 'Địa Kiếp') healthSafety -= 0.32;
-    else if (raw === 'Kình Dương' || raw === 'Đà La') healthSafety -= 0.28;
-    else if (raw === 'Hỏa Tinh' || raw === 'Linh Tinh' || raw === 'Hóa Kỵ') healthSafety -= 0.24;
-    else if (raw === 'Bạch Hổ' || raw === 'Tang Môn' || raw === 'Thiên Khốc' || raw === 'Thiên Hư') healthSafety -= 0.14;
+    if (raw === 'Địa Không' || raw === 'Địa Kiếp') healthSafety -= 0.34;
+    else if (raw === 'Kình Dương' || raw === 'Đà La') healthSafety -= 0.30;
+    else if (raw === 'Hỏa Tinh' || raw === 'Linh Tinh' || raw === 'Hóa Kỵ') healthSafety -= 0.28;
+    else if (raw === 'Bạch Hổ' || raw === 'Tang Môn' || raw === 'Thiên Khốc' || raw === 'Thiên Hư') healthSafety -= 0.16;
   }
   return Math.max(2.0, Math.min(5.0, healthSafety));
 }
@@ -661,25 +729,26 @@ function computeSixAspectsVector(result, ratings, { rotatedPrefix = null, includ
     ? palates.find((p) => p.chiIndex === tatAchRating.chiIndex)
     : palates.find((p) => cleanPalaceName(p.chucNang) === 'Tật Ách');
 
-  let thuanLyScore = 3.2;
-  if (result?.isThuan) thuanLyScore += 0.45;
+  let thuanLyScore = 3.00;
+  if (result?.isThuan !== undefined) thuanLyScore += result.isThuan ? 0.20 : -0.20;
   const menhEl = extractElementFromNapAm(result?.banMenhNapAm);
   const cucEl = extractElementFromCucName(result?.cucName);
   const rel = getElementRelation(cucEl, menhEl);
-  if (rel === 'Cục Sinh Mệnh') thuanLyScore += 0.50;
-  else if (rel === 'Mệnh Cục Tỷ Hòa') thuanLyScore += 0.35;
-  else if (rel === 'Mệnh Sinh Cục') thuanLyScore += 0.15;
-  else if (rel === 'Cục Khắc Mệnh') thuanLyScore -= 0.35;
+  if (rel === 'Cục Sinh Mệnh') thuanLyScore += 0.25;
+  else if (rel === 'Mệnh Cục Tỷ Hòa') thuanLyScore += 0.15;
+  else if (rel === 'Mệnh Sinh Cục') thuanLyScore += 0.05;
+  else if (rel === 'Mệnh Khắc Cục') thuanLyScore -= 0.10;
+  else if (rel === 'Cục Khắc Mệnh') thuanLyScore -= 0.25;
   const clampedThuanLy = Math.max(2.0, Math.min(5.0, thuanLyScore));
 
   const healthSafety = evaluateTatAchSafety(tatAchPalace, includeAnnual) * 0.55 + (tatAchRating?.rawScore ?? 3.0) * 0.45;
 
-  const career = quanLoc.rawScore * 0.55 + menh.rawScore * 0.30 + taiBach.rawScore * 0.15 + patternDelta * 0.4;
-  const wealth = taiBach.rawScore * 0.55 + dienTrach.rawScore * 0.30 + phucDuc.rawScore * 0.15 + patternDelta * 0.3;
-  const love = phuThe.rawScore * 0.55 + tuTuc.rawScore * 0.25 + phucDuc.rawScore * 0.20;
-  const fortune = phucDuc.rawScore * 0.55 + menh.rawScore * 0.30 + clampedThuanLy * 0.15 + patternDelta * 0.4;
-  const social = thienDi.rawScore * 0.55 + noBoc.rawScore * 0.30 + huynhDe.rawScore * 0.15;
-  const health = healthSafety * 0.65 + menh.rawScore * 0.35;
+  const career = quanLoc.rawScore * 0.70 + menh.rawScore * 0.30 + patternDelta * 0.4;
+  const wealth = taiBach.rawScore * 0.70 + dienTrach.rawScore * 0.30 + patternDelta * 0.3;
+  const love = phuThe.rawScore * 0.72 + phucDuc.rawScore * 0.28 + (tuTuc.rawScore - 3.0) * 0.05;
+  const fortune = phucDuc.rawScore * 0.70 + menh.rawScore * 0.15 + clampedThuanLy * 0.15 + patternDelta * 0.4;
+  const social = thienDi.rawScore * 0.70 + noBoc.rawScore * 0.30 + (huynhDe.rawScore - 3.0) * 0.05;
+  const health = healthSafety * 0.68 + menh.rawScore * 0.32;
 
   return {
     career,
@@ -747,15 +816,15 @@ export function evaluateSixLifeAspects(result, palaceRatings, yunxianContext = n
     if (mode === 'daxian') {
       focusVec = daXianVec;
       finalVec = {
-        career: natalVec.career * 0.30 + daXianVec.career * 0.70,
-        wealth: natalVec.wealth * 0.30 + daXianVec.wealth * 0.70,
-        love: natalVec.love * 0.30 + daXianVec.love * 0.70,
-        fortune: natalVec.fortune * 0.30 + daXianVec.fortune * 0.70,
-        social: natalVec.social * 0.30 + daXianVec.social * 0.70,
-        health: natalVec.health * 0.30 + daXianVec.health * 0.70,
+        career: natalVec.career * 0.25 + daXianVec.career * 0.75,
+        wealth: natalVec.wealth * 0.25 + daXianVec.wealth * 0.75,
+        love: natalVec.love * 0.25 + daXianVec.love * 0.75,
+        fortune: natalVec.fortune * 0.25 + daXianVec.fortune * 0.75,
+        social: natalVec.social * 0.25 + daXianVec.social * 0.75,
+        health: natalVec.health * 0.25 + daXianVec.health * 0.75,
       };
     } else {
-      // 2. Tầng Lưu Niên: 65% Lưu Thái Tuế + 35% Tiểu Hạn (chuẩn Nam Phái Tân Biên)
+      // 2. Tầng Lưu Niên: 75% Lưu Thái Tuế + 25% Tiểu Hạn (chuẩn Nam Phái Tân Biên)
       const lnRatings = overlay?.luuNienPalaceMap
         ? buildLayerRatingsFromMap(palaceRatings, overlay.luuNianPalaceMap, 'LN')
         : palaceRatings;
@@ -780,27 +849,29 @@ export function evaluateSixLifeAspects(result, palaceRatings, yunxianContext = n
           patternDelta: 0,
         });
         lnCombinedVec = {
-          career: lnThaiTueVec.career * 0.65 + thVec.career * 0.35,
-          wealth: lnThaiTueVec.wealth * 0.65 + thVec.wealth * 0.35,
-          love: lnThaiTueVec.love * 0.65 + thVec.love * 0.35,
-          fortune: lnThaiTueVec.fortune * 0.65 + thVec.fortune * 0.35,
-          social: lnThaiTueVec.social * 0.65 + thVec.social * 0.35,
-          health: lnThaiTueVec.health * 0.65 + thVec.health * 0.35,
+          career: lnThaiTueVec.career * 0.75 + thVec.career * 0.25,
+          wealth: lnThaiTueVec.wealth * 0.75 + thVec.wealth * 0.25,
+          love: lnThaiTueVec.love * 0.75 + thVec.love * 0.25,
+          fortune: lnThaiTueVec.fortune * 0.75 + thVec.fortune * 0.25,
+          social: lnThaiTueVec.social * 0.75 + thVec.social * 0.25,
+          health: lnThaiTueVec.health * 0.75 + thVec.health * 0.25,
         };
       }
 
+      const annualVec = {
+        career: natalVec.career * 0.15 + daXianVec.career * 0.25 + lnCombinedVec.career * 0.60,
+        wealth: natalVec.wealth * 0.15 + daXianVec.wealth * 0.25 + lnCombinedVec.wealth * 0.60,
+        love: natalVec.love * 0.15 + daXianVec.love * 0.25 + lnCombinedVec.love * 0.60,
+        fortune: natalVec.fortune * 0.15 + daXianVec.fortune * 0.25 + lnCombinedVec.fortune * 0.60,
+        social: natalVec.social * 0.15 + daXianVec.social * 0.25 + lnCombinedVec.social * 0.60,
+        health: natalVec.health * 0.15 + daXianVec.health * 0.25 + lnCombinedVec.health * 0.60,
+      };
+
       if (mode === 'liunian') {
         focusVec = lnThaiTueVec;
-        finalVec = {
-          career: natalVec.career * 0.20 + daXianVec.career * 0.35 + lnCombinedVec.career * 0.45,
-          wealth: natalVec.wealth * 0.20 + daXianVec.wealth * 0.35 + lnCombinedVec.wealth * 0.45,
-          love: natalVec.love * 0.20 + daXianVec.love * 0.35 + lnCombinedVec.love * 0.45,
-          fortune: natalVec.fortune * 0.20 + daXianVec.fortune * 0.35 + lnCombinedVec.fortune * 0.45,
-          social: natalVec.social * 0.20 + daXianVec.social * 0.35 + lnCombinedVec.social * 0.45,
-          health: natalVec.health * 0.20 + daXianVec.health * 0.35 + lnCombinedVec.health * 0.45,
-        };
+        finalVec = annualVec;
       } else {
-        // 3. Tầng Lưu Nguyệt (Đẩu Quân)
+        // 3. Tầng Lưu Nguyệt (Đẩu Quân): 24% nền năm + 76% năng lượng tháng Âm lịch
         const lgnRatings = overlay?.luuNguyetPalaceMap
           ? buildLayerRatingsFromMap(palaceRatings, overlay.luuNguyetPalaceMap, 'LNg')
           : palaceRatings;
@@ -811,12 +882,12 @@ export function evaluateSixLifeAspects(result, palaceRatings, yunxianContext = n
         });
         focusVec = lgnVec;
         finalVec = {
-          career: natalVec.career * 0.15 + daXianVec.career * 0.25 + lnCombinedVec.career * 0.25 + lgnVec.career * 0.35,
-          wealth: natalVec.wealth * 0.15 + daXianVec.wealth * 0.25 + lnCombinedVec.wealth * 0.25 + lgnVec.wealth * 0.35,
-          love: natalVec.love * 0.15 + daXianVec.love * 0.25 + lnCombinedVec.love * 0.25 + lgnVec.love * 0.35,
-          fortune: natalVec.fortune * 0.15 + daXianVec.fortune * 0.25 + lnCombinedVec.fortune * 0.25 + lgnVec.fortune * 0.35,
-          social: natalVec.social * 0.15 + daXianVec.social * 0.25 + lnCombinedVec.social * 0.25 + lgnVec.social * 0.35,
-          health: natalVec.health * 0.15 + daXianVec.health * 0.25 + lnCombinedVec.health * 0.25 + lgnVec.health * 0.35,
+          career: annualVec.career * 0.24 + lgnVec.career * 0.76,
+          wealth: annualVec.wealth * 0.24 + lgnVec.wealth * 0.76,
+          love: annualVec.love * 0.24 + lgnVec.love * 0.76,
+          fortune: annualVec.fortune * 0.24 + lgnVec.fortune * 0.76,
+          social: annualVec.social * 0.24 + lgnVec.social * 0.76,
+          health: annualVec.health * 0.24 + lgnVec.health * 0.76,
         };
       }
     }
@@ -842,7 +913,7 @@ export function evaluateSixLifeAspects(result, palaceRatings, yunxianContext = n
             ? 'Sự nghiệp tiến triển thuận lợi, dễ gặt hái thành quả tốt khi chuyên tâm theo đuổi mục tiêu.'
             : s >= 3.5
               ? 'Công việc tiến triển ổn định, làm việc kiên trì và tích lũy sẽ đạt vị trí xứng đáng.'
-              : s >= 2.8
+              : s >= 2.7
                 ? 'Sự nghiệp ở mức bình hòa, nên trau dồi chuyên môn và cẩn trọng trước các bước chuyển đổi.'
                 : 'Sự nghiệp có lúc biến động, nên làm việc thận trọng và chuẩn bị kế hoạch dự phòng dài hạn.',
     },
@@ -914,7 +985,7 @@ export function evaluateSixLifeAspects(result, palaceRatings, yunxianContext = n
             ? 'Mối quan hệ bạn bè rộng rãi, dễ tạo được thiện cảm và nhận được sự giúp đỡ khi cần thiết.'
             : s >= 3.5
               ? 'Giao tiếp hòa nhã, các mối quan hệ xã hội thuận hòa và tạo môi trường làm việc dễ chịu.'
-              : s >= 2.8
+              : s >= 2.7
                 ? 'Mạng lưới bạn bè ở mức vừa đủ, nên mở rộng giao lưu và chọn người tin cậy để đồng hành.'
                 : 'Nên cẩn trọng trong hợp tác, chọn bạn chân thành và giữ khoảng cách an toàn với người mới quen.',
     },
@@ -932,7 +1003,7 @@ export function evaluateSixLifeAspects(result, palaceRatings, yunxianContext = n
             ? 'Thể lực tốt, khả năng hồi phục nhanh, duy trì sinh hoạt điều độ sẽ rất trường thọ.'
             : s >= 3.5
               ? 'Thể trạng tương đối tốt, chỉ cần duy trì lối sống lành mạnh và tập luyện thể thao đều đặn.'
-              : s >= 2.8
+              : s >= 2.7
                 ? 'Sức khỏe bình thường, cần chú ý giấc ngủ và chế độ dinh dưỡng để tránh mệt mỏi.'
                 : 'Cần chú ý chăm sóc thân thể, nghỉ ngơi điều độ và khám sức khỏe định kỳ để phòng ngừa.',
     },
@@ -1119,15 +1190,15 @@ function buildMethodologyReasons(result, mode, overlay, patternInfo) {
   reasons.push('Áp dụng chuẩn mượn sao 70% đối cung khi Vô Chính Diệu, độ sáng 85 sao, chế hóa Tuần/Triệt và Kỵ Xung đối cung.');
 
   if (mode === 'daxian' && overlay?.activeDaXian) {
-    reasons.push(`Đang xét Đại Hạn ${overlay.activeDaXian.startAge}–${overlay.activeDaXian.endAge} tuổi (${overlay.activeDaXian.chiName} · cung ${overlay.activeDaXian.natalChucNang}) với tỷ trọng 70% Đại Hạn + 30% Bản Mệnh.`);
+    reasons.push(`Đang xét Đại Hạn ${overlay.activeDaXian.startAge}–${overlay.activeDaXian.endAge} tuổi (${overlay.activeDaXian.chiName} · cung ${overlay.activeDaXian.natalChucNang}) với tỷ trọng 75% Đại Hạn + 25% Bản Mệnh.`);
   } else if (mode === 'liunian') {
     const dxLabel = overlay?.activeDaXian
       ? `Đại Hạn ${overlay.activeDaXian.startAge}–${overlay.activeDaXian.endAge} tuổi`
       : 'Đại Hạn đương thời';
     const thLabel = result?.tieuHanCung ? `Tiểu Hạn tại ${result.tieuHanCung}` : 'Tiểu Hạn';
-    reasons.push(`Phối hợp Thiên–Địa–Nhân (Tử Vi Đẩu Số Tân Biên): 20% Bản Mệnh + 35% ${dxLabel} + 45% năm (65% Lưu Thái Tuế + 35% ${thLabel}).`);
+    reasons.push(`Phối hợp Thiên–Địa–Nhân (Tử Vi Đẩu Số Tân Biên): 15% Bản Mệnh + 25% ${dxLabel} + 60% Lưu Niên (75% Lưu Thái Tuế + 25% ${thLabel}).`);
   } else if (mode === 'liuyue') {
-    reasons.push('Tầng Lưu Nguyệt khởi từ Lưu Niên Đẩu Quân (Toàn Thư): 15% Bản Mệnh + 25% Đại Hạn + 25% Lưu Niên + 35% tháng Âm lịch.');
+    reasons.push('Tầng Lưu Nguyệt khởi từ Lưu Niên Đẩu Quân (Toàn Thư): 24% nền năm + 76% năng lượng tháng Âm lịch (đồng xét Song Lộc, Kỵ Trùng Kỵ và Lộc–Kình–Đà–Mã theo tháng).');
   }
 
   return reasons;
@@ -1154,8 +1225,8 @@ function buildScoreBreakdown({
     breakdown.push({
       label: `Nền tảng Mệnh & Tam Phương Tứ Chính (${chinhDesc})`,
       value: `${Number(natalScore).toFixed(1)}/5.0★ (${Math.round(natalScore * 20)}/100)`,
-      tone: natalScore >= 3.5 ? 'positive' : natalScore < 2.9 ? 'negative' : 'neutral',
-      source: 'Tử Vi Đẩu Số Tân Biên (45% Bản cung · 25% Xung chiếu · 30% Tam hợp)',
+      tone: natalScore >= 3.5 ? 'positive' : natalScore < 2.7 ? 'negative' : 'neutral',
+      source: 'Tử Vi Đẩu Số Tân Biên (50% Bản cung · 24% Xung chiếu · 26% Tam hợp)',
     });
   }
 
@@ -1175,8 +1246,8 @@ function buildScoreBreakdown({
     breakdown.push({
       label: `Đại Hạn 10 năm (${dx.startAge}–${dx.endAge} tuổi · Cung ${dx.natalChucNang} tại ${dx.chiName})`,
       value: dxPalaceRating ? `${Number(dxPalaceRating.stars).toFixed(1)}/5.0★` : 'Đang hành vận',
-      tone: dxPalaceRating && dxPalaceRating.stars >= 3.5 ? 'positive' : dxPalaceRating && dxPalaceRating.stars < 2.9 ? 'negative' : 'neutral',
-      source: 'Nguyên tắc Thiên – Địa – Nhân (35% Đại Hạn trong năm)',
+      tone: dxPalaceRating && dxPalaceRating.stars >= 3.5 ? 'positive' : dxPalaceRating && dxPalaceRating.stars < 2.7 ? 'negative' : 'neutral',
+      source: 'Nguyên tắc Thiên – Địa – Nhân (25% Đại Hạn trong năm)',
     });
   }
 
@@ -1188,8 +1259,8 @@ function buildScoreBreakdown({
     breakdown.push({
       label: `Lưu Thái Tuế ${ln.branchName}${thText} (Hóa Lộc: ${t['Hóa Lộc'] || '—'}, Hóa Kỵ: ${t['Hóa Kỵ'] || '—'})`,
       value: lnPalaceRating ? `${Number(lnPalaceRating.stars).toFixed(1)}/5.0★` : 'Đang xét',
-      tone: overallScore >= 3.5 ? 'positive' : overallScore < 2.8 ? 'negative' : 'neutral',
-      source: 'Tân Biên (65% Lưu Thái Tuế + 35% Tiểu Hạn)',
+      tone: overallScore >= 3.5 ? 'positive' : overallScore < 2.7 ? 'negative' : 'neutral',
+      source: 'Tân Biên (75% Lưu Thái Tuế + 25% Tiểu Hạn)',
     });
   }
 
@@ -1200,8 +1271,8 @@ function buildScoreBreakdown({
     breakdown.push({
       label: `Lưu Nguyệt khởi Đẩu Quân tại ${ly.branchName} (Hóa Lộc: ${t['Hóa Lộc'] || '—'}, Hóa Kỵ: ${t['Hóa Kỵ'] || '—'})`,
       value: lyPalaceRating ? `${Number(lyPalaceRating.stars).toFixed(1)}/5.0★` : 'Đang xét',
-      tone: lyPalaceRating && lyPalaceRating.stars >= 3.5 ? 'positive' : lyPalaceRating && lyPalaceRating.stars < 2.9 ? 'negative' : 'neutral',
-      source: 'Tử Vi Đẩu Số Toàn Thư · Lưu Niên Đẩu Quân',
+      tone: lyPalaceRating && lyPalaceRating.stars >= 3.5 ? 'positive' : lyPalaceRating && lyPalaceRating.stars < 2.7 ? 'negative' : 'neutral',
+      source: 'Tử Vi Đẩu Số Toàn Thư · Lưu Niên Đẩu Quân (76% trọng số tháng)',
     });
   }
 
@@ -1240,8 +1311,9 @@ export function buildChartStarEvaluation(result, inputData, yunxianState) {
   });
 
   const school = inputData?.schoolConfig?.brightnessSchool || effectiveResult?.ziweiMeta?.schoolConfig?.brightnessSchool || 'v11';
+  const patternInfo = getNatalPatternAdjustment(effectiveResult);
 
-  // 1. Natal baseline (Bản Mệnh gốc)
+  // 1. Natal baseline (Bản Mệnh gốc theo trục Mệnh – Thân – Phúc + Cách Cục)
   const natalIntrinsicMap = new Map();
   for (const p of palates) {
     natalIntrinsicMap.set(p.chiIndex, evaluateIntrinsicPalaceEnergy(p, palates, school));
@@ -1250,12 +1322,29 @@ export function buildChartStarEvaluation(result, inputData, yunxianState) {
     evaluatePalaceRating(p, palates, effectiveResult, null, natalIntrinsicMap),
   );
   const natalAspects = evaluateSixLifeAspects(effectiveResult, natalPalaceRatings, { mode: 'mingpan', overlay }, null);
-  const natalAvgRaw = natalAspects.reduce((sum, a) => sum + a.rawScore, 0) / natalAspects.length;
-  const natalScore = Math.round(Math.max(2.0, Math.min(5.0, natalAvgRaw)) * 10) / 10;
+
+  const natalMenhRating = natalPalaceRatings.find((r) => r.isMenh) || natalPalaceRatings[0];
+  const natalThanRating = natalPalaceRatings.find((r) => r.isThan) || natalMenhRating;
+  const natalPhucRating = natalPalaceRatings.find((r) => r.palaceName.includes('Phúc Đức')) || natalMenhRating;
+  const natalCoreRaw =
+    (natalMenhRating?.rawScore ?? 3.0) * 0.65 +
+    (natalThanRating?.rawScore ?? 3.0) * 0.20 +
+    (natalPhucRating?.rawScore ?? 3.0) * 0.15 +
+    patternInfo.delta;
+  const natalScore = Math.round(Math.max(2.0, Math.min(5.0, natalCoreRaw)) * 10) / 10;
   const natalStars = natalScore;
 
   // 2. Active period evaluation (Bản Mệnh / Đại Hạn / Lưu Niên / Lưu Nguyệt)
-  const yunxianContext = isDynamic ? { mode, overlay } : { mode: 'mingpan', overlay };
+  const liuYueExtraStars =
+    mode === 'liuyue' && overlay?.sihuaLayers?.liuYue?.stemIndex !== undefined
+      ? getLiuYueExtraStars(
+          overlay.sihuaLayers.liuYue.stemIndex,
+          overlay.sihuaLayers.liuYue.nguyetKienBranchIndex,
+        )
+      : null;
+  const yunxianContext = isDynamic
+    ? { mode, overlay, liuYueExtraStars }
+    : { mode: 'mingpan', overlay, liuYueExtraStars: null };
   const palaceRatings = isDynamic
     ? palates.map((p) => evaluatePalaceRating(p, palates, effectiveResult, yunxianContext, natalIntrinsicMap))
     : natalPalaceRatings;
@@ -1264,13 +1353,86 @@ export function buildChartStarEvaluation(result, inputData, yunxianState) {
     : natalAspects;
   const activeYunxian = evaluateActiveYunxianRating(effectiveResult, inputData, yunxianState, palaceRatings);
 
+  // 3. Điểm tổng quan theo Trục Thái Cực từng kỳ hạn (tránh bình quân 12 cung làm triệt tiêu Cát/Hung khi xoay cung)
+  let overallRaw = natalCoreRaw;
+  if (isDynamic) {
+    const dxChi = overlay?.activeDaXian?.chiIndex ?? (natalMenhRating?.chiIndex ?? 0);
+    const dxRatings =
+      mode === 'daxian'
+        ? palaceRatings
+        : palates.map((p) =>
+            evaluatePalaceRating(p, palates, effectiveResult, { mode: 'daxian', overlay }, natalIntrinsicMap),
+          );
+    const dxMenh = dxRatings.find((r) => r.chiIndex === dxChi) || natalMenhRating;
+    const dxPhuc = dxRatings.find((r) => r.chiIndex === (dxChi + 2) % 12) || dxMenh;
+    const daXianCoreRaw = (dxMenh?.rawScore ?? 3.0) * 0.85 + (dxPhuc?.rawScore ?? 3.0) * 0.15;
+
+    if (mode === 'daxian') {
+      overallRaw = natalCoreRaw * 0.25 + daXianCoreRaw * 0.75;
+    } else {
+      const lnChi = overlay?.sihuaLayers?.liuNian?.branchIndex ?? (natalMenhRating?.chiIndex ?? 0);
+      const thChi = effectiveResult?.tieuHanCung ? DIA_CHI.indexOf(effectiveResult.tieuHanCung) : lnChi;
+      const lnRatings =
+        mode === 'liunian'
+          ? palaceRatings
+          : palates.map((p) =>
+              evaluatePalaceRating(p, palates, effectiveResult, { mode: 'liunian', overlay }, natalIntrinsicMap),
+            );
+      const lnMenh = lnRatings.find((r) => r.chiIndex === lnChi) || natalMenhRating;
+      const lnTh = (thChi >= 0 ? lnRatings.find((r) => r.chiIndex === thChi) : null) || lnMenh;
+      const liuNianCoreRaw = (lnMenh?.rawScore ?? 3.0) * 0.75 + (lnTh?.rawScore ?? 3.0) * 0.25;
+      const annualCoreRaw = natalCoreRaw * 0.15 + daXianCoreRaw * 0.25 + liuNianCoreRaw * 0.60;
+
+      if (mode === 'liunian') {
+        overallRaw = annualCoreRaw;
+      } else {
+        const lgnChi = overlay?.sihuaLayers?.liuYue?.branchIndex ?? lnChi;
+        const lgnMenh = palaceRatings.find((r) => r.chiIndex === lgnChi) || palaceRatings[0];
+        overallRaw = annualCoreRaw * 0.24 + (lgnMenh?.rawScore ?? 3.0) * 0.76;
+
+        // Kỵ Trùng Kỵ / Điệp Kỵ trọng yếu tại tháng không thể xếp loại Cát
+        const lgnKyStar = overlay?.sihuaLayers?.liuYue?.transforms?.['Hóa Kỵ'];
+        const lnKyStar = overlay?.sihuaLayers?.liuNian?.transforms?.['Hóa Kỵ'];
+        const lgnKyPalace = palates.find((p) => palaceHasStarName(p, lgnKyStar));
+        const lnKyPalace = palates.find((p) => palaceHasStarName(p, lnKyStar));
+        if (lgnKyPalace) {
+          const sanFangSet = new Set([
+            lgnChi,
+            (lgnChi + 4) % 12,
+            (lgnChi + 6) % 12,
+            (lgnChi + 8) % 12,
+          ]);
+          const rotRole = overlay?.luuNguyetPalaceMap?.[lgnKyPalace.chiIndex] || '';
+          const hitsCoreRole = ['LNg.Mệnh', 'LNg.Tài', 'LNg.Quan', 'LNg.Tật'].includes(rotRole);
+          const sameAsLnKy = lnKyPalace && lgnKyPalace.chiIndex === lnKyPalace.chiIndex;
+          const overlapsNatalKyInSanFang =
+            hitsCoreRole &&
+            sanFangSet.has(lgnKyPalace.chiIndex) &&
+            ((lgnKyPalace.phuTinh || []).some((s) => !String(s).startsWith('L.') && s.includes('Hóa Kỵ')) ||
+              (lnKyPalace && sanFangSet.has(lnKyPalace.chiIndex)));
+          if (sameAsLnKy || overlapsNatalKyInSanFang) {
+            overallRaw = Math.min(overallRaw, 3.30);
+          }
+        }
+      }
+    }
+  }
+
   // Overall score đồng nhất 100% giữa thang 5.0★ và thang 100 điểm (score100 = round(score * 20))
-  const avgStarsRaw = aspects.reduce((sum, a) => sum + a.rawScore, 0) / aspects.length;
-  const overallScore = Math.round(Math.max(2.0, Math.min(5.0, avgStarsRaw)) * 10) / 10;
+  const overallScore = Math.round(Math.max(2.0, Math.min(4.9, overallRaw)) * 10) / 10;
   const overallStars = overallScore;
   const overallScore100 = Math.round(overallScore * 20);
   const overallTier = getRatingTier(overallScore);
   const deltaScore = Math.round((overallScore - natalScore) * 10) / 10;
+
+  if (activeYunxian) {
+    activeYunxian.stars = overallScore;
+    activeYunxian.starsText = renderStarsText(overallStars);
+    activeYunxian.score100 = overallScore100;
+    activeYunxian.tierLabel = overallTier.tierLabel;
+    activeYunxian.tierColor = overallTier.color;
+    activeYunxian.badgeClass = overallTier.badgeClass;
+  }
 
   const sortedAspects = [...aspects].sort((a, b) => b.stars - a.stars || b.rawScore - a.rawScore);
   const topStrengths = sortedAspects.slice(0, 2).map((a) => ({
@@ -1286,7 +1448,6 @@ export function buildChartStarEvaluation(result, inputData, yunxianState) {
   const periodPrefix = isDynamic && activeYunxian?.title ? `Trong ${activeYunxian.title}: ` : '';
   const coreAdvice = `${periodPrefix}Phát huy thế mạnh ở ${sortedAspects[0].name.toLowerCase()} và ${sortedAspects[1].name.toLowerCase()}, đồng thời chú ý chăm lo ${lowestAspect.name.toLowerCase()} để giữ cân bằng trọn vẹn.`;
 
-  const patternInfo = getNatalPatternAdjustment(effectiveResult);
   const methodologyReasons = buildMethodologyReasons(effectiveResult, mode, overlay, patternInfo);
   const scoreBreakdown = buildScoreBreakdown({
     result: effectiveResult,

@@ -303,7 +303,7 @@ test('Lưu Niên, Vận Hạn 10 Năm, and Tử Vi Năm produce 100% identical a
         const expectedPosture =
           monthForecast.scores100.overall >= 70
             ? 'expand'
-            : monthForecast.scores100.overall < 56
+            : monthForecast.scores100.overall < 54
               ? 'defend'
               : 'steady';
         assert.equal(monthForecast.posture, expectedPosture);
@@ -353,4 +353,77 @@ test('Scholarly rating enforces Tam Phương Tứ Chính weights, Kỵ Xung, sin
   const rThamOnly = evaluatePalaceRating(thamOnly[0], thamOnly);
   const rThamHoa = evaluatePalaceRating(thamHoa[0], thamHoa);
   assert.ok(rThamHoa.rawScore > rThamOnly.rawScore, 'Tham Lang(M) + Hỏa Tinh must boost via Hỏa Tham breakout');
+});
+
+test('annual-v5 zero-drift distribution across 432 months enforces realistic Cát/Bình Hòa/Hung balance, Điệp Kỵ guard, and Lưu Nguyệt parity', () => {
+  assert.equal(ANNUAL_FORMULA_VERSION, 'annual-v5');
+
+  const allScores = [];
+  let catCount = 0;
+  let steadyCount = 0;
+  let defendCount = 0;
+  let ktkViolations = 0;
+
+  for (let by = 1972; by <= 2004; by += 4) {
+    for (let h = 0; h < 12; h += 3) {
+      const input = {
+        lunarYear: by,
+        lunarMonth: 5,
+        lunarDay: 15,
+        lunarHourIndex: h,
+        gender: (by + h) % 2 === 0 ? 'nam' : 'nu',
+      };
+      const fc = buildAnnual12MonthForecast(input, 2027);
+      for (const mo of fc.months) {
+        allScores.push(mo.scores100.overall);
+        if (mo.posture === 'expand') catCount += 1;
+        else if (mo.posture === 'defend') defendCount += 1;
+        else steadyCount += 1;
+
+        if (mo.overlaps.kyTrungKy && mo.posture === 'expand') {
+          ktkViolations += 1;
+        }
+      }
+    }
+  }
+
+  const total = allScores.length;
+  const mean = allScores.reduce((s, x) => s + x, 0) / total;
+  const catPct = (catCount / total) * 100;
+  const steadyPct = (steadyCount / total) * 100;
+  const defendPct = (defendCount / total) * 100;
+
+  assert.ok(mean >= 56 && mean <= 65, `Expected centered mean 56..65, got ${mean.toFixed(1)}`);
+  assert.ok(catPct >= 15 && catPct <= 40, `Expected Cát% in 15%..40%, got ${catPct.toFixed(1)}%`);
+  assert.ok(steadyPct >= 35 && steadyPct <= 65, `Expected Bình Hòa% in 35%..65%, got ${steadyPct.toFixed(1)}%`);
+  assert.ok(defendPct >= 12, `Expected Hung% >= 12%, got ${defendPct.toFixed(1)}%`);
+  assert.equal(ktkViolations, 0, 'Kỵ Trùng Kỵ months must never be classified as Cát');
+
+  // Verify 1:1 monthly Lưu Nguyệt parity between Tử Vi Năm and Lá số cá nhân on Vũ 2027
+  const vuFc = buildAnnual12MonthForecast(
+    { lunarYear: 1996, lunarMonth: 2, lunarDay: 19, lunarHourIndex: 3, gender: 'nam' },
+    2027,
+  );
+  const bp = vuFc.birthProfile;
+  const chartInput = {
+    ...bp,
+    yearCanIndex: ((bp.lunarYear - 4) % 10 + 10) % 10,
+    yearChiIndex: ((bp.lunarYear - 4) % 12 + 12) % 12,
+    viewYear: 2027,
+    viewYearCanIndex: ((2027 - 4) % 10 + 10) % 10,
+    viewYearChiIndex: ((2027 - 4) % 12 + 12) % 12,
+  };
+  const chart = anLaSoTuVi(chartInput);
+  for (const mo of vuFc.months) {
+    const liuYueEval = buildChartStarEvaluation(chart, chartInput, {
+      mode: 'liuyue',
+      viewYear: 2027,
+      lunarMonth: mo.month,
+    });
+    assert.equal(
+      mo.scores100.overall,
+      liuYueEval.overall.score100,
+      `Month ${mo.month} Tử Vi Năm score must equal Lá số cá nhân Lưu Nguyệt score`,
+    );
+  }
 });

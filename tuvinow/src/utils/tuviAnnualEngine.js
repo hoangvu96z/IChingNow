@@ -28,7 +28,7 @@ import {
   renderStarsText,
 } from './tuViStarRating.js';
 
-export const ANNUAL_FORMULA_VERSION = 'annual-v4';
+export const ANNUAL_FORMULA_VERSION = 'annual-v5';
 
 const PALACE_TO_HUMAN_DOMAIN = {
   Mệnh: 'Định hướng bản thân',
@@ -622,7 +622,7 @@ function buildMonthlyActionGuidance({
 
 function postureFromScore100(score100) {
   if (score100 >= 70) return 'expand';
-  if (score100 < 56) return 'defend';
+  if (score100 < 54) return 'defend';
   return 'steady';
 }
 
@@ -780,13 +780,13 @@ export function buildAnnual12MonthForecast(rawInput, targetYear, options = {}) {
     );
 
     const overlaps = { songLoc, kyTrungKy, thaiTueTangHoClash };
-    const overlapDelta = (songLoc ? 4 : 0) - (kyTrungKy ? 8 : 0) - (thaiTueTangHoClash ? 4 : 0);
-    const evalOverall100 = monthEval.overall.score100 ?? 60;
-    const evalActive100 = monthEval.activeYunxian?.score100 ?? evalOverall100;
-    const directMonthScore100 = Math.max(
-      28,
-      Math.min(96, Math.round(0.55 * evalOverall100 + 0.45 * evalActive100 + overlapDelta)),
+    let directMonthScore100 = Math.max(
+      40,
+      Math.min(96, Number(monthEval.overall?.score100 ?? 60)),
     );
+    if (kyTrungKy && directMonthScore100 >= 68) {
+      directMonthScore100 = 64;
+    }
 
     draftMonths.push({
       m,
@@ -829,35 +829,20 @@ export function buildAnnual12MonthForecast(rawInput, targetYear, options = {}) {
     const aspectMap = Object.fromEntries((monthEval.aspects || []).map((a) => [a.id, a]));
     const axisScoreFromEval = (aspectObj, bonus = 0) => {
       const base100 = aspectObj?.score100 ?? overallScore100;
-      return Math.max(25, Math.min(96, Math.round(base100 + bonus)));
+      return Math.max(24, Math.min(96, Math.round(base100 + bonus)));
     };
 
-    const careerScore = axisScoreFromEval(
-      aspectMap.career,
-      (lgnLocInfo && lgnLocInfo.chiIndex === rotatedPalaces['LNg.Quan']?.chiIndex ? 6 : 0) -
-        (lgnKyInfo && lgnKyInfo.chiIndex === rotatedPalaces['LNg.Quan']?.chiIndex ? 8 : 0),
-    );
+    const careerScore = axisScoreFromEval(aspectMap.career);
     const wealthScore = axisScoreFromEval(
       aspectMap.wealth,
-      (overlaps.songLoc ? 7 : 0) +
-        (extraStars.locTonChi === rotatedPalaces['LNg.Tài']?.chiIndex ? 5 : 0) -
-        (lgnKyInfo && lgnKyInfo.chiIndex === rotatedPalaces['LNg.Tài']?.chiIndex ? 9 : 0),
+      (overlaps.songLoc ? 3 : 0) - (overlaps.kyTrungKy ? 4 : 0),
     );
-    const loveScore = axisScoreFromEval(
-      aspectMap.love,
-      -(lgnKyInfo && lgnKyInfo.chiIndex === rotatedPalaces['LNg.Phối']?.chiIndex ? 8 : 0),
-    );
+    const loveScore = axisScoreFromEval(aspectMap.love);
     const healthScore = axisScoreFromEval(
       aspectMap.health,
-      -(overlaps.thaiTueTangHoClash ? 5 : 0) -
-        (extraStars.kinhDuongChi === rotatedPalaces['LNg.Tật']?.chiIndex ? 5 : 0) -
-        (lgnKyInfo && lgnKyInfo.chiIndex === rotatedPalaces['LNg.Tật']?.chiIndex ? 8 : 0),
+      -(overlaps.thaiTueTangHoClash ? 3 : 0) - (overlaps.kyTrungKy ? 3 : 0),
     );
-    const socialScore = axisScoreFromEval(
-      aspectMap.social,
-      (extraStars.thienMaChi === rotatedPalaces['LNg.Di']?.chiIndex ? 5 : 0) -
-        (lgnKyInfo && lgnKyInfo.chiIndex === rotatedPalaces['LNg.Di']?.chiIndex ? 7 : 0),
-    );
+    const socialScore = axisScoreFromEval(aspectMap.social);
 
     let postureLabel = '⚖️ Bình hòa · Giữ nhịp';
     if (posture === 'expand') {

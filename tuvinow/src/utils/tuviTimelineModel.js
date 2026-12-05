@@ -189,7 +189,7 @@ export function buildTenYearTimelineModel(
       posture = 'expand';
       postureLabel = '🚀 Năm Cát · Thuận lợi mở rộng';
       postureSummary = `Khí vận hanh thông (Hóa Lộc năm nhập cung ${locPalace?.palaceName || 'cát địa'}): thuận lợi triển khai mục tiêu lớn, mở rộng sự nghiệp hoặc tài sản.`;
-    } else if (overall100 < 56) {
+    } else if (overall100 < 54) {
       posture = 'defend';
       postureLabel = '🛡️ Năm Hung · Cần phòng thủ / giữ sức';
       postureSummary = `Cần quản trị rủi ro (Hóa Kỵ năm động tại cung ${kyPalace?.palaceName || 'trọng cung'}): tránh đầu tư tất tay, giữ gìn sức khỏe và hòa khí.`;
