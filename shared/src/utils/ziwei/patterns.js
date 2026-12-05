@@ -5,6 +5,9 @@
  */
 import { DIA_CHI } from './solarTime.js';
 import { getSiHuaByStem } from './sihua.js';
+import { detectDingGui } from './patternsDinggui.js';
+import { detectDingFu } from './patternsDingfu.js';
+import { detectDingPin } from './patternsDingpin.js';
 
 export const LEVEL_LABELS = {
   excellent: 'Thượng Cách',
@@ -1249,6 +1252,41 @@ function detectRiYueSpecialMing(chart, ming, patterns) {
   }
 }
 
+function detectQuanshuStrict(chart) {
+  const out = [];
+  const appendTable = (hits, tableKey, tableVi, level) => {
+    for (const h of hits) {
+      const disputedNote = h.status === 'disputed'
+        ? ' [Cách cục có dị bản cổ chú; xét theo cách đọc thông dụng nhất]'
+        : '';
+      out.push({
+        id: `quanshu-${tableKey}-${h.no}`,
+        name: h.name,
+        nameZh: h.nameZh,
+        level,
+        levelLabel: LEVEL_LABELS[level] || 'Bình Hòa',
+        description: `Nguyên bản cổ thư điều ${h.no} (${tableVi}): ${h.note}${disputedNote}`,
+        palaces: ['Mệnh'],
+        conditions: {
+          required: [`《Tử Vi Đẩu Số Toàn Thư · ${tableVi}》 Điều ${h.no}: ${h.note}`],
+          bonus: [],
+          breaking: [],
+        },
+        source: `《Tử Vi Đẩu Số Toàn Thư · Quyển 1 · ${tableVi}》 Điều ${h.no}`,
+        quanshuMeta: {
+          table: tableVi,
+          no: h.no,
+          status: h.status,
+        },
+      });
+    }
+  };
+  appendTable(detectDingGui(chart), 'dinggui', 'Định Quý Cục', 'excellent');
+  appendTable(detectDingFu(chart), 'dingfu', 'Định Phú Cục', 'good');
+  appendTable(detectDingPin(chart), 'dingpin', 'Định Bần Tiện Cục', 'caution');
+  return out;
+}
+
 // ────────────────── HÀM CHÍNH NHẬN DIỆN CÁCH CỤC ──────────────────
 export function detectPatterns(chart) {
   const patterns = [];
@@ -1308,7 +1346,32 @@ export function detectPatterns(chart) {
   detectKuiYueTongHui(chart, patterns);
   detectKeQuanShuangHui(chart, patterns);
 
-  return patterns;
+  // Đối chiếu 4 bảng nghiêm ngặt từ 《Tử Vi Đẩu Số Toàn Thư · Quyển 1》
+  // Bản nghiêm ngặt thay thế bản nới lỏng trùng tên (giữ nguyên bonus/breaking của bản UI)
+  const strict = detectQuanshuStrict(chart);
+  const looseByNameZh = new Map(patterns.filter(p => p.nameZh).map(p => [p.nameZh, p]));
+  const out = patterns.slice();
+  for (const s of strict) {
+    const loose = looseByNameZh.get(s.nameZh);
+    if (loose) {
+      const idx = out.indexOf(loose);
+      if (idx >= 0) {
+        out[idx] = {
+          ...s,
+          id: loose.id || s.id,
+          conditions: {
+            required: s.conditions.required,
+            bonus: loose.conditions?.bonus || [],
+            breaking: loose.conditions?.breaking || [],
+          },
+        };
+      }
+    } else {
+      out.push(s);
+    }
+  }
+
+  return out;
 }
 
 // ────────────────── TÓM TẮT CUNG MỆNH ──────────────────

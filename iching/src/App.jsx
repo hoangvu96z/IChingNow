@@ -28,6 +28,7 @@ import GameShell from './game/GameShell.jsx';
 import KnowledgeFeed from './components/KnowledgeFeed.jsx';
 import ManualHexagramInput from './components/ManualHexagramInput.jsx';
 import HexagramAtlasModal from './components/HexagramAtlasModal.jsx';
+import CalmMindGuideModal from './components/CalmMindGuideModal.jsx';
 import OutcomeVerificationCard from './components/OutcomeVerificationCard.jsx';
 import SaveToNoteNowButton from '../../shared/src/components/SaveToNoteNowButton.jsx';
 import { buildIChingNoteNowPayload } from './utils/noteNowPayload.js';
@@ -677,6 +678,7 @@ export default function App() {
   const [showGame, setShowGame] = useState(false);
   const [showKnowledge, setShowKnowledge] = useState(false);
   const [showAtlas, setShowAtlas] = useState(false);
+  const [showCalmGuide, setShowCalmGuide] = useState(false);
   const [showGuide, setShowGuide] = useState(false);
   const [atlasInitialHexId, setAtlasInitialHexId] = useState(1);
   const [manualSeedLineValues, setManualSeedLineValues] = useState(null);
@@ -1157,6 +1159,22 @@ export default function App() {
               <span aria-hidden="true">📖</span> {language === 'vi' ? 'Tra cứu 64 Quẻ' : '64-Hex Atlas'}
             </button>
 
+            {/* Cách tịnh tâm */}
+            <button
+              type="button" id="open-calm-guide"
+              className="iching-touch-control"
+              onClick={() => setShowCalmGuide(true)}
+              style={{
+                display: 'inline-flex', alignItems: 'center', gap: 5,
+                padding: '5px 12px', borderRadius: 20, cursor: 'pointer',
+                background: 'rgba(26,107,74,0.1)', border: '1px solid rgba(26,107,74,0.35)',
+                fontSize: '0.8rem', fontWeight: 700, color: 'var(--color-jade, #1a6b4a)',
+                whiteSpace: 'nowrap', transition: 'all 0.2s',
+              }}
+            >
+              <span aria-hidden="true">🧘</span> {language === 'vi' ? 'Cách tịnh tâm' : 'Calm Mind Guide'}
+            </button>
+
             {/* Spacer */}
             <div className="iching-toolbar-spacer" style={{ flex: 1 }} />
 
@@ -1190,6 +1208,10 @@ export default function App() {
             initialHexId={atlasInitialHexId}
             onCastHexagram={handleCastFromAtlas}
             onOpenInManualInput={handleOpenAtlasInManual}
+          />
+          <CalmMindGuideModal
+            isOpen={showCalmGuide}
+            onClose={() => setShowCalmGuide(false)}
           />
 
           {/* 1. Form nhập liệu (Ở TRÊN CÙNG / GIỮA) */}
@@ -1413,20 +1435,43 @@ export default function App() {
         accentColor={ichingTheme.accent}
         language={language}
         title={language === 'en' ? 'IChingNow Quick Guide' : 'Hướng dẫn gieo quẻ Kinh Dịch'}
+        footerAction={{
+          label: language === 'en' ? '🧘 Calm Mind Guide' : '🧘 Cách tịnh tâm',
+          onClick: () => setShowCalmGuide(true),
+        }}
         steps={
           language === 'en'
             ? [
                 {
                   id: 'step-form',
                   selector: '[data-tour="iching-form"]',
-                  title: '1. Enter your question & cast time',
-                  body: 'Fill in the question you want answered, optionally adjust cast date/time or Solar Term, then scroll down to pick a casting method.',
+                  title: '1. Calm your mind & enter 1 clear question',
+                  body: 'Take 3 slow breaths, think of ONE clear question, type it into the question box (adjust date/time if needed), then scroll down.',
+                  tip: 'Tap "🧘 Calm Mind Guide" below (or in the toolbar) for step-by-step calming & banknote selection tips.',
                 },
                 {
                   id: 'step-method',
                   selector: '[data-tour="iching-method"]',
-                  title: '2. Choose casting method & cast',
-                  body: 'Pick Quick Cast (3 coins), Line-by-Line, Mouse Entropy, Plum Blossom (Time / Serial), or enter an existing hexagram manually.',
+                  title: '2. Which casting method should you choose?',
+                  body: 'Pick the method that best matches your situation:',
+                  bullets: [
+                    {
+                      label: '🪙 Line-by-Line / 🖱️ Mouse / ⚡ Quick (Lục Hào)',
+                      text: 'Best for important matters needing deep analysis & timing (career, wealth, love, health). Line-by-Line/Mouse give highest focus; Quick is fastest.',
+                    },
+                    {
+                      label: '🕐 Mai Hoa — Date & Time',
+                      text: 'Best when an event suddenly happens or a question flashes right now for an instant trend check.',
+                    },
+                    {
+                      label: '💵 Mai Hoa — Banknote Serial',
+                      text: 'Hold a few banknotes, focus on your question, intuitively draw 1 note, and enter 2–8 serial digits.',
+                    },
+                    {
+                      label: '📜 Manual Input',
+                      text: 'Enter results already cast with 3 physical coins.',
+                    },
+                  ],
                   fallbackNote: 'You already have a hexagram result open. Click "New Hexagram" at the top to switch casting methods.',
                 },
                 {
@@ -1459,14 +1504,33 @@ export default function App() {
                 {
                   id: 'step-form',
                   selector: '[data-tour="iching-form"]',
-                  title: '1. Nhập việc cần xem & thời gian',
-                  body: 'Gõ ngắn gọn việc bạn đang băn khoăn vào ô "Việc cần xem" (chọn ngày/giờ động tâm nếu cần), rồi cuộn xuống dưới.',
+                  title: '1. Tịnh tâm & nhập 1 việc cần xem',
+                  body: 'Hít thở chậm 3 nhịp, nghĩ rõ trong đầu 1 câu hỏi duy nhất rồi nhập vào ô "Việc cần xem" (chỉnh ngày/giờ nếu cần) và cuộn xuống dưới.',
+                  tip: 'Bấm nút "🧘 Cách tịnh tâm" ở góc dưới hộp này (hoặc trên thanh công cụ) để xem hướng dẫn tịnh tâm & chọn tờ tiền.',
                 },
                 {
                   id: 'step-method',
                   selector: '[data-tour="iching-method"]',
-                  title: '2. Chọn phương pháp & gieo quẻ',
-                  body: 'Chọn Gieo nhanh 3 xu, Gieo từng hào, Chuột ngẫu nhiên, Mai Hoa (Giờ / Seri tiền) hoặc Nhập quẻ có sẵn rồi bấm gieo.',
+                  title: '2. Nên chọn phương pháp gieo nào?',
+                  body: 'Chọn đúng phương pháp theo nhu cầu hiện tại của bạn:',
+                  bullets: [
+                    {
+                      label: '🪙 Gieo từng hào / 🖱️ Chuột / ⚡ Gieo nhanh (Lục Hào)',
+                      text: 'Dùng cho việc quan trọng cần luận sâu & xem Ứng Kỳ (công việc, tài lộc, tình cảm, sức khỏe). Gieo từng hào hoặc Chuột giúp tập trung cao nhất; Gieo nhanh khi đang vội.',
+                    },
+                    {
+                      label: '🕐 Mai Hoa — Ngày giờ động tâm',
+                      text: 'Dùng khi vừa bất chợt khởi tâm hỏi hoặc gặp việc đột xuất muốn xem nhanh xu hướng tức thời.',
+                    },
+                    {
+                      label: '💵 Mai Hoa — Số seri tiền',
+                      text: 'Tịnh tâm nghĩ câu hỏi, rút theo trực giác 1 tờ tiền bất kỳ rồi nhập 2–8 số seri trên tờ tiền đó.',
+                    },
+                    {
+                      label: '📜 Nhập quẻ thực tế',
+                      text: 'Dùng khi bạn đã gieo bằng 3 đồng xu thật ngoài đời.',
+                    },
+                  ],
                   fallbackNote: 'Bạn đang xem kết quả quẻ. Bấm "Lập quẻ mới" hoặc "Đổi phương pháp" nếu muốn gieo lại.',
                 },
                 {

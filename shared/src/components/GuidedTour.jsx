@@ -197,6 +197,22 @@ export default function GuidedTour({
         <h3 className="gt-title">{activeStep.title}</h3>
         <p className="gt-body">{activeStep.body}</p>
 
+        {Array.isArray(activeStep.bullets) && activeStep.bullets.length > 0 && (
+          <ul className="gt-bullets">
+            {activeStep.bullets.map((item, idx) => (
+              <li key={idx}>
+                {item && typeof item === 'object' ? (
+                  <>
+                    <strong>{item.label}:</strong> {item.text}
+                  </>
+                ) : (
+                  item
+                )}
+              </li>
+            ))}
+          </ul>
+        )}
+
         {activeStep.tip && (
           <div className="gt-tip">
             {activeStep.tip}

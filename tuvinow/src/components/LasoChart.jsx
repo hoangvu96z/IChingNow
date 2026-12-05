@@ -719,8 +719,10 @@ export default function LasoChart({
             const schoolBrightnessMap = ziweiMeta?.schoolStarBrightnessMap?.[palace.chiIndex];
             const rotatedPalaceName = rotatedPalaceMap[palace.chiIndex] || null;
             const activeYunxianSihua = activeSihuaByPalace[palace.chiIndex] || [];
-            const boshiStar = ziweiMeta?.shierShen?.boshi?.[palace.chiIndex] || null;
-            const jiangQianStar = ziweiMeta?.shierShen?.jiangQian?.[palace.chiIndex] || null;
+            const shenItem = (dynamicOverlay?.shierShen || ziweiMeta?.shierShen)?.[palace.chiIndex] || null;
+            const boshiStar = shenItem?.boshi || null;
+            const jiangQianStar = (yunxianMode === 'mingpan' ? shenItem?.natalJiangQian : shenItem?.activeJiangQian) || null;
+            const suiQianStar = (yunxianMode === 'mingpan' ? shenItem?.natalSuiQian : shenItem?.activeSuiQian) || null;
 
             return (
               <PalateCard
@@ -738,6 +740,7 @@ export default function LasoChart({
                 activeYunxianSihua={activeYunxianSihua}
                 boshiStar={boshiStar}
                 jiangQianStar={jiangQianStar}
+                suiQianStar={suiQianStar}
               />
             );
           })}

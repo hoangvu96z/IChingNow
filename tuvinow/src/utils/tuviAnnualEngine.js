@@ -13,18 +13,22 @@ import {
   anLaSoTuVi,
   DIA_CHI,
   THIEN_CAN,
-  getActiveDaXianForAge,
-  getLuuNienDauQuanChi,
   getLiuNianSiHua,
-  getLiuYueSiHua,
+  getLuuNienDauQuanChi,
   getLiuYueExtraStars,
-  getLuuNguyetPalaceNames,
-  getTamPhuongTuChinh,
+  getChartDaXianList,
+  getActiveDaXianForAge,
+  buildYunxianOverlay,
 } from './tuViEngine.js';
 import { solarToLunar, validateLunarDate, validateSolarDate } from './lunarConverter.js';
-import { buildChartStarEvaluation, cleanPalaceName, getRatingTier, renderStarsText } from './tuViStarRating.js';
+import {
+  cleanPalaceName,
+  buildChartStarEvaluation,
+  getRatingTier,
+  renderStarsText,
+} from './tuViStarRating.js';
 
-export const ANNUAL_FORMULA_VERSION = 'annual-v1';
+export const ANNUAL_FORMULA_VERSION = 'annual-v3';
 
 export const ANNUAL_SERIES = [
   { id: 'overall', label: 'Tổng Quan', shortLabel: 'Tổng', color: '#f59e0b' },
@@ -260,42 +264,10 @@ export function getLunarMonthSolarRange(lunarYear, lunarMonth) {
   }
 }
 
-function buildStarPalaceMap(chart) {
-  const map = new Map();
-  for (const p of chart?.palates || []) {
-    const stars = [...(p.chinhTinh || []), ...(p.phuTinh || [])].map(stripStarName);
-    const info = {
-      chiIndex: p.chiIndex,
-      chiName: p.chiName || DIA_CHI[p.chiIndex],
-      palaceName: cleanPalaceName(p.chucNang),
-      isTuan: Boolean(p.isTuan),
-      isTriet: Boolean(p.isTriet),
-      stars,
-    };
-    for (const s of stars) {
-      if (!s.startsWith('L.') && !s.startsWith('Hóa ')) {
-        map.set(s, info);
-      }
-    }
-  }
-  return map;
-}
-
 function palaceHasCleanStar(palace, starName) {
   if (!palace || !starName) return false;
   const all = [...(palace.chinhTinh || []), ...(palace.phuTinh || [])];
   return all.some((s) => stripStarName(s) === starName);
-}
-
-function extractRotatedPalaceMap(chart, luuNguyetPalaceMap) {
-  const out = {};
-  for (const p of chart?.palates || []) {
-    const rotRole = luuNguyetPalaceMap[p.chiIndex];
-    if (rotRole) {
-      out[rotRole] = p;
-    }
-  }
-  return out;
 }
 
 /**
@@ -548,7 +520,7 @@ function buildMonthlyActionGuidance({
 
   // Fallback tối thiểu để mọi tháng đều có đủ 2 gợi ý Nên làm & 2 gợi ý Hạn chế
   if (shouldDo.length < 2) {
-    if (overallScore100 >= 75) {
+    if (overallScore100 >= 70) {
       pushDo({
         key: 'fallback-good-1',
         domain: 'Kế hoạch tháng',
@@ -599,8 +571,35 @@ function buildMonthlyActionGuidance({
   return { shouldDo, avoid };
 }
 
+function postureFromScore100(score100) {
+  if (score100 >= 70) return 'expand';
+  if (score100 < 55) return 'defend';
+  return 'steady';
+}
+
+function buildStarLookupMap(chart) {
+  const map = new Map();
+  for (const p of chart?.palates || []) {
+    const cleanRole = cleanPalaceName(p.chucNang);
+    const allStars = [...(p.chinhTinh || []), ...(p.phuTinh || [])].map(stripStarName);
+    const entry = {
+      chiIndex: p.chiIndex,
+      chiName: p.chiName || DIA_CHI[p.chiIndex],
+      palaceName: cleanRole,
+      stars: allStars,
+    };
+    for (const s of allStars) {
+      if (!s.startsWith('L.') && !s.startsWith('Hóa ')) {
+        map.set(s, entry);
+      }
+    }
+  }
+  return map;
+}
+
 /**
  * Tính toàn bộ dự báo Tử Vi 12 Tháng Âm Lịch cho một năm xem (`targetYear`).
+ * Đồng bộ 100% điểm Tổng Quan Năm, Sao & Cấp Bậc Cát/Bình Hòa/Hung với `buildChartStarEvaluation` (Lá số cá nhân).
  */
 export function buildAnnual12MonthForecast(rawInput, targetYear, options = {}) {
   const norm = normalizeBirthInputForAnnual(rawInput);
@@ -624,32 +623,33 @@ export function buildAnnual12MonthForecast(rawInput, targetYear, options = {}) {
   });
 
   const palates = annualChart.palates || [];
-  const starToPalace = buildStarPalaceMap(annualChart);
-  const activeDaXian = getActiveDaXianForAge(annualChart, age);
+  const starToPalace = buildStarLookupMap(annualChart);
+  const daXianList = getChartDaXianList(annualChart);
+  const activeDaXian = getActiveDaXianForAge(annualChart, age) || daXianList[0] || null;
   const liuNianSiHua = getLiuNianSiHua(yearNum, norm.schoolConfig);
-
-  const tieuHanChiIndex = annualChart.tieuHanCung ? DIA_CHI.indexOf(annualChart.tieuHanCung) : -1;
-  const anchorMode = norm.schoolConfig?.liuYueAnchor || 'luu-thai-tue';
   const douJunChi = getLuuNienDauQuanChi({
     yearBranchIndex: viewYearChiIndex,
-    tieuHanChiIndex: tieuHanChiIndex >= 0 ? tieuHanChiIndex : null,
     birthLunarMonth: norm.lunarMonth,
     birthHourIndex: norm.lunarHourIndex,
-    anchor: anchorMode,
   });
 
-  // Đánh giá Lưu Niên làm mốc tham khảo năm
+  // Đọc trực tiếp từ core `buildChartStarEvaluation` để Lá số cá nhân & Tử Vi Năm hoàn toàn khớp 1:1
   const annualEval = buildChartStarEvaluation(annualChart, norm, {
     mode: 'liunian',
     viewYear: yearNum,
-    daXianChiIndex: activeDaXian?.chiIndex ?? null,
   });
 
-  // Các sao Lưu Niên trọng yếu để xét trùng điệp theo tháng
-  const lnLocInfo = starToPalace.get(liuNianSiHua.transforms.Loc);
-  const lnKyInfo = starToPalace.get(liuNianSiHua.transforms.Ky);
-  const bmLocPalace = palates.find((p) => (p.phuTinh || []).some((s) => stripStarName(s) === 'Hóa Lộc'));
-  const bmKyPalace = palates.find((p) => (p.phuTinh || []).some((s) => stripStarName(s) === 'Hóa Kỵ'));
+  const annualScore100 = annualEval.overall.score100;
+  const annualScore = annualEval.overall.score;
+  const annualHalfStars = annualEval.overall.stars;
+  const annualPosture = postureFromScore100(annualScore100);
+  const annualTier = {
+    tierKey: annualEval.overall.tierKey,
+    tierLabel: annualEval.overall.tierLabel,
+    color: annualEval.overall.tierColor,
+    badgeClass: annualEval.overall.badgeClass,
+    posture: annualPosture,
+  };
 
   let leapMonthNumber = 0;
   try {
@@ -658,184 +658,129 @@ export function buildAnnual12MonthForecast(rawInput, targetYear, options = {}) {
     leapMonthNumber = 0;
   }
 
-  const rawMonthEntries = [];
+  // Pha 1: Tính điểm thô từng tháng từ core `buildChartStarEvaluation(..., { mode: 'liuyue' })` + tín hiệu trùng điệp
+  const draftMonths = [];
   for (let m = 1; m <= 12; m++) {
-    const monthPalaceChi = (douJunChi + (m - 1)) % 12;
-    const liuYueSiHua = getLiuYueSiHua(
-      viewYearCanIndex,
-      m,
-      {
-        birthLunarMonth: norm.lunarMonth,
-        birthHourIndex: norm.lunarHourIndex,
-        yearBranchIndex: viewYearChiIndex,
-        tieuHanChiIndex: tieuHanChiIndex >= 0 ? tieuHanChiIndex : null,
-      },
-      norm.schoolConfig,
-    );
-    const extraStars = getLiuYueExtraStars(liuYueSiHua.stemIndex, liuYueSiHua.nguyetKienBranchIndex);
-    const luuNguyetPalaceMap = getLuuNguyetPalaceNames(monthPalaceChi);
-    const rotatedPalaces = extractRotatedPalaceMap(annualChart, luuNguyetPalaceMap);
-
     const monthEval = buildChartStarEvaluation(annualChart, norm, {
       mode: 'liuyue',
       viewYear: yearNum,
       lunarMonth: m,
-      daXianChiIndex: activeDaXian?.chiIndex ?? null,
+    });
+    const monthOverlay = buildYunxianOverlay(annualChart, {
+      mode: 'liuyue',
+      viewYear: yearNum,
+      lunarMonth: m,
+      birthLunarMonth: norm.lunarMonth,
+      birthHourIndex: norm.lunarHourIndex,
+      schoolConfig: norm.schoolConfig,
+      birthYear: norm.lunarYear,
     });
 
-    const aspectMap = Object.fromEntries((monthEval?.aspects || []).map((a) => [a.id, a]));
-    const palaceRatings = monthEval?.palaceRatings || [];
-    const ratingByChi = new Map(palaceRatings.map((r) => [r.chiIndex, r.rawScore]));
+    const liuYueSiHua = monthOverlay.sihuaLayers.liuYue;
+    const monthPalaceChi = liuYueSiHua.branchIndex;
+    const extraStars = getLiuYueExtraStars(liuYueSiHua.stemIndex, liuYueSiHua.nguyetKienBranchIndex);
 
-    const lgnMenhPalace = rotatedPalaces['LNg.Mệnh'] || palates.find((p) => p.chiIndex === monthPalaceChi);
-    const lgnQuanPalace = rotatedPalaces['LNg.Quan'];
-    const lgnTaiPalace = rotatedPalaces['LNg.Tài'];
-    const lgnTatPalace = rotatedPalaces['LNg.Tật'];
-    const lgnPhuThePalace = rotatedPalaces['LNg.Phối'];
-    const lgnDiPalace = rotatedPalaces['LNg.Di'];
-
-    const lgnLocInfo = starToPalace.get(liuYueSiHua.transforms.Loc);
-    const lgnQuyenInfo = starToPalace.get(liuYueSiHua.transforms.Quyen);
-    const lgnKhoaInfo = starToPalace.get(liuYueSiHua.transforms.Khoa);
-    const lgnKyInfo = starToPalace.get(liuYueSiHua.transforms.Ky);
-
-    const lgnMenhSanFang = new Set(getTamPhuongTuChinh(monthPalaceChi).allSanFangBranches);
-    const coreMonthlyBranches = new Set(
-      [
-        monthPalaceChi,
-        lgnQuanPalace?.chiIndex,
-        lgnTaiPalace?.chiIndex,
-        lgnTatPalace?.chiIndex,
-        lgnPhuThePalace?.chiIndex,
-        lgnDiPalace?.chiIndex,
-      ].filter((v) => v !== undefined),
-    );
-    const lgnLocInMenhSanFang = Boolean(lgnLocInfo && lgnMenhSanFang.has(lgnLocInfo.chiIndex));
-    const lgnLocSanFang = lgnLocInfo ? new Set(getTamPhuongTuChinh(lgnLocInfo.chiIndex).allSanFangBranches) : new Set();
-
-    // Song Lộc chỉ tính khi LNg.Hóa Lộc nhập Tam Phương Tứ Chính của LNg.Mệnh và hội thêm Lộc khác trong Tam Phương
-    const songLoc = Boolean(
-      lgnLocInMenhSanFang &&
-        ((lnLocInfo && lgnLocSanFang.has(lnLocInfo.chiIndex)) ||
-          (bmLocPalace && lgnLocSanFang.has(bmLocPalace.chiIndex)) ||
-          lgnLocSanFang.has(extraStars.locTonChi)),
-    );
-
-    const kySameOrOpp = (aChi, bChi) =>
-      aChi !== undefined && bChi !== undefined && (aChi === bChi || (aChi + 6) % 12 === bChi);
-    const lgnKyInCore = Boolean(lgnKyInfo && coreMonthlyBranches.has(lgnKyInfo.chiIndex));
-
-    // Kỵ Trùng Kỵ chỉ kích hoạt khi LNg.Kỵ nhập cung trọng yếu tháng và trực xung/đồng cung với LN.Kỵ hoặc BM.Kỵ
-    const kyTrungKy = Boolean(
-      lgnKyInCore &&
-        ((lnKyInfo && kySameOrOpp(lgnKyInfo.chiIndex, lnKyInfo.chiIndex)) ||
-          (bmKyPalace && kySameOrOpp(lgnKyInfo.chiIndex, bmKyPalace.chiIndex)) ||
-          (lnKyInfo && kySameOrOpp(monthPalaceChi, lnKyInfo.chiIndex))),
-    );
-
-    const tangMonChi = (viewYearChiIndex + 2) % 12;
-    const bachHoChi = (viewYearChiIndex + 8) % 12;
-    const thaiTueTangHoClash =
-      monthPalaceChi === tangMonChi ||
-      monthPalaceChi === bachHoChi ||
-      (monthPalaceChi + 6) % 12 === tangMonChi ||
-      (monthPalaceChi + 6) % 12 === bachHoChi;
-
-    const khongKiepInMenh =
-      palaceHasCleanStar(lgnMenhPalace, 'Địa Không') || palaceHasCleanStar(lgnMenhPalace, 'Địa Kiếp');
-
-    const getRotRaw = (pal) => (pal ? (ratingByChi.get(pal.chiIndex) ?? 3.0) : 3.0);
-    const rawEnergyBase =
-      getRotRaw(lgnMenhPalace) * 0.32 +
-      getRotRaw(lgnQuanPalace) * 0.20 +
-      getRotRaw(lgnTaiPalace) * 0.20 +
-      getRotRaw(lgnTatPalace) * 0.14 +
-      getRotRaw(lgnPhuThePalace) * 0.07 +
-      getRotRaw(lgnDiPalace) * 0.07;
-
-    let energyModifier = 0;
-    if (lgnLocInMenhSanFang) energyModifier += 0.32;
-    if (lgnQuyenInfo && lgnMenhSanFang.has(lgnQuyenInfo.chiIndex)) energyModifier += 0.20;
-    if (lgnKhoaInfo && lgnMenhSanFang.has(lgnKhoaInfo.chiIndex)) energyModifier += 0.18;
-    if (lgnMenhSanFang.has(extraStars.locTonChi)) energyModifier += 0.18;
-    if (lgnMenhSanFang.has(extraStars.thienMaChi)) energyModifier += 0.12;
-    if (songLoc) energyModifier += 0.38;
-
-    if (lgnKyInCore) energyModifier -= 0.35;
-    if (kyTrungKy) energyModifier -= 0.72;
-    if (thaiTueTangHoClash) energyModifier -= 0.26;
-    if (khongKiepInMenh) energyModifier -= 0.30;
-    if (extraStars.kinhDuongChi === monthPalaceChi || extraStars.daLaChi === monthPalaceChi) {
-      energyModifier -= 0.28;
+    const rotatedPalaces = {};
+    for (const [chiIdxStr, roleName] of Object.entries(monthOverlay.luuNguyetPalaceMap || {})) {
+      const pObj = palates.find((p) => p.chiIndex === Number(chiIdxStr));
+      if (pObj) rotatedPalaces[roleName] = pObj;
     }
 
-    const rawEnergy = rawEnergyBase + energyModifier;
-    rawMonthEntries.push({
+    const sanFangSet = new Set([
+      monthPalaceChi,
+      (monthPalaceChi + 4) % 12,
+      (monthPalaceChi + 8) % 12,
+      (monthPalaceChi + 6) % 12,
+    ]);
+
+    const lgnLocInfo = starToPalace.get(liuYueSiHua.transforms.Loc);
+    const lgnKyInfo = starToPalace.get(liuYueSiHua.transforms.Ky);
+    const lnLocInfoMonth = starToPalace.get(liuNianSiHua.transforms.Loc);
+    const lnKyInfoMonth = starToPalace.get(liuNianSiHua.transforms.Ky);
+    const natalLocTonChi = starToPalace.get('Lộc Tồn')?.chiIndex ?? -1;
+
+    const songLoc = Boolean(
+      lgnLocInfo &&
+        sanFangSet.has(lgnLocInfo.chiIndex) &&
+        ((lnLocInfoMonth && sanFangSet.has(lnLocInfoMonth.chiIndex)) ||
+          sanFangSet.has(extraStars.locTonChi) ||
+          (natalLocTonChi >= 0 && sanFangSet.has(natalLocTonChi))),
+    );
+
+    const roleByChi = new Map(Object.entries(rotatedPalaces).map(([r, p]) => [p.chiIndex, r]));
+    const lgnKyRole = lgnKyInfo ? roleByChi.get(lgnKyInfo.chiIndex) || '' : '';
+    const kyTrungKy = Boolean(
+      lgnKyInfo &&
+        ((lnKyInfoMonth && lgnKyInfo.chiIndex === lnKyInfoMonth.chiIndex) ||
+          (['LNg.Mệnh', 'LNg.Tài', 'LNg.Quan', 'LNg.Tật'].includes(lgnKyRole) &&
+            sanFangSet.has(lgnKyInfo.chiIndex) &&
+            (palaceHasCleanStar(palates[lgnKyInfo.chiIndex], 'Hóa Kỵ') ||
+              (lnKyInfoMonth && sanFangSet.has(lnKyInfoMonth.chiIndex))))),
+    );
+
+    const lgnMenhPalace = palates.find((p) => p.chiIndex === monthPalaceChi);
+    const oppPalace = palates.find((p) => p.chiIndex === (monthPalaceChi + 6) % 12);
+    const thaiTueTangHoClash = Boolean(
+      [lgnMenhPalace, oppPalace].some(
+        (p) =>
+          palaceHasCleanStar(p, 'Tang Môn') ||
+          palaceHasCleanStar(p, 'Bạch Hổ') ||
+          palaceHasCleanStar(p, 'L.Tang Môn') ||
+          palaceHasCleanStar(p, 'L.Bạch Hổ'),
+      ),
+    );
+
+    const overlaps = { songLoc, kyTrungKy, thaiTueTangHoClash };
+    const overlapDelta = (songLoc ? 10 : 0) - (kyTrungKy ? 14 : 0) - (thaiTueTangHoClash ? 6 : 0);
+    const evalOverall100 = monthEval.overall.score100 ?? 60;
+    const evalActive100 = monthEval.activeYunxian?.score100 ?? evalOverall100;
+    const rawMonthScore = 0.45 * evalOverall100 + 0.55 * evalActive100 + overlapDelta;
+
+    draftMonths.push({
       m,
       monthPalaceChi,
+      monthEval,
       liuYueSiHua,
       extraStars,
       rotatedPalaces,
-      aspectMap,
       lgnMenhPalace,
       lgnLocInfo,
-      lgnQuyenInfo,
-      lgnKhoaInfo,
       lgnKyInfo,
-      lgnKyInCore,
-      khongKiepInMenh,
-      songLoc,
-      kyTrungKy,
-      thaiTueTangHoClash,
-      rawEnergy,
+      overlaps,
+      rawMonthScore,
     });
   }
 
-  // Pass 2: Chuẩn hóa độ lệch giữa 12 tháng để phân hóa rõ Cát (≥75đ), Bình hòa (55–74đ), Hung (<55đ)
-  const energyMean = rawMonthEntries.reduce((s, e) => s + e.rawEnergy, 0) / 12;
-  const energyVariance =
-    rawMonthEntries.reduce((s, e) => s + (e.rawEnergy - energyMean) ** 2, 0) / 12;
-  const energyStd = Math.max(0.22, Math.sqrt(energyVariance));
-  const annualBaselineRaw =
-    (annualEval?.overall?.score ?? 3.4);
-  const yearAnchor = Math.max(60, Math.min(70, 62 + (annualBaselineRaw - 3.2) * 5));
+  const rawAvg = draftMonths.reduce((sum, d) => sum + d.rawMonthScore, 0) / 12;
+  const anchorShift = annualScore100 - rawAvg;
 
+  // Pha 2: Neo 12 tháng quanh điểm Lưu Niên chính xác & xây dựng gợi ý chi tiết
   const months = [];
-  for (const entry of rawMonthEntries) {
+  for (const entry of draftMonths) {
     const {
       m,
       monthPalaceChi,
+      monthEval,
       liuYueSiHua,
       extraStars,
       rotatedPalaces,
-      aspectMap,
       lgnMenhPalace,
       lgnLocInfo,
       lgnKyInfo,
-      lgnKyInCore,
-      khongKiepInMenh,
-      songLoc,
-      kyTrungKy,
-      thaiTueTangHoClash,
-      rawEnergy,
+      overlaps,
+      rawMonthScore,
     } = entry;
 
-    const zDelta = ((rawEnergy - energyMean) / energyStd) * 14;
-    let triggerShift = 0;
-    if (songLoc) triggerShift += 8;
-    if (kyTrungKy) triggerShift -= 16;
-    else if (lgnKyInCore) triggerShift -= 5;
-    if (thaiTueTangHoClash) triggerShift -= 5;
-    if (khongKiepInMenh) triggerShift -= 5;
+    const overallScore100 = Math.max(25, Math.min(98, Math.round(rawMonthScore + anchorShift)));
+    const monthScore = Math.round((overallScore100 / 20) * 10) / 10;
+    const monthHalfStars = Math.round((overallScore100 / 20) * 2) / 2;
+    const baseTier = getRatingTier(monthHalfStars);
+    const posture = postureFromScore100(overallScore100);
+    const tier = { ...baseTier, posture };
 
-    let overallScore100 = Math.round(yearAnchor + zDelta + triggerShift);
-    overallScore100 = Math.max(28, Math.min(96, overallScore100));
-    if (kyTrungKy) {
-      overallScore100 = Math.min(overallScore100, 52);
-    }
-
+    const aspectMap = Object.fromEntries((monthEval.aspects || []).map((a) => [a.id, a]));
     const scaleAxis = (baseRaw, axisBonus = 0) => {
-      const axisOffset = (Number(baseRaw || 3.2) - 3.4) * 18;
+      const axisOffset = (Number(baseRaw || 3.0) - 3.05) * 18;
       const val = Math.round(overallScore100 + axisOffset * 0.45 + axisBonus);
       return Math.max(25, Math.min(98, val));
     };
@@ -847,7 +792,7 @@ export function buildAnnual12MonthForecast(rawInput, targetYear, options = {}) {
     );
     const wealthScore = scaleAxis(
       aspectMap.wealth?.rawScore,
-      (songLoc ? 10 : 0) +
+      (overlaps.songLoc ? 10 : 0) +
         (extraStars.locTonChi === rotatedPalaces['LNg.Tài']?.chiIndex ? 8 : 0) -
         (lgnKyInfo && lgnKyInfo.chiIndex === rotatedPalaces['LNg.Tài']?.chiIndex ? 14 : 0),
     );
@@ -857,7 +802,7 @@ export function buildAnnual12MonthForecast(rawInput, targetYear, options = {}) {
     );
     const healthScore = scaleAxis(
       aspectMap.health?.rawScore,
-      -(thaiTueTangHoClash ? 8 : 0) -
+      -(overlaps.thaiTueTangHoClash ? 8 : 0) -
         (extraStars.kinhDuongChi === rotatedPalaces['LNg.Tật']?.chiIndex ? 8 : 0) -
         (lgnKyInfo && lgnKyInfo.chiIndex === rotatedPalaces['LNg.Tật']?.chiIndex ? 12 : 0),
     );
@@ -867,39 +812,12 @@ export function buildAnnual12MonthForecast(rawInput, targetYear, options = {}) {
         (lgnKyInfo && lgnKyInfo.chiIndex === rotatedPalaces['LNg.Di']?.chiIndex ? 10 : 0),
     );
 
-    const overallStars = Math.max(1.4, Math.min(4.9, Math.round((overallScore100 / 20) * 10) / 10));
-
-    let posture = 'steady';
     let postureLabel = '⚖️ Bình hòa · Giữ nhịp';
-    let tier = {
-      tierKey: 'binh-hoa',
-      tierLabel: 'Bình Hòa',
-      color: '#d97706',
-      badgeClass: 'tier-binh-hoa',
-    };
-    if (overallScore100 >= 75) {
-      posture = 'expand';
+    if (posture === 'expand') {
       postureLabel = '🚀 Cát · Thuận lợi mở rộng';
-      tier =
-        overallScore100 >= 86
-          ? { tierKey: 'thuong-cat', tierLabel: 'Thượng Cát', color: '#059669', badgeClass: 'tier-thuong-cat' }
-          : { tierKey: 'cat-loi', tierLabel: 'Cát Lợi', color: '#10b981', badgeClass: 'tier-cat-loi' };
-    } else if (overallScore100 < 55) {
-      posture = 'defend';
+    } else if (posture === 'defend') {
       postureLabel = '🛡️ Hung · Hạn chế / Phòng thủ';
-      tier = {
-        tierKey: 'can-luu-y',
-        tierLabel: overallScore100 < 45 ? 'Hung · Đại Kỵ' : 'Hung · Cần Lưu Ý',
-        color: '#dc2626',
-        badgeClass: 'tier-can-luu-y',
-      };
     }
-
-    const overlaps = {
-      songLoc,
-      kyTrungKy,
-      thaiTueTangHoClash,
-    };
 
     const guidance = buildMonthlyActionGuidance({
       month: m,
@@ -937,14 +855,14 @@ export function buildAnnual12MonthForecast(rawInput, targetYear, options = {}) {
         social: socialScore,
       },
       ratings: {
-        overall: overallStars,
+        overall: monthScore,
         career: Math.round((careerScore / 20) * 10) / 10,
         wealth: Math.round((wealthScore / 20) * 10) / 10,
         love: Math.round((loveScore / 20) * 10) / 10,
         health: Math.round((healthScore / 20) * 10) / 10,
         social: Math.round((socialScore / 20) * 10) / 10,
       },
-      starsText: renderStarsText(Math.round(overallStars * 2) / 2),
+      starsText: renderStarsText(monthHalfStars),
       tierKey: tier.tierKey,
       tierLabel: tier.tierLabel,
       tierColor: tier.color,
@@ -985,18 +903,11 @@ export function buildAnnual12MonthForecast(rawInput, targetYear, options = {}) {
     });
   }
 
-  const avgScore100 = Math.round(months.reduce((sum, item) => sum + item.scores100.overall, 0) / 12);
-  const annualStars = Math.round((avgScore100 / 20) * 10) / 10;
-  const annualHalfStars = Math.round((avgScore100 / 20) * 2) / 2;
-  const annualTier = getRatingTier(annualHalfStars);
-  let annualPosture = 'steady';
   let annualPostureLabel = '⚖️ Năm Bình Hòa & Tích Lũy';
-  if (avgScore100 >= 75) {
-    annualPosture = 'expand';
-    annualPostureLabel = '🚀 Năm Cát Lợi Mở Rộng';
-  } else if (avgScore100 < 55) {
-    annualPosture = 'defend';
-    annualPostureLabel = '🛡️ Năm Hung · Thận Trọng & Phòng Thủ';
+  if (annualPosture === 'expand') {
+    annualPostureLabel = `🚀 Năm Cát (${annualTier.tierLabel}) · Thuận Lợi Mở Rộng`;
+  } else if (annualPosture === 'defend') {
+    annualPostureLabel = `🛡️ Năm Hung (${annualTier.tierLabel}) · Phòng Thủ`;
   }
 
   const rankedByScore = [...months].sort((a, b) => b.scores100.overall - a.scores100.overall || a.month - b.month);
@@ -1004,6 +915,8 @@ export function buildAnnual12MonthForecast(rawInput, targetYear, options = {}) {
   const cautionMonths = [...rankedByScore].reverse().slice(0, 3);
 
   const luuThaiTuePalace = palates.find((p) => p.chiIndex === viewYearChiIndex);
+  const lnLocInfo = starToPalace.get(liuNianSiHua.transforms.Loc);
+  const lnKyInfo = starToPalace.get(liuNianSiHua.transforms.Ky);
 
   return {
     formulaVersion: ANNUAL_FORMULA_VERSION,
@@ -1043,9 +956,9 @@ export function buildAnnual12MonthForecast(rawInput, targetYear, options = {}) {
       Khoa: { star: liuNianSiHua.transforms.Khoa, palace: starToPalace.get(liuNianSiHua.transforms.Khoa)?.palaceName || '—' },
       Ky: { star: liuNianSiHua.transforms.Ky, palace: lnKyInfo?.palaceName || '—', chiName: lnKyInfo?.chiName || '' },
     },
-    annualBaselineScore100: annualEval?.overall?.score100 ?? avgScore100,
-    annualOverallScore100: avgScore100,
-    annualOverallStars: annualStars,
+    annualBaselineScore100: annualScore100,
+    annualOverallScore100: annualScore100,
+    annualOverallStars: annualScore,
     annualStarsText: renderStarsText(annualHalfStars),
     annualTier,
     annualPosture,

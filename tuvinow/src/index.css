@@ -3128,6 +3128,10 @@ body {
   background: rgba(120, 53, 15, 0.1);
   color: #78350f;
 }
+.shiershen-tag.suiqian {
+  background: rgba(67, 56, 202, 0.1);
+  color: #4338ca;
+}
 
 /* Tự Hóa & Lai Nhân Badges */
 .mini-badge.lai-nhan {

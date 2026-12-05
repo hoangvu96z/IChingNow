@@ -1,6 +1,7 @@
 import React, { useState, useMemo } from 'react';
 import {
   detectPatterns,
+  detectDingZa,
   getCanLuongPoem,
   CLASSICS_LIBRARY,
   searchClassics,
@@ -28,6 +29,20 @@ export default function TuViPatternsPanel({ result, inputData, initialTab = 'pat
     if (patternFilter === 'all') return patterns;
     return patterns.filter((p) => p.level === patternFilter);
   }, [patterns, patternFilter]);
+
+  // 1b. Cách cục Vận Hạn Đại Hạn / Lưu Niên (〈Định Tạp Cục〉 8 cách)
+  const dingZaPatterns = useMemo(() => {
+    if (!result || !result.palates) return [];
+    if (Array.isArray(result.ziweiMeta?.dingZaPatterns)) {
+      return result.ziweiMeta.dingZaPatterns;
+    }
+    try {
+      const age = result.tuoiAm ?? result.ziweiMeta?.activeDaXian?.startAge;
+      return age ? detectDingZa(result, { age }) : detectDingZa(result);
+    } catch {
+      return [];
+    }
+  }, [result]);
 
   // 2. Phi tinh Tứ Hóa & Lai Nhân Cung
   const flyingSihua = useMemo(() => {
@@ -221,6 +236,41 @@ export default function TuViPatternsPanel({ result, inputData, initialTab = 'pat
                   )}
                 </div>
               ))}
+            </div>
+          )}
+
+          {dingZaPatterns.length > 0 && (
+            <div className="dingza-subsection" style={{ marginTop: 20 }}>
+              <h4 className="patterns-subsection-title" style={{ marginBottom: 10 }}>
+                ⏳ Cách Cục Vận Hạn Hiện Hành (〈Định Tạp Cục〉 · Toàn Thư Quyển 1)
+              </h4>
+              <div className="pattern-cards-grid">
+                {dingZaPatterns.map((dz) => (
+                  <div key={dz.id} className="pattern-card level-neutral">
+                    <div className="pattern-card-header">
+                      <div>
+                        <h4 className="pattern-name">
+                          {dz.name}
+                          {dz.nameZh && <span className="pattern-name-zh"> ({dz.nameZh})</span>}
+                        </h4>
+                        <div className="pattern-palaces">
+                          🗓️ {dz.unit} {dz.startAge}–{dz.endAge} tuổi
+                          {dz.palaceName ? ` · Cung ${dz.palaceName} (${dz.palaceChiName || ''})` : ''}
+                        </div>
+                      </div>
+                      <span className="pattern-level-badge level-neutral">
+                        {dz.unit}
+                      </span>
+                    </div>
+                    <p className="pattern-desc">{dz.detail || dz.note}</p>
+                    {dz.source && (
+                      <div className="pattern-source">
+                        <span>📖 Xuất xứ: {dz.source}</span>
+                      </div>
+                    )}
+                  </div>
+                ))}
+              </div>
             </div>
           )}
         </div>

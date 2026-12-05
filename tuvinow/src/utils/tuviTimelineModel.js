@@ -159,15 +159,14 @@ export function buildTenYearTimelineModel(
     const evalYear = buildChartStarEvaluation(result, inputData, {
       mode: 'liunian',
       viewYear: year,
-      daXianChiIndex: activeDaXian?.chiIndex ?? null,
     });
 
     const aspectMap = Object.fromEntries(
       (evalYear?.aspects || []).map((a) => [a.id, a]),
     );
 
-    const overallStars = evalYear?.overall?.score ?? 3.2;
-    const overall100 = evalYear?.overall?.score100 ?? Math.round(overallStars * 20);
+    const overall100 = evalYear?.overall?.score100 ?? 60;
+    const overallStars = evalYear?.overall?.score ?? Math.round((overall100 / 20) * 10) / 10;
     const careerStars = aspectMap.career?.stars ?? 3.0;
     const wealthStars = aspectMap.wealth?.stars ?? 3.0;
     const loveStars = aspectMap.love?.stars ?? 3.0;
@@ -183,16 +182,16 @@ export function buildTenYearTimelineModel(
     const lnMenhRole = cleanPalaceName(lnMenhPalace?.chucNang);
 
     let posture = 'steady';
-    let postureLabel = '⚖️ Củng cố vững nhịp';
+    let postureLabel = '⚖️ Năm bình hòa · Giữ nhịp';
     let postureSummary = 'Năm giữ nhịp cân bằng: ưu tiên tích lũy chuyên môn, thu chi có kế hoạch và bồi đắp nền tảng.';
 
-    if (overallStars >= 3.8) {
+    if (overall100 >= 70) {
       posture = 'expand';
-      postureLabel = '🚀 Năm thuận lợi mở rộng';
+      postureLabel = '🚀 Năm Cát · Thuận lợi mở rộng';
       postureSummary = `Khí vận hanh thông (LN.Lộc nhập ${locPalace?.palaceName || 'cát địa'}): thuận lợi triển khai mục tiêu lớn, mở rộng sự nghiệp hoặc tài sản.`;
-    } else if (overallStars <= 3.1) {
+    } else if (overall100 < 55) {
       posture = 'defend';
-      postureLabel = '🛡️ Năm cần phòng thủ / giữ sức';
+      postureLabel = '🛡️ Năm Hung · Cần phòng thủ / giữ sức';
       postureSummary = `Cần quản trị rủi ro (LN.Kỵ động tại ${kyPalace?.palaceName || 'trọng cung'}): tránh đầu tư tất tay, giữ gìn sức khỏe và hòa khí.`;
     }
 

@@ -14,6 +14,7 @@ import {
   VN_LOCATIONS,
   calculateTrueSolarTime,
   resolveZiweiDayOffset,
+  shiftGregorianDate,
   formatTrueSolarClock,
   formatSignedMinutes,
   DEFAULT_SCHOOL_CONFIG,
@@ -38,6 +39,7 @@ export function buildBirthInputPayload({
   clockHour,
   clockMinute,
   longitude,
+  utcOffsetMinutes,
   locationName,
   applyTrueSolar,
 }) {
@@ -69,22 +71,28 @@ export function buildBirthInputPayload({
     clockMinute !== ''
   ) {
     try {
+      const hasLon = longitude !== undefined && longitude !== null && longitude !== '' && Number.isFinite(Number(longitude));
+      const hasUtcOffset = utcOffsetMinutes !== undefined && utcOffsetMinutes !== null && utcOffsetMinutes !== '' && Number.isFinite(Number(utcOffsetMinutes));
       const calc = calculateTrueSolarTime({
         year: Number(year),
         month: Number(month),
         day: Number(day),
         clockHour: Number(clockHour),
         clockMinute: Number(clockMinute),
-        longitude: longitude !== undefined && longitude !== '' ? Number(longitude) : undefined,
+        longitude: hasLon ? Number(longitude) : undefined,
+        utcOffsetMinutes: hasUtcOffset ? Number(utcOffsetMinutes) : 420,
       });
       if (calc) {
         effectiveHourIndex = calc.branch;
         const dayOffset = resolveZiweiDayOffset(calc, schoolConfig?.lateZishi || 'next-day');
         if (dayOffset !== 0) {
-          const date = new Date(year, month - 1, day + dayOffset);
-          effectiveYear = date.getFullYear();
-          effectiveMonth = date.getMonth() + 1;
-          effectiveDay = date.getDate();
+          const shifted = shiftGregorianDate(
+            { year: Number(year), month: Number(month), day: Number(day) },
+            dayOffset,
+          );
+          effectiveYear = shifted.year;
+          effectiveMonth = shifted.month;
+          effectiveDay = shifted.day;
         }
       }
     } catch {
@@ -134,7 +142,10 @@ export function buildBirthInputPayload({
   if (schoolConfig) extra.schoolConfig = schoolConfig;
   if (clockHour !== undefined && clockHour !== '') extra.clockHour = clockHour;
   if (clockMinute !== undefined && clockMinute !== '') extra.clockMinute = clockMinute;
-  if (longitude !== undefined && longitude !== '') extra.longitude = longitude;
+  if (longitude !== undefined && longitude !== null && longitude !== '') extra.longitude = longitude;
+  if (utcOffsetMinutes !== undefined && utcOffsetMinutes !== null && utcOffsetMinutes !== '') {
+    extra.utcOffsetMinutes = Number(utcOffsetMinutes);
+  }
   if (locationName) extra.locationName = locationName;
   if (applyTrueSolar !== undefined) extra.applyTrueSolar = applyTrueSolar;
 
@@ -416,12 +427,18 @@ export default function BirthInputForm({
   };
 
   // Tính live preview Chân Thái Dương Thời
+  const selectedLocationObj = useMemo(
+    () => (locationId !== 'custom' ? VN_LOCATIONS.find((l) => l.id === locationId) || null : null),
+    [locationId],
+  );
+
   const solarCalculation = useMemo(() => {
     if (isLunar || !year || !month || !day) return null;
     const h = Number(clockHour);
     const m = Number(clockMinute);
     if (!Number.isInteger(h) || h < 0 || h > 23 || !Number.isInteger(m) || m < 0 || m > 59) return null;
     const lon = customLongitude !== '' && Number.isFinite(Number(customLongitude)) ? Number(customLongitude) : 105.8542;
+    const utcOffset = selectedLocationObj?.utcOffsetMinutes !== undefined ? selectedLocationObj.utcOffsetMinutes : 420;
     try {
       return calculateTrueSolarTime({
         year: Number(year),
@@ -430,11 +447,12 @@ export default function BirthInputForm({
         clockHour: h,
         clockMinute: m,
         longitude: lon,
+        utcOffsetMinutes: utcOffset,
       });
     } catch {
       return null;
     }
-  }, [isLunar, year, month, day, clockHour, clockMinute, customLongitude]);
+  }, [isLunar, year, month, day, clockHour, clockMinute, customLongitude, selectedLocationObj]);
 
   const handleApplySolarToForm = () => {
     if (solarCalculation) {
@@ -480,6 +498,7 @@ export default function BirthInputForm({
         clockHour: showTrueSolar ? clockHour : undefined,
         clockMinute: showTrueSolar ? clockMinute : undefined,
         longitude: showTrueSolar ? customLongitude : undefined,
+        utcOffsetMinutes: showTrueSolar ? (selectedLocationObj?.utcOffsetMinutes ?? 420) : undefined,
         locationName: showTrueSolar ? locationName : undefined,
         applyTrueSolar: showTrueSolar ? applyTrueSolar : false,
       });

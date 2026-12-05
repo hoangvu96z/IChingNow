@@ -51,6 +51,7 @@ test('PlainTextExportCard is unlocked for guest users and highlights Gemini prom
     const { default: PlainTextExportCard } = await server.ssrLoadModule('/src/components/PlainTextExportCard.jsx');
     const { buildIChingAiPrompt } = await server.ssrLoadModule('/src/utils/promptBuilder.js');
     const { LanguageProvider } = await server.ssrLoadModule('/src/context/LanguageContext.jsx');
+    const { default: CalmMindGuideModal } = await server.ssrLoadModule('/src/components/CalmMindGuideModal.jsx');
     const { default: GuidedTour } = await server.ssrLoadModule('@shared/components/GuidedTour.jsx');
 
     const result = buildHexagram([7, 8, 9, 7, 8, 6], {
@@ -86,6 +87,9 @@ test('PlainTextExportCard is unlocked for guest users and highlights Gemini prom
             selector: '[data-tour="iching-export"]',
             title: 'Bước test',
             body: 'Copy prompt sang Gemini',
+            bullets: [
+              { label: 'Lục Hào', text: 'Dùng cho việc quan trọng & xem Ứng Kỳ' },
+            ],
             ctaLink: { label: 'Mở Gemini', href: 'https://gemini.google.com/' },
           },
         ],
@@ -93,6 +97,22 @@ test('PlainTextExportCard is unlocked for guest users and highlights Gemini prom
     );
     assert.ok(tourHtml.includes('Bước 1 / 1'));
     assert.ok(tourHtml.includes('https://gemini.google.com/'));
+    assert.ok(tourHtml.includes('gt-bullets'));
+    assert.ok(tourHtml.includes('Lục Hào:'));
+
+    const calmHtml = renderToStaticMarkup(
+      React.createElement(
+        LanguageProvider,
+        null,
+        React.createElement(CalmMindGuideModal, { isOpen: true, onClose: () => {} })
+      )
+    );
+    assert.ok(calmHtml.includes('<dialog'), 'Must use native dialog element');
+    assert.ok(calmHtml.includes('closedby="any"'), 'Must use closedby="any"');
+    assert.ok(!calmHtml.includes('role="dialog"'), 'Must not use ARIA role="dialog"');
+    assert.ok(!calmHtml.includes('aria-modal="true"'), 'Must not use aria-modal="true"');
+    assert.ok(calmHtml.includes('tờ tiền'), 'Must include banknote selection calming steps');
+    assert.ok(calmHtml.includes('Nên chọn phương pháp gieo nào'), 'Must include casting method guide');
   } finally {
     await server.close();
   }

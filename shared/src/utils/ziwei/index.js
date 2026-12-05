@@ -16,6 +16,11 @@ export * from './sihua.js';
 export * from './shierShen.js';
 export * from './yunxian.js';
 export * from './patterns.js';
+export * from './patternsDinggui.js';
+export * from './patternsDingfu.js';
+export * from './patternsDingpin.js';
+export * from './patternsDingza.js';
+export * from './chartEntry.js';
 export * from './knowledge.js';
 
 import {
@@ -43,6 +48,9 @@ import {
   detectPatterns,
   getMingGongSummary,
 } from './patterns.js';
+import {
+  detectDingZa,
+} from './patternsDingza.js';
 import {
   getCanLuongPoem,
 } from './knowledge.js';
@@ -140,9 +148,15 @@ export function computeZiweiMeta(chart, inputData = {}, schoolConfig = DEFAULT_S
     schoolStarBrightnessMap[p.chiIndex] = palaceMap;
   }
 
+  const activeAgeForDingZa = yunxianOverlay?.age ?? chart.tuoiAm ?? activeDaXian?.startAge;
+  const dingZaPatterns = activeAgeForDingZa !== undefined && activeAgeForDingZa !== null
+    ? detectDingZa(chart, { age: activeAgeForDingZa })
+    : [];
+
   return {
     schoolConfig: mergedConfig,
     patterns,
+    dingZaPatterns,
     mingSummary,
     flyingSihua,
     laiNhanCung,

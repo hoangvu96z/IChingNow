@@ -1333,6 +1333,11 @@ export default function TuViAnnualPage({
                       {forecast.annualOverallScore100}
                       <span>/100</span>
                     </div>
+                    {forecast.annualOverallStars !== undefined && (
+                      <div style={{ fontSize: '0.88rem', fontWeight: 600, color: 'var(--text-secondary)', marginTop: 2 }}>
+                        {forecast.annualOverallStars} / 5.0 ★ · {forecast.annualTier?.tierLabel || ''}
+                      </div>
+                    )}
                   </div>
                   <span className={`tv-posture-pill is-${forecast.annualPosture}`}>
                     {forecast.annualPostureLabel}

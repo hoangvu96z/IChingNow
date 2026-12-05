@@ -149,6 +149,30 @@
   color: #334155;
 }
 
+.gt-bullets {
+  margin: 2px 0 0;
+  padding-left: 18px;
+  font-size: 0.8125rem;
+  line-height: 1.5;
+  color: #e2e8f0;
+}
+
+.gt-bullets li + li {
+  margin-top: 4px;
+}
+
+.gt-bullets strong {
+  color: #f8fafc;
+}
+
+[data-theme="light"] .gt-bullets {
+  color: #334155;
+}
+
+[data-theme="light"] .gt-bullets strong {
+  color: #0f172a;
+}
+
 .gt-tip {
   padding: 9px 11px;
   border-radius: 10px;

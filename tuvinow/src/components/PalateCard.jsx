@@ -61,6 +61,7 @@ export default function PalateCard({
   activeYunxianSihua = [],
   boshiStar = null,
   jiangQianStar = null,
+  suiQianStar = null,
 }) {
   const evidence = useTuViEvidence();
   if (!palace) return null;
@@ -266,8 +267,8 @@ export default function PalateCard({
         )}
       </div>
 
-      {/* Thập Nhị Thần Badges (Bác Sỹ, Tướng Tiền) */}
-      {(boshiStar || jiangQianStar) && (
+      {/* Thập Nhị Thần Badges (Bác Sỹ, Tướng Tiền, Tuế Tiền) */}
+      {(boshiStar || jiangQianStar || suiQianStar) && (
         <div className="palace-shiershen-strip">
           {boshiStar && (
             <span className="shiershen-tag boshi" title="Vòng Bác Sỹ">
@@ -277,6 +278,11 @@ export default function PalateCard({
           {jiangQianStar && (
             <span className="shiershen-tag jiangqian" title="Vòng Tướng Tiền">
               TT.{jiangQianStar}
+            </span>
+          )}
+          {suiQianStar && (
+            <span className="shiershen-tag suiqian" title="Vòng Tuế Tiền">
+              TP.{suiQianStar}
             </span>
           )}
         </div>
