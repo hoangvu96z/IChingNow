@@ -350,7 +350,7 @@ export default function TuViOverviewDashboard({
 
               <div className="tuvi-hero-score-row">
                 <div className="tuvi-big-score-wrap">
-                  <span className="tuvi-big-score">{overall.score}</span>
+                  <span className="tuvi-big-score">{Number(overall.score).toFixed(1)}</span>
                   <span className="tuvi-big-score-max">/ 5.0 ⭐</span>
                 </div>
                 <div className="tuvi-hero-stars-display" aria-label={`${overall.stars} sao`}>
@@ -368,7 +368,7 @@ export default function TuViOverviewDashboard({
                           : overall.deltaScore < 0
                             ? `▼ ${overall.deltaScore}★`
                             : '═ 0.0★'}{' '}
-                        so với Bản Mệnh ({overall.natalScore}★)
+                        so với Bản Mệnh ({Number(overall.natalScore).toFixed(1)}★)
                       </span>
                     )}
                   </div>
@@ -487,7 +487,7 @@ export default function TuViOverviewDashboard({
                     <div className="tuvi-aspect-rating-row">
                       <span className="tuvi-aspect-stars-text">{aspect.starsText}</span>
                       <span className="tuvi-aspect-score-label">
-                        {aspect.stars} / 5.0 ⭐
+                        {Number(aspect.stars).toFixed(1)} / 5.0 ⭐
                         {overall.isDynamic && aspect.deltaStars !== undefined && aspect.deltaStars !== 0 && (
                           <span
                             className={`tuvi-aspect-delta-inline ${aspect.deltaStars > 0 ? 'is-up' : 'is-down'}`}

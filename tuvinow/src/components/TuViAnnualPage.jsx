@@ -1353,7 +1353,7 @@ export default function TuViAnnualPage({
                     </div>
                     {forecast.annualOverallStars !== undefined && (
                       <div style={{ fontSize: '0.88rem', fontWeight: 600, color: 'var(--text-secondary)', marginTop: 2 }}>
-                        {forecast.annualOverallStars} / 5.0 ★ · {forecast.annualTier?.tierLabel || ''}
+                        {Number(forecast.annualOverallStars).toFixed(1)} / 5.0 ★ · {forecast.annualTier?.tierLabel || ''}
                       </div>
                     )}
                   </div>
@@ -1364,8 +1364,9 @@ export default function TuViAnnualPage({
 
                 {forecast.yearHumanSummary && (
                   <div className="tv-human-year-summary">
-                    <p>{forecast.yearHumanSummary.domainFocus}</p>
-                    <p>{forecast.yearHumanSummary.actionHint}</p>
+                    {forecast.yearHumanSummary.overviewText && <p>{forecast.yearHumanSummary.overviewText}</p>}
+                    {forecast.yearHumanSummary.opportunityText && <p>{forecast.yearHumanSummary.opportunityText}</p>}
+                    {forecast.yearHumanSummary.cautionText && <p>{forecast.yearHumanSummary.cautionText}</p>}
                   </div>
                 )}
 

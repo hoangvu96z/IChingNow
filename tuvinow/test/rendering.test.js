@@ -834,6 +834,8 @@ test('TuViAnnualPage auto-hydrates profiles/history and renders clean UX without
     assert.ok(!defaultHtml.includes('LN.Lộc'), 'Must not expose LN.Lộc jargon on main view');
     assert.ok(!defaultHtml.includes('combo1'), 'Must not expose internal AI model slug combo1');
     assert.ok(defaultHtml.includes('Xem căn cứ tính điểm'), 'Should expose expandable classical evidence drawer');
+    assert.ok(defaultHtml.includes('điểm ('), 'yearHumanSummary should render non-empty overview text');
+    assert.ok(!defaultHtml.includes('<div class="tv-human-year-summary"><p></p><p></p></div>'));
     assert.ok(!defaultHtml.includes('Đặt làm mặc định'), 'Default chart must not show Set Default button');
     assert.ok(!defaultHtml.includes('tv-annual-birth-editor'), 'Default chart must not open birth editor');
     assert.ok(defaultHtml.includes('🟢 Cát'));

@@ -357,7 +357,7 @@ export default function TuViTimelineAndDailyPanel({
               <span aria-hidden="true">🚀</span>
               <div>
                 <strong>Đỉnh mở rộng: Năm {timeline.peakYear.year} ({timeline.peakYear.canChi})</strong>
-                <span>{timeline.peakYear.ratings.overall}/5.0★ · Thuận lợi bứt phá sự nghiệp &amp; tài lộc</span>
+                <span>{Number(timeline.peakYear.ratings.overall).toFixed(1)}/5.0★ · Thuận lợi bứt phá sự nghiệp &amp; tài lộc</span>
               </div>
             </div>
           )}
@@ -366,7 +366,7 @@ export default function TuViTimelineAndDailyPanel({
               <span aria-hidden="true">🛡️</span>
               <div>
                 <strong>Năm giữ nhịp / phòng thủ: Năm {timeline.defensiveYear.year} ({timeline.defensiveYear.canChi})</strong>
-                <span>{timeline.defensiveYear.ratings.overall}/5.0★ · Ưu tiên quản trị rủi ro &amp; giữ sức</span>
+                <span>{Number(timeline.defensiveYear.ratings.overall).toFixed(1)}/5.0★ · Ưu tiên quản trị rủi ro &amp; giữ sức</span>
               </div>
             </div>
           )}
@@ -418,7 +418,7 @@ export default function TuViTimelineAndDailyPanel({
                 <strong>
                   {item.year} {item.pinnedEvents.length > 0 ? '📌' : ''}
                 </strong>
-                <span>{item.canChi} · {item.ratings.overall}★</span>
+                <span>{item.canChi} · {Number(item.ratings.overall).toFixed(1)}★</span>
               </button>
             );
           })}
@@ -464,7 +464,7 @@ export default function TuViTimelineAndDailyPanel({
                 <div key={s.id} className="tv-td-metric-box">
                   <span>{s.label}</span>
                   <strong style={{ color: s.color }}>
-                    {activeYearData.ratings[s.id]}★ ({activeYearData.scores100[s.id]}đ)
+                    {Number(activeYearData.ratings[s.id]).toFixed(1)}★ ({activeYearData.scores100[s.id]}đ)
                   </strong>
                 </div>
               ))}
