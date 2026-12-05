@@ -28,7 +28,46 @@ import {
   renderStarsText,
 } from './tuViStarRating.js';
 
-export const ANNUAL_FORMULA_VERSION = 'annual-v3';
+export const ANNUAL_FORMULA_VERSION = 'annual-v4';
+
+const PALACE_TO_HUMAN_DOMAIN = {
+  Mệnh: 'Định hướng bản thân',
+  'Phụ Mẫu': 'Gia đình & Người thân',
+  'Phúc Đức': 'Tinh thần & Phúc khí',
+  'Điền Trạch': 'Nhà cửa & Tích lũy',
+  'Quan Lộc': 'Công việc & Sự nghiệp',
+  'Nô Bộc': 'Quan hệ & Cộng sự',
+  'Thiên Di': 'Mở rộng & Di chuyển',
+  'Tật Ách': 'Sức khỏe & Nghỉ ngơi',
+  'Tài Bạch': 'Tài chính & Dòng tiền',
+  'Tử Tức': 'Con cái & Sáng tạo',
+  'Phu Thê': 'Tình cảm & Gia đạo',
+  'Huynh Đệ': 'Anh em & Bạn bè',
+};
+
+const ROTATED_ROLE_HUMAN = {
+  'LNg.Mệnh': 'cung chủ tháng',
+  'LNg.Phụ': 'cung Phụ Mẫu tháng',
+  'LNg.Phúc': 'cung Phúc Đức tháng',
+  'LNg.Điền': 'cung Điền Trạch tháng',
+  'LNg.Quan': 'cung Quan Lộc tháng',
+  'LNg.Nô': 'cung Nô Bộc tháng',
+  'LNg.Di': 'cung Thiên Di tháng',
+  'LNg.Tật': 'cung Tật Ách tháng',
+  'LNg.Tài': 'cung Tài Bạch tháng',
+  'LNg.Tử': 'cung Tử Tức tháng',
+  'LNg.Phối': 'cung Phu Thê tháng',
+  'LNg.Huynh': 'cung Huynh Đệ tháng',
+};
+
+function humanizeRotatedRole(role) {
+  return ROTATED_ROLE_HUMAN[role] || String(role || '').replace(/^LNg\./, '');
+}
+
+function getHumanFocusDomain(palaceRole) {
+  const clean = cleanPalaceName(palaceRole);
+  return PALACE_TO_HUMAN_DOMAIN[clean] || clean || 'Tổng quan vận trình';
+}
 
 export const ANNUAL_SERIES = [
   { id: 'overall', label: 'Tổng Quan', shortLabel: 'Tổng', color: '#f59e0b' },
@@ -349,59 +388,64 @@ function buildMonthlyActionGuidance({
       title: 'Đẩy mạnh kinh doanh, đàm phán thu nhập & chốt giao dịch',
       detail: 'Cát khí Song Lộc hội tụ giúp dòng tiền và cơ hội thương mại hanh thông hơn bình thường.',
       severity: 'high',
-      evidence: `Song Lộc hội chiếu (${liuYueSiHua.transforms.Loc} LNg.Lộc + Lộc Tồn/LN.Lộc)`,
+      evidence: `Song Lộc hội chiếu (Hóa Lộc tháng tại sao ${liuYueSiHua.transforms.Loc} cùng Lộc Tồn)`,
     });
   } else if (['LNg.Tài', 'LNg.Điền', 'LNg.Mệnh', 'LNg.Quan'].includes(lgnLocRole)) {
+    const locHuman = humanizeRotatedRole(lgnLocRole);
     pushDo({
       key: 'lng-loc-tai-quan',
       domain: 'Tài chính & Sự nghiệp',
       title: 'Chủ động xúc tiến nguồn thu, ký kết hoặc mở rộng khách hàng',
-      detail: `Lưu Nguyệt Hóa Lộc chiếu vào ${lgnLocRole} (${lgnLocInfo?.palaceName}), dễ có lộc từ công việc và giao dịch.`,
+      detail: `Sao Hóa Lộc tháng chiếu vào ${locHuman} (${lgnLocInfo?.palaceName}), dễ có lộc từ công việc và giao dịch.`,
       severity: 'high',
-      evidence: `LNg.Hóa Lộc (${liuYueSiHua.transforms.Loc}) tại ${lgnLocRole}`,
+      evidence: `Hóa Lộc tháng (${liuYueSiHua.transforms.Loc}) tại ${locHuman}`,
     });
   } else if (['LNg.Tài', 'LNg.Mệnh', 'LNg.Điền'].includes(locTonRole)) {
+    const ltHuman = humanizeRotatedRole(locTonRole);
     pushDo({
       key: 'lng-locton',
       domain: 'Tài lộc',
       title: 'Tích lũy tài sản, thu hồi công nợ & tối ưu dòng tiền',
-      detail: `Lưu Nguyệt Lộc Tồn đóng tại ${locTonRole} mang lại lộc giữ của và nguồn thu ổn định.`,
+      detail: `Sao Lộc Tồn tháng đóng tại ${ltHuman} mang lại lộc giữ của và nguồn thu ổn định.`,
       severity: 'normal',
-      evidence: `LNg.Lộc Tồn tại ${locTonRole} (${DIA_CHI[extraStars.locTonChi]})`,
+      evidence: `Lộc Tồn tháng tại ${ltHuman} (${DIA_CHI[extraStars.locTonChi]})`,
     });
   }
 
   // 2. Hóa Quyền / Hóa Khoa kích hoạt Quan - Mệnh - Phúc
   if (['LNg.Quan', 'LNg.Mệnh', 'LNg.Di'].includes(lgnQuyenRole)) {
+    const qHuman = humanizeRotatedRole(lgnQuyenRole);
     pushDo({
       key: 'lng-quyen',
       domain: 'Sự nghiệp',
       title: 'Nhận trọng trách, trình bày đề xuất & khẳng định vị thế',
-      detail: `Lưu Nguyệt Hóa Quyền nhập ${lgnQuyenRole}, thuận lợi dẫn dắt đội nhóm và thúc đẩy tiến độ công việc.`,
+      detail: `Sao Hóa Quyền tháng nhập ${qHuman}, thuận lợi dẫn dắt đội nhóm và thúc đẩy tiến độ công việc.`,
       severity: 'high',
-      evidence: `LNg.Hóa Quyền (${liuYueSiHua.transforms.Quyen}) tại ${lgnQuyenRole}`,
+      evidence: `Hóa Quyền tháng (${liuYueSiHua.transforms.Quyen}) tại ${qHuman}`,
     });
   }
   if (['LNg.Mệnh', 'LNg.Quan', 'LNg.Phúc', 'LNg.Phụ'].includes(lgnKhoaRole)) {
+    const kHuman = humanizeRotatedRole(lgnKhoaRole);
     pushDo({
       key: 'lng-khoa',
       domain: 'Học tập & Danh tiếng',
       title: 'Thi cử, học nâng cao chuyên môn, hoàn tất hồ sơ & gặp quý nhân',
-      detail: `Lưu Nguyệt Hóa Khoa tại ${lgnKhoaRole} trợ lực minh mẫn, xử lý êm xuôi giấy tờ và dễ gặp người chỉ dẫn.`,
+      detail: `Sao Hóa Khoa tháng tại ${kHuman} trợ lực minh mẫn, xử lý êm xuôi giấy tờ và dễ gặp người chỉ dẫn.`,
       severity: 'normal',
-      evidence: `LNg.Hóa Khoa (${liuYueSiHua.transforms.Khoa}) tại ${lgnKhoaRole}`,
+      evidence: `Hóa Khoa tháng (${liuYueSiHua.transforms.Khoa}) tại ${kHuman}`,
     });
   }
 
   // 3. Lưu Nguyệt Thiên Mã tại Mệnh / Di / Quan / Tài
   if (['LNg.Di', 'LNg.Mệnh', 'LNg.Quan', 'LNg.Tài'].includes(thienMaRole)) {
+    const maHuman = humanizeRotatedRole(thienMaRole);
     pushDo({
       key: 'lng-thien-ma',
       domain: 'Dịch chuyển & Giao thương',
       title: 'Công tác, mở rộng thị trường ngoài địa bàn hoặc thay đổi cách làm',
-      detail: `Lưu Nguyệt Thiên Mã kích hoạt ${thienMaRole}: đi lại, gặp gỡ đối tác bên ngoài sẽ sinh cơ hội mới.`,
+      detail: `Thiên Mã tháng kích hoạt ${maHuman}: đi lại, gặp gỡ đối tác bên ngoài sẽ sinh cơ hội mới.`,
       severity: 'normal',
-      evidence: `LNg.Thiên Mã tại ${thienMaRole} (${DIA_CHI[extraStars.thienMaChi]})`,
+      evidence: `Thiên Mã tháng tại ${maHuman} (${DIA_CHI[extraStars.thienMaChi]})`,
     });
   }
 
@@ -414,79 +458,83 @@ function buildMonthlyActionGuidance({
       title: 'Hâm nóng tình cảm, kết nối đối tác tin cậy & tham gia giao lưu',
       detail: 'Cát tinh hỷ sự chiếu trục Mệnh–Phối tháng này, thuận lợi chia sẻ và gắn kết các mối quan hệ.',
       severity: 'normal',
-      evidence: 'Hồng Loan / Thiên Hỷ / Đào Hoa tại LNg.Mệnh hoặc LNg.Phối',
+      evidence: 'Hồng Loan / Thiên Hỷ / Đào Hoa chiếu trục Mệnh–Phu Thê tháng',
     });
   }
 
   // ─── CÁC CẢNH BÁO HẠN CHẾ / TRÁNH NÉ ─────────────────────────────────────
   // 1. Kỵ Trùng Kỵ (cảnh báo cao nhất)
   if (overlaps.kyTrungKy) {
+    const kyHuman = humanizeRotatedRole(lgnKyRole) || 'cung trọng tâm';
     pushAvoid({
       key: 'ky-trung-ky',
       domain: 'Cảnh báo trọng điểm',
       title: 'Tránh quyết định đột ngột, đầu tư tất tay hoặc tranh chấp thẳng mặt',
-      detail: `Hai tầng Hóa Kỵ giao xung tại ${lgnKyRole || 'trọng cung'} dễ gây hiểu lầm, trì trệ hoặc hao tổn ngoài dự kiến.`,
+      detail: `Hai tầng Hóa Kỵ giao xung tại ${kyHuman} dễ gây hiểu lầm, trì trệ hoặc hao tổn ngoài dự kiến.`,
       severity: 'high',
-      evidence: `Kỵ Trùng Kỵ (${liuYueSiHua.transforms.Ky} LNg.Kỵ trùng/xung ${liuNianSiHua.transforms.Ky} LN.Kỵ)`,
+      evidence: `Hóa Kỵ tháng (${liuYueSiHua.transforms.Ky}) gặp Hóa Kỵ năm (${liuNianSiHua.transforms.Ky})`,
     });
   }
 
   // 2. LNg.Hóa Kỵ theo cung vị
+  const kyRoleHuman = humanizeRotatedRole(lgnKyRole);
   if (lgnKyRole === 'LNg.Tài' || lgnKyRole === 'LNg.Điền') {
     pushAvoid({
       key: 'ky-tai-dien',
       domain: 'Tiền bạc & Tài sản',
       title: 'Hạn chế cho vay mượn, đầu tư lướt sóng hoặc mua sắm khoản lớn',
-      detail: `Lưu Nguyệt Hóa Kỵ nhập ${lgnKyRole} cảnh báo áp lực dòng tiền hoặc kẹt vốn khi chi tiêu thiếu kiểm tra.`,
+      detail: `Sao Hóa Kỵ tháng nhập ${kyRoleHuman} cảnh báo áp lực dòng tiền hoặc kẹt vốn khi chi tiêu thiếu kiểm tra.`,
       severity: 'high',
-      evidence: `LNg.Hóa Kỵ (${liuYueSiHua.transforms.Ky}) tại ${lgnKyRole}`,
+      evidence: `Hóa Kỵ tháng (${liuYueSiHua.transforms.Ky}) tại ${kyRoleHuman}`,
     });
   } else if (lgnKyRole === 'LNg.Quan' || lgnKyRole === 'LNg.Phụ') {
     pushAvoid({
       key: 'ky-quan-phu',
       domain: 'Công việc & Pháp lý',
       title: 'Tránh nhảy việc cảm tính, cãi vã cấp trên hoặc ký giấy tờ khi chưa đọc kỹ',
-      detail: `Lưu Nguyệt Hóa Kỵ đóng tại ${lgnKyRole} dễ phát sinh vướng mắc thủ tục, sai sót văn bản hoặc áp lực KPI.`,
+      detail: `Sao Hóa Kỵ tháng đóng tại ${kyRoleHuman} dễ phát sinh vướng mắc thủ tục, sai sót văn bản hoặc áp lực công việc.`,
       severity: 'high',
-      evidence: `LNg.Hóa Kỵ (${liuYueSiHua.transforms.Ky}) tại ${lgnKyRole}`,
+      evidence: `Hóa Kỵ tháng (${liuYueSiHua.transforms.Ky}) tại ${kyRoleHuman}`,
     });
   } else if (lgnKyRole === 'LNg.Tật' || lgnKyRole === 'LNg.Mệnh') {
     pushAvoid({
       key: 'ky-tat-menh',
       domain: 'Sức khỏe & Tâm lý',
       title: 'Không nên thức khuya, làm việc quá sức hoặc ôm đồm nhiều việc cùng lúc',
-      detail: `Lưu Nguyệt Hóa Kỵ chiếu ${lgnKyRole} làm dễ suy nhược, mất ngủ hoặc tự tạo áp lực tinh thần.`,
+      detail: `Sao Hóa Kỵ tháng chiếu ${kyRoleHuman} làm dễ suy nhược, mất ngủ hoặc tự tạo áp lực tinh thần.`,
       severity: 'high',
-      evidence: `LNg.Hóa Kỵ (${liuYueSiHua.transforms.Ky}) tại ${lgnKyRole}`,
+      evidence: `Hóa Kỵ tháng (${liuYueSiHua.transforms.Ky}) tại ${kyRoleHuman}`,
     });
   } else if (lgnKyRole === 'LNg.Phối' || lgnKyRole === 'LNg.Nô' || lgnKyRole === 'LNg.Huynh') {
     pushAvoid({
       key: 'ky-phoi-no',
       domain: 'Quan hệ & Hợp tác',
       title: 'Tránh lời nói nóng vội gây rạn nứt tình cảm; thận trọng khi hùn hạp làm ăn',
-      detail: `Lưu Nguyệt Hóa Kỵ tại ${lgnKyRole} dễ gây nghi kỵ, bất đồng quan điểm với bạn đời hoặc cộng sự.`,
+      detail: `Sao Hóa Kỵ tháng tại ${kyRoleHuman} dễ gây nghi kỵ, bất đồng quan điểm với bạn đời hoặc cộng sự.`,
       severity: 'medium',
-      evidence: `LNg.Hóa Kỵ (${liuYueSiHua.transforms.Ky}) tại ${lgnKyRole}`,
+      evidence: `Hóa Kỵ tháng (${liuYueSiHua.transforms.Ky}) tại ${kyRoleHuman}`,
     });
   } else if (lgnKyRole === 'LNg.Di' || lgnKyRole === 'LNg.Phúc') {
     pushAvoid({
       key: 'ky-di-phuc',
       domain: 'Đi lại & Tinh thần',
       title: 'Hạn chế đi xa thiếu chuẩn bị và tránh suy nghĩ tiêu cực kéo dài',
-      detail: `Lưu Nguyệt Hóa Kỵ tại ${lgnKyRole} nhắc giữ hòa khí nơi đông người và kiểm tra kỹ lịch trình di chuyển.`,
+      detail: `Sao Hóa Kỵ tháng tại ${kyRoleHuman} nhắc giữ hòa khí nơi đông người và kiểm tra kỹ lịch trình di chuyển.`,
       severity: 'medium',
-      evidence: `LNg.Hóa Kỵ (${liuYueSiHua.transforms.Ky}) tại ${lgnKyRole}`,
+      evidence: `Hóa Kỵ tháng (${liuYueSiHua.transforms.Ky}) tại ${kyRoleHuman}`,
     });
   }
 
-  // 3. LNg.Kình Dương / LNg.Đà La / Tang Hổ
+  // 3. Kình Dương / Đà La / Tang Hổ tháng
   if (['LNg.Mệnh', 'LNg.Tật', 'LNg.Di', 'LNg.Quan'].includes(kinhRole) || ['LNg.Mệnh', 'LNg.Tật', 'LNg.Quan'].includes(daRole)) {
-    const satTarget = ['LNg.Mệnh', 'LNg.Tật', 'LNg.Di', 'LNg.Quan'].includes(kinhRole) ? `LNg.Kình Dương tại ${kinhRole}` : `LNg.Đà La tại ${daRole}`;
+    const satTarget = ['LNg.Mệnh', 'LNg.Tật', 'LNg.Di', 'LNg.Quan'].includes(kinhRole)
+      ? `Kình Dương tháng tại ${humanizeRotatedRole(kinhRole)}`
+      : `Đà La tháng tại ${humanizeRotatedRole(daRole)}`;
     pushAvoid({
       key: 'lng-kinh-da',
       domain: 'An toàn & Tiến độ',
       title: 'Tránh nóng vội va chạm, chú ý an toàn giao thông và kiểm tra kỹ vật sắc nhọn/máy móc',
-      detail: 'Kình/Đà Lưu Nguyệt kích hoạt dễ tạo xung đột bất ngờ hoặc trì hoãn kế hoạch nếu xử lý hấp tấp.',
+      detail: 'Kình/Đà tháng kích hoạt dễ tạo xung đột bất ngờ hoặc trì hoãn kế hoạch nếu xử lý hấp tấp.',
       severity: 'medium',
       evidence: satTarget,
     });
@@ -497,13 +545,13 @@ function buildMonthlyActionGuidance({
       key: 'tang-ho-clash',
       domain: 'Sức khỏe & Tinh thần',
       title: 'Hạn chế mạo hiểm thể chất, tránh bỏ qua dấu hiệu mệt mỏi của cơ thể',
-      detail: 'Trục Lưu Nguyệt gặp Tang Môn / Bạch Hổ lưu niên: nên ưu tiên nghỉ ngơi, khám định kỳ và giữ bình tĩnh.',
+      detail: 'Trục tháng gặp Tang Môn / Bạch Hổ: nên ưu tiên nghỉ ngơi, khám định kỳ và giữ bình tĩnh.',
       severity: 'medium',
-      evidence: 'LNg.Mệnh trùng/xung L.Tang Môn hoặc L.Bạch Hổ',
+      evidence: 'Cung chủ tháng trùng/xung Tang Môn hoặc Bạch Hổ',
     });
   }
 
-  // 4. Không Kiếp / Thiên Hình / Đại Hao tại Tài-Quan-Mệnh tháng
+  // 4. Không Kiếp tại Tài-Quan-Mệnh tháng
   const khongKiepPresent = [lgnMenh, lgnTai, lgnQuan].some(
     (p) => palaceHasCleanStar(p, 'Địa Không') || palaceHasCleanStar(p, 'Địa Kiếp'),
   );
@@ -512,31 +560,32 @@ function buildMonthlyActionGuidance({
       key: 'khong-kiep',
       domain: 'Quản trị rủi ro',
       title: 'Không nên vay mượn đòn bẩy cao hay đặt cược vào dự án thiếu pháp lý rõ ràng',
-      detail: 'Không/Kiếp đóng trong tam cung Mệnh–Tài–Quan tháng này dễ gây biến động nhanh, được nhanh mất nhanh.',
+      detail: 'Địa Không / Địa Kiếp đóng trong trục Mệnh–Tài–Quan tháng này dễ gây biến động nhanh.',
       severity: 'medium',
-      evidence: 'Địa Không / Địa Kiếp hiện diện tại trục LNg.Mệnh–Tài–Quan',
+      evidence: 'Địa Không / Địa Kiếp hiện diện tại trục Mệnh–Tài–Quan tháng',
     });
   }
 
   // Fallback tối thiểu để mọi tháng đều có đủ 2 gợi ý Nên làm & 2 gợi ý Hạn chế
+  const lgnMenhClean = cleanPalaceName(lgnMenh?.chucNang);
   if (shouldDo.length < 2) {
     if (overallScore100 >= 70) {
       pushDo({
         key: 'fallback-good-1',
         domain: 'Kế hoạch tháng',
         title: `Triển khai các mục tiêu trọng tâm tháng ${month} Âm lịch theo đúng lộ trình`,
-        detail: `Cung LNg.Mệnh tại ${lgnMenh?.chiName} (${cleanPalaceName(lgnMenh?.chucNang)}) có nền cát khí ổn định để thúc đẩy việc đã chuẩn bị.`,
+        detail: `Vận tháng ứng vào cung ${lgnMenhClean} (${lgnMenh?.chiName}) có nền cát khí ổn định để thúc đẩy việc đã chuẩn bị.`,
         severity: 'normal',
-        evidence: `LNg.Mệnh cư ${lgnMenh?.chiName} (${cleanPalaceName(lgnMenh?.chucNang)})`,
+        evidence: `Cung chủ tháng tại ${lgnMenh?.chiName} (${lgnMenhClean})`,
       });
     } else {
       pushDo({
         key: 'fallback-steady-1',
         domain: 'Tích lũy nội lực',
         title: 'Ưu tiên hoàn thiện việc đang dang dở, sắp xếp lại quy trình & nâng cao kỹ năng',
-        detail: `Tháng ${month} phù hợp củng cố nền tảng tại cung ${cleanPalaceName(lgnMenh?.chucNang)} hơn là dàn trải.`,
+        detail: `Tháng ${month} phù hợp củng cố nền tảng tại cung ${lgnMenhClean} hơn là dàn trải.`,
         severity: 'normal',
-        evidence: `LNg.Mệnh cư ${lgnMenh?.chiName} (${cleanPalaceName(lgnMenh?.chucNang)})`,
+        evidence: `Cung chủ tháng tại ${lgnMenh?.chiName} (${lgnMenhClean})`,
       });
     }
     pushDo({
@@ -545,7 +594,7 @@ function buildMonthlyActionGuidance({
       title: 'Duy trì nhịp sinh hoạt điều độ, kiểm tra định kỳ tài chính cá nhân & giữ hòa khí',
       detail: 'Tạo bước đệm vững vàng cho tháng kế tiếp bằng kỷ luật công việc và nghỉ ngơi hợp lý.',
       severity: 'normal',
-      evidence: `Trục LNg.Phúc (${lgnPhuc?.chiName || '—'}) & LNg.Điền (${lgnDien?.chiName || '—'})`,
+      evidence: `Trục Phúc Đức (${lgnPhuc?.chiName || '—'}) & Điền Trạch (${lgnDien?.chiName || '—'}) tháng`,
     });
   }
 
@@ -554,9 +603,9 @@ function buildMonthlyActionGuidance({
       key: 'fallback-avoid-1',
       domain: 'Chi tiêu & Cam kết',
       title: 'Tránh cam kết tài chính vượt khả năng dự phòng hoặc quyết định theo cảm xúc nhất thời',
-      detail: `Giữ biên độ an toàn tại cung ${cleanPalaceName(lgnTai?.chucNang)} giúp tránh áp lực cuối tháng.`,
+      detail: `Giữ biên độ an toàn tài chính giúp tránh áp lực cuối tháng.`,
       severity: 'normal',
-      evidence: `LNg.Tài cư ${lgnTai?.chiName || '—'}`,
+      evidence: `Cung Tài Bạch tháng cư ${lgnTai?.chiName || '—'}`,
     });
     pushAvoid({
       key: 'fallback-avoid-2',
@@ -564,7 +613,7 @@ function buildMonthlyActionGuidance({
       title: 'Hạn chế chia sẻ kế hoạch chưa chín muồi hoặc tranh luận hơn thua chuyện nhỏ',
       detail: 'Giữ kín chiến lược và kiểm chứng thông tin kỹ trước khi phối hợp.',
       severity: 'normal',
-      evidence: `Trục LNg.Nô (${lgnNo?.chiName || '—'}) – LNg.Phụ (${lgnPhuMau?.chiName || '—'})`,
+      evidence: `Trục Nô Bộc (${lgnNo?.chiName || '—'}) – Phụ Mẫu (${lgnPhuMau?.chiName || '—'}) tháng`,
     });
   }
 
@@ -573,7 +622,7 @@ function buildMonthlyActionGuidance({
 
 function postureFromScore100(score100) {
   if (score100 >= 70) return 'expand';
-  if (score100 < 55) return 'defend';
+  if (score100 < 56) return 'defend';
   return 'steady';
 }
 
@@ -731,10 +780,13 @@ export function buildAnnual12MonthForecast(rawInput, targetYear, options = {}) {
     );
 
     const overlaps = { songLoc, kyTrungKy, thaiTueTangHoClash };
-    const overlapDelta = (songLoc ? 10 : 0) - (kyTrungKy ? 14 : 0) - (thaiTueTangHoClash ? 6 : 0);
+    const overlapDelta = (songLoc ? 4 : 0) - (kyTrungKy ? 8 : 0) - (thaiTueTangHoClash ? 4 : 0);
     const evalOverall100 = monthEval.overall.score100 ?? 60;
     const evalActive100 = monthEval.activeYunxian?.score100 ?? evalOverall100;
-    const rawMonthScore = 0.45 * evalOverall100 + 0.55 * evalActive100 + overlapDelta;
+    const directMonthScore100 = Math.max(
+      28,
+      Math.min(96, Math.round(0.55 * evalOverall100 + 0.45 * evalActive100 + overlapDelta)),
+    );
 
     draftMonths.push({
       m,
@@ -747,14 +799,11 @@ export function buildAnnual12MonthForecast(rawInput, targetYear, options = {}) {
       lgnLocInfo,
       lgnKyInfo,
       overlaps,
-      rawMonthScore,
+      overallScore100: directMonthScore100,
     });
   }
 
-  const rawAvg = draftMonths.reduce((sum, d) => sum + d.rawMonthScore, 0) / 12;
-  const anchorShift = annualScore100 - rawAvg;
-
-  // Pha 2: Neo 12 tháng quanh điểm Lưu Niên chính xác & xây dựng gợi ý chi tiết
+  // Pha 2: Hoàn thiện dữ liệu từng tháng trực tiếp từ kết quả chuẩn học thuật (không dịch trung bình nhân tạo)
   const months = [];
   for (const entry of draftMonths) {
     const {
@@ -768,48 +817,46 @@ export function buildAnnual12MonthForecast(rawInput, targetYear, options = {}) {
       lgnLocInfo,
       lgnKyInfo,
       overlaps,
-      rawMonthScore,
+      overallScore100,
     } = entry;
 
-    const overallScore100 = Math.max(25, Math.min(98, Math.round(rawMonthScore + anchorShift)));
     const monthScore = Math.round((overallScore100 / 20) * 10) / 10;
-    const monthHalfStars = Math.round((overallScore100 / 20) * 2) / 2;
-    const baseTier = getRatingTier(monthHalfStars);
+    const monthVisualStars = Math.round((overallScore100 / 20) * 2) / 2;
+    const baseTier = getRatingTier(monthScore);
     const posture = postureFromScore100(overallScore100);
     const tier = { ...baseTier, posture };
 
     const aspectMap = Object.fromEntries((monthEval.aspects || []).map((a) => [a.id, a]));
-    const scaleAxis = (baseRaw, axisBonus = 0) => {
-      const axisOffset = (Number(baseRaw || 3.0) - 3.05) * 18;
-      const val = Math.round(overallScore100 + axisOffset * 0.45 + axisBonus);
-      return Math.max(25, Math.min(98, val));
+    const axisScoreFromEval = (aspectObj, bonus = 0) => {
+      const base100 = aspectObj?.score100 ?? overallScore100;
+      return Math.max(25, Math.min(96, Math.round(base100 + bonus)));
     };
 
-    const careerScore = scaleAxis(
-      aspectMap.career?.rawScore,
-      (lgnLocInfo && lgnLocInfo.chiIndex === rotatedPalaces['LNg.Quan']?.chiIndex ? 8 : 0) -
-        (lgnKyInfo && lgnKyInfo.chiIndex === rotatedPalaces['LNg.Quan']?.chiIndex ? 12 : 0),
+    const careerScore = axisScoreFromEval(
+      aspectMap.career,
+      (lgnLocInfo && lgnLocInfo.chiIndex === rotatedPalaces['LNg.Quan']?.chiIndex ? 6 : 0) -
+        (lgnKyInfo && lgnKyInfo.chiIndex === rotatedPalaces['LNg.Quan']?.chiIndex ? 8 : 0),
     );
-    const wealthScore = scaleAxis(
-      aspectMap.wealth?.rawScore,
-      (overlaps.songLoc ? 10 : 0) +
-        (extraStars.locTonChi === rotatedPalaces['LNg.Tài']?.chiIndex ? 8 : 0) -
-        (lgnKyInfo && lgnKyInfo.chiIndex === rotatedPalaces['LNg.Tài']?.chiIndex ? 14 : 0),
+    const wealthScore = axisScoreFromEval(
+      aspectMap.wealth,
+      (overlaps.songLoc ? 7 : 0) +
+        (extraStars.locTonChi === rotatedPalaces['LNg.Tài']?.chiIndex ? 5 : 0) -
+        (lgnKyInfo && lgnKyInfo.chiIndex === rotatedPalaces['LNg.Tài']?.chiIndex ? 9 : 0),
     );
-    const loveScore = scaleAxis(
-      aspectMap.love?.rawScore,
-      -(lgnKyInfo && lgnKyInfo.chiIndex === rotatedPalaces['LNg.Phối']?.chiIndex ? 12 : 0),
+    const loveScore = axisScoreFromEval(
+      aspectMap.love,
+      -(lgnKyInfo && lgnKyInfo.chiIndex === rotatedPalaces['LNg.Phối']?.chiIndex ? 8 : 0),
     );
-    const healthScore = scaleAxis(
-      aspectMap.health?.rawScore,
-      -(overlaps.thaiTueTangHoClash ? 8 : 0) -
-        (extraStars.kinhDuongChi === rotatedPalaces['LNg.Tật']?.chiIndex ? 8 : 0) -
-        (lgnKyInfo && lgnKyInfo.chiIndex === rotatedPalaces['LNg.Tật']?.chiIndex ? 12 : 0),
+    const healthScore = axisScoreFromEval(
+      aspectMap.health,
+      -(overlaps.thaiTueTangHoClash ? 5 : 0) -
+        (extraStars.kinhDuongChi === rotatedPalaces['LNg.Tật']?.chiIndex ? 5 : 0) -
+        (lgnKyInfo && lgnKyInfo.chiIndex === rotatedPalaces['LNg.Tật']?.chiIndex ? 8 : 0),
     );
-    const socialScore = scaleAxis(
-      aspectMap.social?.rawScore,
-      (extraStars.thienMaChi === rotatedPalaces['LNg.Di']?.chiIndex ? 7 : 0) -
-        (lgnKyInfo && lgnKyInfo.chiIndex === rotatedPalaces['LNg.Di']?.chiIndex ? 10 : 0),
+    const socialScore = axisScoreFromEval(
+      aspectMap.social,
+      (extraStars.thienMaChi === rotatedPalaces['LNg.Di']?.chiIndex ? 5 : 0) -
+        (lgnKyInfo && lgnKyInfo.chiIndex === rotatedPalaces['LNg.Di']?.chiIndex ? 7 : 0),
     );
 
     let postureLabel = '⚖️ Bình hòa · Giữ nhịp';
@@ -832,6 +879,8 @@ export function buildAnnual12MonthForecast(rawInput, targetYear, options = {}) {
 
     const solarInfo = getLunarMonthSolarRange(yearNum, m);
     const monthCanChi = `${liuYueSiHua.stemName} ${DIA_CHI[liuYueSiHua.nguyetKienBranchIndex]}`;
+    const natalPalaceRole = cleanPalaceName(lgnMenhPalace?.chucNang);
+    const focusDomainLabel = getHumanFocusDomain(natalPalaceRole);
 
     months.push({
       month: m,
@@ -840,7 +889,8 @@ export function buildAnnual12MonthForecast(rawInput, targetYear, options = {}) {
       canChiMonth: monthCanChi,
       palaceChiIndex: monthPalaceChi,
       palaceChiName: DIA_CHI[monthPalaceChi],
-      natalPalaceRole: cleanPalaceName(lgnMenhPalace?.chucNang),
+      natalPalaceRole,
+      focusDomainLabel,
       solarRangeLabel: solarInfo.solarRangeLabel,
       solarStartIso: solarInfo.solarStartIso,
       solarEndIso: solarInfo.solarEndIso,
@@ -862,13 +912,15 @@ export function buildAnnual12MonthForecast(rawInput, targetYear, options = {}) {
         health: Math.round((healthScore / 20) * 10) / 10,
         social: Math.round((socialScore / 20) * 10) / 10,
       },
-      starsText: renderStarsText(monthHalfStars),
+      starsText: renderStarsText(monthVisualStars),
       tierKey: tier.tierKey,
       tierLabel: tier.tierLabel,
       tierColor: tier.color,
       badgeClass: tier.badgeClass,
       posture,
       postureLabel,
+      methodologyReasons: monthEval.overall.methodologyReasons || [],
+      scoreBreakdown: monthEval.overall.scoreBreakdown || [],
       activeSihua: {
         Loc: {
           star: liuYueSiHua.transforms.Loc,
@@ -917,6 +969,19 @@ export function buildAnnual12MonthForecast(rawInput, targetYear, options = {}) {
   const luuThaiTuePalace = palates.find((p) => p.chiIndex === viewYearChiIndex);
   const lnLocInfo = starToPalace.get(liuNianSiHua.transforms.Loc);
   const lnKyInfo = starToPalace.get(liuNianSiHua.transforms.Ky);
+  const focusDomainYear = getHumanFocusDomain(luuThaiTuePalace?.chucNang);
+  const topMonthNums = topMonths.map((item) => `Tháng ${item.month}`).join(', ');
+  const cautionMonthNums = cautionMonths.map((item) => `Tháng ${item.month}`).join(', ');
+  const yearHumanSummary = {
+    focusDomain: focusDomainYear,
+    overviewText: annualPosture === 'expand'
+      ? `Năm ${yearNum} (${yearCanChi}) đạt ${annualScore100}/100 điểm (${annualTier.tierLabel}), vận khí thiên về thuận lợi và mở rộng, đặc biệt ở mảng ${focusDomainYear.toLowerCase()}.`
+      : annualPosture === 'defend'
+        ? `Năm ${yearNum} (${yearCanChi}) đạt ${annualScore100}/100 điểm (${annualTier.tierLabel}), nên đi chậm chắc, ưu tiên bảo toàn sức khỏe và dòng tiền trong các vấn đề ${focusDomainYear.toLowerCase()}.`
+        : `Năm ${yearNum} (${yearCanChi}) đạt ${annualScore100}/100 điểm (${annualTier.tierLabel}), nhịp vận cân bằng ổn định; tập trung tích lũy thực lực ở ${focusDomainYear.toLowerCase()}.`,
+    opportunityText: `Các tháng sáng nhất trong năm là ${topMonthNums}; thuận lợi triển khai việc quan trọng, mở rộng thu nhập hoặc chốt kế hoạch lớn.`,
+    cautionText: `Các tháng cần đi chậm giữ nhịp là ${cautionMonthNums}; nên kiểm tra kỹ cam kết tài chính, giấy tờ và nghỉ ngơi điều độ.`,
+  };
 
   return {
     formulaVersion: ANNUAL_FORMULA_VERSION,
@@ -939,6 +1004,7 @@ export function buildAnnual12MonthForecast(rawInput, targetYear, options = {}) {
     },
     tieuHanCung: annualChart.tieuHanCung || '',
     luuThaiTueCung: `${DIA_CHI[viewYearChiIndex]} (${cleanPalaceName(luuThaiTuePalace?.chucNang)})`,
+    focusDomainLabel: focusDomainYear,
     douJunChiIndex: douJunChi,
     douJunChiName: DIA_CHI[douJunChi],
     activeDaXian: activeDaXian
@@ -963,6 +1029,9 @@ export function buildAnnual12MonthForecast(rawInput, targetYear, options = {}) {
     annualTier,
     annualPosture,
     annualPostureLabel,
+    yearHumanSummary,
+    methodologyReasons: annualEval.overall.methodologyReasons || [],
+    scoreBreakdown: annualEval.overall.scoreBreakdown || [],
     leapMonthNumber,
     topMonths,
     cautionMonths,

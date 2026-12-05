@@ -342,7 +342,7 @@ export default function TuViTimelineAndDailyPanel({
               >
                 {timeline.daXianList.map((dx) => (
                   <option key={dx.chiIndex} value={dx.chiIndex}>
-                    ĐH {dx.startAge}–{dx.endAge}t · Cung {dx.palaceName} ({dx.startYear}–{dx.endYear})
+                    Đại Hạn {dx.startAge}–{dx.endAge} tuổi · Cung {dx.palaceName} ({dx.startYear}–{dx.endYear})
                   </option>
                 ))}
               </select>
@@ -472,16 +472,16 @@ export default function TuViTimelineAndDailyPanel({
 
             <div className="tv-td-sihua-strip">
               <span>
-                <strong>LN.Hóa Lộc:</strong> {activeYearData.sihua.Loc.star} → {activeYearData.sihua.Loc.palaceName}
+                <strong>Hóa Lộc năm:</strong> {activeYearData.sihua.Loc.star} → {activeYearData.sihua.Loc.palaceName}
               </span>
               <span>
-                <strong>LN.Hóa Quyền:</strong> {activeYearData.sihua.Quyen.star} → {activeYearData.sihua.Quyen.palaceName}
+                <strong>Hóa Quyền năm:</strong> {activeYearData.sihua.Quyen.star} → {activeYearData.sihua.Quyen.palaceName}
               </span>
               <span>
-                <strong>LN.Hóa Khoa:</strong> {activeYearData.sihua.Khoa.star} → {activeYearData.sihua.Khoa.palaceName}
+                <strong>Hóa Khoa năm:</strong> {activeYearData.sihua.Khoa.star} → {activeYearData.sihua.Khoa.palaceName}
               </span>
               <span>
-                <strong>LN.Hóa Kỵ:</strong> {activeYearData.sihua.Ky.star} → {activeYearData.sihua.Ky.palaceName}
+                <strong>Hóa Kỵ năm:</strong> {activeYearData.sihua.Ky.star} → {activeYearData.sihua.Ky.palaceName}
               </span>
             </div>
 

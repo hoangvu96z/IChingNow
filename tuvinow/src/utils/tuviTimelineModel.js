@@ -188,11 +188,11 @@ export function buildTenYearTimelineModel(
     if (overall100 >= 70) {
       posture = 'expand';
       postureLabel = '🚀 Năm Cát · Thuận lợi mở rộng';
-      postureSummary = `Khí vận hanh thông (LN.Lộc nhập ${locPalace?.palaceName || 'cát địa'}): thuận lợi triển khai mục tiêu lớn, mở rộng sự nghiệp hoặc tài sản.`;
-    } else if (overall100 < 55) {
+      postureSummary = `Khí vận hanh thông (Hóa Lộc năm nhập cung ${locPalace?.palaceName || 'cát địa'}): thuận lợi triển khai mục tiêu lớn, mở rộng sự nghiệp hoặc tài sản.`;
+    } else if (overall100 < 56) {
       posture = 'defend';
       postureLabel = '🛡️ Năm Hung · Cần phòng thủ / giữ sức';
-      postureSummary = `Cần quản trị rủi ro (LN.Kỵ động tại ${kyPalace?.palaceName || 'trọng cung'}): tránh đầu tư tất tay, giữ gìn sức khỏe và hòa khí.`;
+      postureSummary = `Cần quản trị rủi ro (Hóa Kỵ năm động tại cung ${kyPalace?.palaceName || 'trọng cung'}): tránh đầu tư tất tay, giữ gìn sức khỏe và hòa khí.`;
     }
 
     years.push({
@@ -211,10 +211,10 @@ export function buildTenYearTimelineModel(
       },
       scores100: {
         overall: overall100,
-        career: Math.round((aspectMap.career?.rawScore ?? careerStars) * 20),
-        wealth: Math.round((aspectMap.wealth?.rawScore ?? wealthStars) * 20),
-        love: Math.round((aspectMap.love?.rawScore ?? loveStars) * 20),
-        health: Math.round((aspectMap.health?.rawScore ?? healthStars) * 20),
+        career: aspectMap.career?.score100 ?? Math.round((aspectMap.career?.rawScore ?? careerStars) * 20),
+        wealth: aspectMap.wealth?.score100 ?? Math.round((aspectMap.wealth?.rawScore ?? wealthStars) * 20),
+        love: aspectMap.love?.score100 ?? Math.round((aspectMap.love?.rawScore ?? loveStars) * 20),
+        health: aspectMap.health?.score100 ?? Math.round((aspectMap.health?.rawScore ?? healthStars) * 20),
       },
       tierLabel: evalYear?.overall?.tierLabel || 'Bình Hòa',
       badgeClass: evalYear?.overall?.badgeClass || 'tier-binh-hoa',

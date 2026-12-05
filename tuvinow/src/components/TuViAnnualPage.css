@@ -887,6 +887,62 @@
   color: var(--text-secondary);
 }
 
+.tv-human-year-summary {
+  margin-top: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 12px 14px;
+  border-radius: var(--radius-sm);
+  background: var(--bg-subtle, rgba(148, 163, 184, 0.08));
+  border-left: 3px solid var(--accent-gold, #d97706);
+}
+
+.tv-human-year-summary p {
+  margin: 0;
+  font-size: 0.9rem;
+  line-height: 1.55;
+  color: var(--text-primary);
+}
+
+.tv-score-basis-drawer {
+  margin-top: 12px;
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-sm);
+  background: var(--bg-card);
+  padding: 8px 12px;
+}
+
+.tv-score-basis-drawer summary {
+  cursor: pointer;
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--text-secondary);
+  user-select: none;
+}
+
+.tv-score-basis-drawer[open] summary {
+  margin-bottom: 10px;
+  color: var(--text-primary);
+}
+
+.tv-score-basis-body {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.tv-basis-reasons-list {
+  margin: 0;
+  padding-left: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 0.83rem;
+  line-height: 1.5;
+  color: var(--text-secondary);
+}
+
 .tv-annual-empty-prompt {
   text-align: center;
   padding: 28px 18px;

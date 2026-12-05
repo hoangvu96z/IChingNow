@@ -287,7 +287,7 @@ function AnnualChartJsChart({
                 if (!m) return [];
                 return [
                   '',
-                  `${m.postureLabel} · LNg.Mệnh: ${m.palaceChiName} (${m.natalPalaceRole})`,
+                  `${m.postureLabel} · Trọng tâm: ${m.focusDomainLabel || m.natalPalaceRole}`,
                 ];
               },
             },
@@ -364,13 +364,12 @@ function GuidanceListSection({ shouldDo = [], avoid = [], compact = false, aiMon
     <div className={compact ? 'tv-guidance-list' : 'tv-guidance-two-cols'}>
       <div className="tv-guidance-list">
         <div className="tv-guidance-block-title is-do">
-          <span aria-hidden="true">✅</span> Nên làm
+          <span aria-hidden="true">✅</span> Việc nên ưu tiên
         </div>
         {doItems.map((item, idx) => (
           <div key={idx} className="tv-guidance-item is-do">
             <strong>{item.title}</strong>
             {!compact && <p>{item.detail}</p>}
-            <span className="tv-guidance-evidence">Căn cứ: {item.evidence}</span>
           </div>
         ))}
         {aiMonth?.shouldDo?.length > 0 && !compact && (
@@ -383,13 +382,12 @@ function GuidanceListSection({ shouldDo = [], avoid = [], compact = false, aiMon
 
       <div className="tv-guidance-list">
         <div className="tv-guidance-block-title is-avoid">
-          <span aria-hidden="true">⛔</span> Cần tránh
+          <span aria-hidden="true">⛔</span> Điều nên hạn chế
         </div>
         {avoidItems.map((item, idx) => (
           <div key={idx} className="tv-guidance-item is-avoid">
             <strong>{item.title}</strong>
             {!compact && <p>{item.detail}</p>}
-            <span className="tv-guidance-evidence">Căn cứ: {item.evidence}</span>
           </div>
         ))}
         {aiMonth?.avoid?.length > 0 && !compact && (
@@ -1267,7 +1265,7 @@ export default function TuViAnnualPage({
                           Tháng {data.month} Âm lịch / {yr} · {data.canChiMonth}
                         </h4>
                         <div className="tv-spotlight-meta">
-                          {data.solarRangeLabel} · LNg.Mệnh tại {data.palaceChiName} ({data.natalPalaceRole})
+                          {data.solarRangeLabel} · Trọng tâm: {data.focusDomainLabel || data.natalPalaceRole}
                         </div>
                       </div>
                       <div className="tv-spotlight-score-box">
@@ -1344,44 +1342,81 @@ export default function TuViAnnualPage({
                   </span>
                 </div>
 
-                <div className="tv-annual-meta-tags">
-                  <span className="tv-annual-meta-tag">
-                    🌀 Lưu Thái Tuế: <strong>{forecast.luuThaiTueCung}</strong>
-                  </span>
-                  {forecast.tieuHanCung && (
-                    <span className="tv-annual-meta-tag">
-                      🎯 Tiểu Hạn: <strong>{forecast.tieuHanCung}</strong>
-                    </span>
-                  )}
-                  {forecast.activeDaXian && (
-                    <span className="tv-annual-meta-tag">
-                      ⛰️ {forecast.activeDaXian.label}
-                    </span>
-                  )}
-                  <span className="tv-annual-meta-tag">
-                    🌙 Đẩu Quân: <strong>T1 tại {forecast.douJunChiName}</strong>
-                  </span>
-                  {forecast.leapMonthNumber > 0 && (
-                    <span className="tv-annual-meta-tag">
-                      🌓 Năm có tháng {forecast.leapMonthNumber} nhuận
-                    </span>
-                  )}
-                </div>
+                {forecast.yearHumanSummary && (
+                  <div className="tv-human-year-summary">
+                    <p>{forecast.yearHumanSummary.domainFocus}</p>
+                    <p>{forecast.yearHumanSummary.actionHint}</p>
+                  </div>
+                )}
 
-                <div className="tv-sihua-strip">
-                  <span className="tv-sihua-chip">
-                    🍀 LN.Lộc: <strong>{forecast.liuNianSihua.Loc.star}</strong> ({forecast.liuNianSihua.Loc.palace})
-                  </span>
-                  <span className="tv-sihua-chip">
-                    👑 LN.Quyền: <strong>{forecast.liuNianSihua.Quyen.star}</strong> ({forecast.liuNianSihua.Quyen.palace})
-                  </span>
-                  <span className="tv-sihua-chip">
-                    🎓 LN.Khoa: <strong>{forecast.liuNianSihua.Khoa.star}</strong> ({forecast.liuNianSihua.Khoa.palace})
-                  </span>
-                  <span className="tv-sihua-chip">
-                    ⚠️ LN.Kỵ: <strong>{forecast.liuNianSihua.Ky.star}</strong> ({forecast.liuNianSihua.Ky.palace})
-                  </span>
-                </div>
+                <details className="tv-score-basis-drawer">
+                  <summary>📖 Xem căn cứ tính điểm &amp; sao chiếu theo sách Tử Vi</summary>
+                  <div className="tv-score-basis-body">
+                    {Array.isArray(forecast.methodologyReasons) && forecast.methodologyReasons.length > 0 && (
+                      <ul className="tv-basis-reasons-list">
+                        {forecast.methodologyReasons.map((reason, idx) => (
+                          <li key={idx}>{reason}</li>
+                        ))}
+                      </ul>
+                    )}
+                    {Array.isArray(forecast.scoreBreakdown) && forecast.scoreBreakdown.length > 0 && (
+                      <div className="tuvi-breakdown-rows">
+                        {forecast.scoreBreakdown.map((item, idx) =>
+                          typeof item === 'string' ? (
+                            <div key={idx} className="tuvi-breakdown-row">
+                              <div><strong>{item}</strong></div>
+                            </div>
+                          ) : (
+                            <div key={idx} className={`tuvi-breakdown-row is-${item.tone || 'neutral'}`}>
+                              <div>
+                                <strong>{item.label}</strong>
+                                {item.source && <span className="tuvi-breakdown-source">{item.source}</span>}
+                              </div>
+                              {item.value && <span className="tuvi-breakdown-val">{item.value}</span>}
+                            </div>
+                          ),
+                        )}
+                      </div>
+                    )}
+                    <div className="tv-annual-meta-tags">
+                      <span className="tv-annual-meta-tag">
+                        Cung Lưu Thái Tuế: <strong>{forecast.luuThaiTueCung}</strong>
+                      </span>
+                      {forecast.tieuHanCung && (
+                        <span className="tv-annual-meta-tag">
+                          Cung Tiểu Hạn: <strong>{forecast.tieuHanCung}{forecast.tieuHanRole ? ` (${forecast.tieuHanRole})` : ''}</strong>
+                        </span>
+                      )}
+                      {forecast.activeDaXian && (
+                        <span className="tv-annual-meta-tag">
+                          Đại Hạn: <strong>{forecast.activeDaXian.label}</strong>
+                        </span>
+                      )}
+                      <span className="tv-annual-meta-tag">
+                        Khởi Đẩu Quân: <strong>Tháng 1 tại {forecast.douJunChiName}</strong>
+                      </span>
+                      {forecast.leapMonthNumber > 0 && (
+                        <span className="tv-annual-meta-tag">
+                          Tháng nhuận: <strong>Tháng {forecast.leapMonthNumber} nhuận</strong>
+                        </span>
+                      )}
+                    </div>
+                    <div className="tv-sihua-strip">
+                      <span className="tv-sihua-chip">
+                        Hóa Lộc năm: <strong>{forecast.liuNianSihua.Loc.star}</strong> ({forecast.liuNianSihua.Loc.palace})
+                      </span>
+                      <span className="tv-sihua-chip">
+                        Hóa Quyền năm: <strong>{forecast.liuNianSihua.Quyen.star}</strong> ({forecast.liuNianSihua.Quyen.palace})
+                      </span>
+                      <span className="tv-sihua-chip">
+                        Hóa Khoa năm: <strong>{forecast.liuNianSihua.Khoa.star}</strong> ({forecast.liuNianSihua.Khoa.palace})
+                      </span>
+                      <span className="tv-sihua-chip">
+                        Hóa Kỵ năm: <strong>{forecast.liuNianSihua.Ky.star}</strong> ({forecast.liuNianSihua.Ky.palace})
+                      </span>
+                    </div>
+                  </div>
+                </details>
               </div>
 
               <div className="tv-annual-peaks-panel">
@@ -1429,19 +1464,21 @@ export default function TuViAnnualPage({
                   {!aiResult && (
                     <div style={{ fontSize: '0.82rem', color: 'var(--text-secondary)', marginTop: 2 }}>
                       {isAuthenticated
-                        ? `Tổng hợp vận trình và lời khuyên hành động cho 12 tháng (${remaining} lượt còn lại · ${planLabel}).`
-                        : 'Đăng nhập để luận giải tự động bằng AI, hoặc sao chép prompt để hỏi Gemini / ChatGPT.'}
+                        ? remaining > 500
+                          ? `Tổng hợp bức tranh cả năm và lời khuyên hành động thực tế cho từng tháng (${planLabel}).`
+                          : `Tổng hợp bức tranh cả năm và lời khuyên hành động thực tế cho từng tháng (${remaining} lượt còn lại · ${planLabel}).`
+                        : 'Đăng nhập để luận giải tự động bằng AI, hoặc chép nội dung để hỏi thêm.'}
                     </div>
                   )}
                 </div>
                 <div className="tv-annual-ai-actions">
-                  {aiConfig.models.length > 1 && (
+                  {aiConfig.models.filter((m) => m !== 'combo1').length > 1 && (
                     <select
                       className="tv-annual-year-select"
                       value={aiModel}
                       disabled={aiBusy}
                       onChange={(e) => setAiModel(e.target.value)}
-                      aria-label="Chọn model AI"
+                      aria-label="Chọn chế độ luận giải AI"
                     >
                       {aiConfig.models.map((m) => (
                         <option key={m} value={m}>
@@ -1469,7 +1506,7 @@ export default function TuViAnnualPage({
                     className="tv-annual-action-btn"
                     onClick={handleCopyPrompt}
                   >
-                    📋 Sao chép Prompt
+                    📋 Chép dữ liệu hỏi AI
                   </button>
                 </div>
               </div>
@@ -1604,12 +1641,12 @@ export default function TuViAnnualPage({
                       {m.canChiMonth} · {m.solarRangeLabel}
                     </div>
                     <div className="tv-month-tile-meta">
-                      LNg.Mệnh: {m.palaceChiName} ({m.natalPalaceRole})
+                      Trọng tâm: {m.focusDomainLabel || m.natalPalaceRole}
                     </div>
                     <div className="tv-month-tile-flags">
                       {isCurrent && <span className="tv-mini-flag is-now">Hiện tại</span>}
-                      {m.overlaps.songLoc && <span className="tv-mini-flag">Song Lộc</span>}
-                      {m.overlaps.kyTrungKy && <span className="tv-mini-flag is-warn">Kỵ Trùng Kỵ</span>}
+                      {m.overlaps.songLoc && <span className="tv-mini-flag">Tài lộc sáng</span>}
+                      {m.overlaps.kyTrungKy && <span className="tv-mini-flag is-warn">Cần thận trọng</span>}
                       {m.hasLeapVariant && <span className="tv-mini-flag">Có nhuận</span>}
                     </div>
                   </button>
@@ -1632,7 +1669,7 @@ export default function TuViAnnualPage({
                       {selectedMonthData.hasLeapVariant && selectedMonthData.leapSolarRangeLabel
                         ? ` (Tháng ${selectedMonthData.month} nhuận: ${selectedMonthData.leapSolarRangeLabel})`
                         : ''}{' '}
-                      · Cung LNg.Mệnh tại <strong>{selectedMonthData.palaceChiName}</strong> ({selectedMonthData.natalPalaceRole})
+                      · Trọng tâm: <strong>{selectedMonthData.focusDomainLabel || selectedMonthData.natalPalaceRole}</strong>
                     </p>
                   </div>
 
@@ -1680,31 +1717,64 @@ export default function TuViAnnualPage({
                   })}
                 </div>
 
-                {/* Sihua & Extra Stars Strip */}
-                <div className="tv-sihua-strip">
-                  <span className="tv-sihua-chip">
-                    LNg.Lộc: <strong>{selectedMonthData.activeSihua.Loc.star}</strong> ({selectedMonthData.activeSihua.Loc.natalPalace})
-                  </span>
-                  <span className="tv-sihua-chip">
-                    LNg.Quyền: <strong>{selectedMonthData.activeSihua.Quyen.star}</strong> ({selectedMonthData.activeSihua.Quyen.natalPalace})
-                  </span>
-                  <span className="tv-sihua-chip">
-                    LNg.Khoa: <strong>{selectedMonthData.activeSihua.Khoa.star}</strong> ({selectedMonthData.activeSihua.Khoa.natalPalace})
-                  </span>
-                  <span className="tv-sihua-chip">
-                    LNg.Kỵ: <strong>{selectedMonthData.activeSihua.Ky.star}</strong> ({selectedMonthData.activeSihua.Ky.natalPalace})
-                  </span>
-                  <span className="tv-sihua-chip">
-                    LNg.Lộc Tồn: <strong>{selectedMonthData.extraStars.locTonChiName}</strong> · LNg.Mã: <strong>{selectedMonthData.extraStars.thienMaChiName}</strong>
-                  </span>
-                </div>
-
                 {/* Full Should Do vs Avoid */}
                 <GuidanceListSection
                   shouldDo={selectedMonthData.shouldDo}
                   avoid={selectedMonthData.avoid}
                   aiMonth={aiResult?.months?.[String(selectedMonthData.month)]}
                 />
+
+                <details className="tv-score-basis-drawer">
+                  <summary>📖 Xem căn cứ sao chiếu &amp; cách tính điểm Tháng {selectedMonthData.month}</summary>
+                  <div className="tv-score-basis-body">
+                    {Array.isArray(selectedMonthData.methodologyReasons) && selectedMonthData.methodologyReasons.length > 0 && (
+                      <ul className="tv-basis-reasons-list">
+                        {selectedMonthData.methodologyReasons.map((reason, idx) => (
+                          <li key={idx}>{reason}</li>
+                        ))}
+                      </ul>
+                    )}
+                    {Array.isArray(selectedMonthData.scoreBreakdown) && selectedMonthData.scoreBreakdown.length > 0 && (
+                      <div className="tuvi-breakdown-rows">
+                        {selectedMonthData.scoreBreakdown.map((item, idx) =>
+                          typeof item === 'string' ? (
+                            <div key={idx} className="tuvi-breakdown-row">
+                              <div><strong>{item}</strong></div>
+                            </div>
+                          ) : (
+                            <div key={idx} className={`tuvi-breakdown-row is-${item.tone || 'neutral'}`}>
+                              <div>
+                                <strong>{item.label}</strong>
+                                {item.source && <span className="tuvi-breakdown-source">{item.source}</span>}
+                              </div>
+                              {item.value && <span className="tuvi-breakdown-val">{item.value}</span>}
+                            </div>
+                          ),
+                        )}
+                      </div>
+                    )}
+                    <div className="tv-sihua-strip">
+                      <span className="tv-sihua-chip">
+                        Cung tháng: <strong>{selectedMonthData.palaceChiName} ({selectedMonthData.natalPalaceRole})</strong>
+                      </span>
+                      <span className="tv-sihua-chip">
+                        Hóa Lộc tháng: <strong>{selectedMonthData.activeSihua.Loc.star}</strong> ({selectedMonthData.activeSihua.Loc.natalPalace})
+                      </span>
+                      <span className="tv-sihua-chip">
+                        Hóa Quyền tháng: <strong>{selectedMonthData.activeSihua.Quyen.star}</strong> ({selectedMonthData.activeSihua.Quyen.natalPalace})
+                      </span>
+                      <span className="tv-sihua-chip">
+                        Hóa Khoa tháng: <strong>{selectedMonthData.activeSihua.Khoa.star}</strong> ({selectedMonthData.activeSihua.Khoa.natalPalace})
+                      </span>
+                      <span className="tv-sihua-chip">
+                        Hóa Kỵ tháng: <strong>{selectedMonthData.activeSihua.Ky.star}</strong> ({selectedMonthData.activeSihua.Ky.natalPalace})
+                      </span>
+                      <span className="tv-sihua-chip">
+                        Lộc Tồn tháng: <strong>{selectedMonthData.extraStars.locTonChiName}</strong> · Thiên Mã tháng: <strong>{selectedMonthData.extraStars.thienMaChiName}</strong>
+                      </span>
+                    </div>
+                  </div>
+                </details>
 
                 {aiResult?.months?.[String(selectedMonthData.month)]?.advice && (
                   <div className="tv-guidance-item" style={{ borderLeftColor: 'var(--accent-purple)' }}>

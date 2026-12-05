@@ -8199,3 +8199,222 @@ dialog.tv-native-dialog::backdrop {
 [data-theme="dark"] .tv-history-modal .tv-history-delete-btn {
   color: #fda4af;
 }
+
+/* Scholarly Basis Drawers & Human-First Annual Summary */
+.tv-human-year-summary {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: rgba(217, 119, 6, 0.06);
+  border: 1px solid rgba(217, 119, 6, 0.16);
+  font-size: 0.88rem;
+  line-height: 1.5;
+  color: var(--text-primary);
+}
+
+.tv-human-year-summary p {
+  margin: 0;
+}
+
+.tv-score-basis-drawer,
+.tuvi-score-basis-drawer {
+  margin-top: 10px;
+  border-radius: 10px;
+  border: 1px solid var(--border-color, rgba(148, 163, 184, 0.25));
+  background: var(--bg-subtle, rgba(148, 163, 184, 0.06));
+  overflow: hidden;
+}
+
+.tv-score-basis-drawer > summary,
+.tuvi-score-basis-drawer > summary {
+  cursor: pointer;
+  padding: 9px 12px;
+  font-size: 0.84rem;
+  font-weight: 600;
+  color: var(--text-secondary);
+  list-style: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  user-select: none;
+}
+
+.tv-score-basis-drawer > summary::-webkit-details-marker,
+.tuvi-score-basis-drawer > summary::-webkit-details-marker {
+  display: none;
+}
+
+.tv-score-basis-drawer > summary::after,
+.tuvi-score-basis-drawer > summary::after {
+  content: '▾';
+  font-size: 0.82rem;
+  transition: transform 0.15s ease;
+}
+
+.tv-score-basis-drawer[open] > summary::after,
+.tuvi-score-basis-drawer[open] > summary::after {
+  transform: rotate(180deg);
+}
+
+.tv-score-basis-body,
+.tuvi-score-basis-body {
+  padding: 10px 12px 12px;
+  border-top: 1px solid var(--border-color, rgba(148, 163, 184, 0.2));
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.tv-basis-reasons-list {
+  margin: 0;
+  padding-left: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 0.83rem;
+  line-height: 1.45;
+  color: var(--text-secondary);
+}
+
+.tuvi-breakdown-rows {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.tuvi-breakdown-row {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 7px 10px;
+  border-radius: 8px;
+  background: var(--bg-card, rgba(255, 255, 255, 0.7));
+  border: 1px solid var(--border-color, rgba(148, 163, 184, 0.18));
+  font-size: 0.82rem;
+}
+
+.tuvi-breakdown-row strong {
+  display: block;
+  color: var(--text-primary);
+}
+
+.tuvi-breakdown-source {
+  display: block;
+  font-size: 0.76rem;
+  color: var(--text-secondary);
+  margin-top: 2px;
+}
+
+.tuvi-breakdown-val {
+  font-weight: 700;
+  white-space: nowrap;
+  color: var(--text-primary);
+}
+
+.tuvi-breakdown-row.is-positive .tuvi-breakdown-val {
+  color: #16a34a;
+}
+
+.tuvi-breakdown-row.is-negative .tuvi-breakdown-val {
+  color: #dc2626;
+}
+
+[data-theme="dark"] .tv-human-year-summary {
+  background: rgba(245, 158, 11, 0.08);
+  border-color: rgba(245, 158, 11, 0.22);
+}
+
+[data-theme="dark"] .tuvi-breakdown-row {
+  background: rgba(15, 23, 42, 0.45);
+}
+
+[data-theme="dark"] .tuvi-breakdown-row.is-positive .tuvi-breakdown-val {
+  color: #4ade80;
+}
+
+[data-theme="dark"] .tuvi-breakdown-row.is-negative .tuvi-breakdown-val {
+  color: #f87171;
+}
+
+.tuvi-score-basis-drawer {
+  margin-top: 14px;
+  border: 1px solid var(--border-subtle, rgba(148, 163, 184, 0.25));
+  border-radius: 10px;
+  background: var(--bg-subtle, rgba(148, 163, 184, 0.06));
+  padding: 9px 13px;
+}
+
+.tuvi-score-basis-drawer summary {
+  cursor: pointer;
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--text-secondary);
+  user-select: none;
+}
+
+.tuvi-score-basis-drawer[open] summary {
+  margin-bottom: 10px;
+  color: var(--text-primary);
+}
+
+.tuvi-score-basis-body {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.tuvi-breakdown-rows {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.tuvi-breakdown-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 7px 10px;
+  border-radius: 8px;
+  background: var(--bg-card);
+  border: 1px solid var(--border-subtle, rgba(148, 163, 184, 0.2));
+  font-size: 0.83rem;
+}
+
+.tuvi-breakdown-row strong {
+  display: block;
+  color: var(--text-primary);
+  font-weight: 600;
+}
+
+.tuvi-breakdown-source {
+  display: block;
+  font-size: 0.75rem;
+  color: var(--text-secondary);
+  margin-top: 1px;
+}
+
+.tuvi-breakdown-val {
+  font-weight: 700;
+  white-space: nowrap;
+  color: var(--text-primary);
+}
+
+.tuvi-breakdown-row.is-positive .tuvi-breakdown-val {
+  color: #059669;
+}
+
+.tuvi-breakdown-row.is-negative .tuvi-breakdown-val {
+  color: #dc2626;
+}
+
+[data-theme="dark"] .tuvi-breakdown-row.is-positive .tuvi-breakdown-val {
+  color: #34d399;
+}
+
+[data-theme="dark"] .tuvi-breakdown-row.is-negative .tuvi-breakdown-val {
+  color: #f87171;
+}

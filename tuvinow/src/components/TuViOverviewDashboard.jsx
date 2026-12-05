@@ -351,6 +351,34 @@ export default function TuViOverviewDashboard({
                   ))}
                 </div>
               )}
+
+              {(overall.scoreBreakdown?.length > 0 || overall.methodologyReasons?.length > 0) && (
+                <details className="tuvi-score-basis-drawer">
+                  <summary>📖 Xem căn cứ tính điểm theo sách Tử Vi</summary>
+                  <div className="tuvi-score-basis-body">
+                    {Array.isArray(overall.methodologyReasons) && overall.methodologyReasons.length > 0 && (
+                      <ul className="tv-basis-reasons-list">
+                        {overall.methodologyReasons.map((reason, idx) => (
+                          <li key={idx}>{reason}</li>
+                        ))}
+                      </ul>
+                    )}
+                    {Array.isArray(overall.scoreBreakdown) && overall.scoreBreakdown.length > 0 && (
+                      <div className="tuvi-breakdown-rows">
+                        {overall.scoreBreakdown.map((item, idx) => (
+                          <div key={idx} className={`tuvi-breakdown-row is-${item.tone || 'neutral'}`}>
+                            <div>
+                              <strong>{item.label}</strong>
+                              {item.source && <span className="tuvi-breakdown-source">{item.source}</span>}
+                            </div>
+                            <span className="tuvi-breakdown-val">{item.value}</span>
+                          </div>
+                        ))}
+                      </div>
+                    )}
+                  </div>
+                </details>
+              )}
             </div>
 
             {/* 2 Ô Tóm Tắt Siêu Ngắn Gọn */}

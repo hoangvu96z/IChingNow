@@ -19,7 +19,7 @@ import {
   parseAnnualAiResponse,
 } from '../src/utils/buildAnnualAiPrompt.js';
 import { anLaSoTuVi } from '../src/utils/tuViEngine.js';
-import { buildChartStarEvaluation } from '../src/utils/tuViStarRating.js';
+import { buildChartStarEvaluation, evaluatePalaceRating } from '../src/utils/tuViStarRating.js';
 import { buildTenYearTimelineModel } from '../src/utils/tuviTimelineModel.js';
 
 test('buildChartKey normalizes solar/lunar inputs and differentiates gender, hour, and leap month', () => {
@@ -282,9 +282,12 @@ test('Lưu Niên, Vận Hạn 10 Năm, and Tử Vi Năm produce 100% identical a
       });
 
       assert.equal(forecast.annualOverallScore100, liuNianEval.overall.score100);
+      assert.equal(forecast.annualOverallScore100, Math.round(liuNianEval.overall.score * 20));
       assert.equal(forecast.annualOverallStars, liuNianEval.overall.score);
       assert.equal(forecast.annualTier.tierKey, liuNianEval.overall.tierKey);
       assert.equal(forecast.annualTier.tierLabel, liuNianEval.overall.tierLabel);
+      assert.ok(Array.isArray(forecast.scoreBreakdown) && forecast.scoreBreakdown.length >= 2);
+      assert.ok(forecast.yearHumanSummary?.overviewText);
 
       const timeline = buildTenYearTimelineModel(chart, chartInput, {
         windowMode: 'rolling',
@@ -300,11 +303,54 @@ test('Lưu Niên, Vận Hạn 10 Năm, and Tử Vi Năm produce 100% identical a
         const expectedPosture =
           monthForecast.scores100.overall >= 70
             ? 'expand'
-            : monthForecast.scores100.overall < 55
+            : monthForecast.scores100.overall < 56
               ? 'defend'
               : 'steady';
         assert.equal(monthForecast.posture, expectedPosture);
+        assert.ok(monthForecast.focusDomainLabel);
       }
     }
   }
+});
+
+test('Scholarly rating enforces Tam Phương Tứ Chính weights, Kỵ Xung, single/dual normalization, and Tham Hỏa breakout', () => {
+  const makeTestPalaces = (overrides = {}) =>
+    Array.from({ length: 12 }, (_, idx) => ({
+      chiIndex: idx,
+      chiName: ['Tý', 'Sửu', 'Dần', 'Mão', 'Thìn', 'Tỵ', 'Ngọ', 'Mùi', 'Thân', 'Dậu', 'Tuất', 'Hợi'][idx],
+      chucNang: idx === 0 ? 'Mệnh' : `Cung ${idx}`,
+      chinhTinh: overrides[idx]?.chinhTinh || ['Thiên Đồng(B)'],
+      phuTinh: overrides[idx]?.phuTinh || [],
+      isMenh: idx === 0,
+      isThan: false,
+      isTuan: false,
+      isTriet: false,
+    }));
+
+  // 1. Kỵ Xung: Hóa Kỵ in opposite palace (chiIndex 6) must lower palace 0
+  const basePalaces = makeTestPalaces({ 0: { chinhTinh: ['Tử Vi(M)'] } });
+  const kyXungPalaces = makeTestPalaces({
+    0: { chinhTinh: ['Tử Vi(M)'] },
+    6: { chinhTinh: ['Thiên Đồng(B)'], phuTinh: ['Hóa Kỵ'] },
+  });
+  const rBase = evaluatePalaceRating(basePalaces[0], basePalaces);
+  const rKyXung = evaluatePalaceRating(kyXungPalaces[0], kyXungPalaces);
+  assert.ok(rKyXung.rawScore < rBase.rawScore, 'Opposite palace Hóa Kỵ (Kỵ Xung) must reduce target palace score');
+
+  // 2. Dual Miếu stars normalized rather than doubled (diff < 0.25 vs raw +0.75)
+  const singleMieu = makeTestPalaces({ 0: { chinhTinh: ['Tử Vi(M)'] } });
+  const dualMieu = makeTestPalaces({ 0: { chinhTinh: ['Tử Vi(M)', 'Thiên Phủ(M)'] } });
+  const rSingle = evaluatePalaceRating(singleMieu[0], singleMieu);
+  const rDual = evaluatePalaceRating(dualMieu[0], dualMieu);
+  assert.ok(
+    rDual.rawScore - rSingle.rawScore < 0.2,
+    `Dual Miếu stars should normalize via mean+synergy, got delta=${rDual.rawScore - rSingle.rawScore}`,
+  );
+
+  // 3. Tham Lang (M) + Hỏa Tinh breakout beats Tham Lang (M) alone (Hỏa Tham cách)
+  const thamOnly = makeTestPalaces({ 0: { chinhTinh: ['Tham Lang(M)'] } });
+  const thamHoa = makeTestPalaces({ 0: { chinhTinh: ['Tham Lang(M)'], phuTinh: ['Hỏa Tinh'] } });
+  const rThamOnly = evaluatePalaceRating(thamOnly[0], thamOnly);
+  const rThamHoa = evaluatePalaceRating(thamHoa[0], thamHoa);
+  assert.ok(rThamHoa.rawScore > rThamOnly.rawScore, 'Tham Lang(M) + Hỏa Tinh must boost via Hỏa Tham breakout');
 });

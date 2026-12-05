@@ -271,18 +271,18 @@ export default function PalateCard({
       {(boshiStar || jiangQianStar || suiQianStar) && (
         <div className="palace-shiershen-strip">
           {boshiStar && (
-            <span className="shiershen-tag boshi" title="Vòng Bác Sỹ">
-              BS.{boshiStar}
+            <span className="shiershen-tag boshi" title={`Vòng Bác Sỹ: ${boshiStar}`}>
+              {boshiStar}
             </span>
           )}
           {jiangQianStar && (
-            <span className="shiershen-tag jiangqian" title="Vòng Tướng Tiền">
-              TT.{jiangQianStar}
+            <span className="shiershen-tag jiangqian" title={`Vòng Tướng Tiền: ${jiangQianStar}`}>
+              {jiangQianStar}
             </span>
           )}
           {suiQianStar && (
-            <span className="shiershen-tag suiqian" title="Vòng Tuế Tiền">
-              TP.{suiQianStar}
+            <span className="shiershen-tag suiqian" title={`Vòng Tuế Tiền: ${suiQianStar}`}>
+              {suiQianStar}
             </span>
           )}
         </div>
