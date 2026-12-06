@@ -1677,22 +1677,34 @@ function buildAnnualDomainGuidance({
     if (starAdv?.doTitle) {
       addDo(starAdv.doTitle, starAdv.doDetail);
     }
-    if (spec.roles.includes(lnLocRole) || checkAux('Lộc Tồn')) {
+    if ((spec.roles.includes(lnLocRole) || checkAux('Lộc Tồn')) && ['overall', 'wealth', 'career'].includes(meta.id)) {
       addDo(
         `Tận dụng cát khí tài lộc tại ${primaryProf.palaceName}`,
         'Năm có Hóa Lộc / Lộc Tồn trợ lực trực tiếp; nên mạnh dạn thương lượng quyền lợi, triển khai nguồn thu mới hoặc tích sản có chọn lọc.',
       );
     }
-    if (spec.roles.includes(lnQuyenRole) || spec.roles.includes(lnKhoaRole)) {
+    if ((spec.roles.includes(lnQuyenRole) || spec.roles.includes(lnKhoaRole)) && ['overall', 'career', 'wealth'].includes(meta.id)) {
       addDo(
         'Khẳng định năng lực chuyên môn & chuẩn hóa giấy tờ, chứng chỉ',
         'Hóa Quyền / Hóa Khoa giúp phát ngôn có trọng lượng, thuận lợi thi cử, thăng cấp và giải quyết thủ tục quan trọng.',
       );
     }
-    if (meta.id === 'social' || checkAux('Thiên Mã') || checkAux('Khôi Việt')) {
+    if ((meta.id === 'social' || checkAux('Thiên Mã') || checkAux('Khôi Việt')) && ['overall', 'career', 'social'].includes(meta.id)) {
       addDo(
         'Chủ động mở rộng hợp tác, kết nối mentor và đi công tác ngoài địa bàn',
         'Quý nhân & sao dịch chuyển kích hoạt: cơ hội tốt thường đến qua giới thiệu hoặc bối cảnh làm việc mới.',
+      );
+    }
+    if (meta.id === 'love' && (spec.roles.includes(lnLocRole) || checkAux('Đào Hồng Hỷ'))) {
+      addDo(
+        'Chủ động mở lòng, hẹn hò hoặc tổ chức dịp sum họp ấm áp cùng người thương',
+        'Cát tinh duyên khí hội tụ giúp dễ hóa giải hiểu lầm cũ và thu hút kết nối chân thành.',
+      );
+    }
+    if (meta.id === 'health' && spec.roles.includes(lnKhoaRole)) {
+      addDo(
+        'Ưu tiên phương pháp chăm sóc sức khỏe khoa học & tham vấn bác sĩ uy tín',
+        'Hóa Khoa trợ giải ách: tầm soát định kỳ và điều chỉnh lối sống sớm mang lại hiệu quả hồi phục rất tốt.',
       );
     }
 
