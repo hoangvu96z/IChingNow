@@ -215,6 +215,8 @@ export default function App() {
   const { user, isAuthenticated, login } = useAuth();
   const profileScopeKey = isAuthenticated && user?.id ? String(user.id) : '';
   const { history, error: historyError, loading: historyLoading, loadHistory, persistReading, updateFavorite, deleteReading, deleteAllReadings } = useReadingsApi(isAuthenticated, user?.id);
+  const historyRef = useRef(history);
+  historyRef.current = history;
   const { streak, recordActivity } = useStreak('tuvi');
   const [reading, setReading] = useState(null);
   const [sessionId, setSessionId] = useState(0);
@@ -448,11 +450,20 @@ export default function App() {
     const payloadInput = overrideInputData || inputDataRef.current || inputData;
     if (!baseResult || !payloadInput) return Promise.resolve(null);
 
+    const hadExistingInHistory = historyRef.current.some(row => !row?._decryptionError && row?.data?.inputData && (
+      row.id === readingIdRef.current || (
+        row.data.inputData.name?.trim().toLowerCase() === payloadInput?.name?.trim().toLowerCase() &&
+        Number(row.data.inputData.lunarYear) === Number(payloadInput?.lunarYear) &&
+        Number(row.data.inputData.lunarMonth) === Number(payloadInput?.lunarMonth) &&
+        Number(row.data.inputData.lunarDay) === Number(payloadInput?.lunarDay)
+      )
+    ));
     setSaveStatus('Đang tự lưu lá số…');
     const pending = persistReading(null, { result: baseResult, inputData: payloadInput });
     inFlightSavePromiseRef.current = pending;
     pending.then(id => {
       if (inFlightSavePromiseRef.current !== pending) return;
+      const existed = hadExistingInHistory || historyRef.current.some(row => String(row.id) === String(id));
       readingIdRef.current = id;
       setReading(prev => ({
         ...prev,
@@ -463,7 +474,7 @@ export default function App() {
           inputData: inputDataRef.current || payloadInput,
         },
       }));
-      setSaveStatus('Đã tự lưu lá số');
+      setSaveStatus(existed ? 'Đã cập nhật lá số trong lịch sử' : 'Đã tự lưu lá số');
     }).catch(() => {
       if (inFlightSavePromiseRef.current !== pending) return;
       inFlightSavePromiseRef.current = null;
@@ -528,9 +539,12 @@ export default function App() {
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
-  const handleDeleteReading = useCallback(async (id) => {
-    await deleteReading(id);
-    if (reading?.id === id) {
+  const handleDeleteReading = useCallback(async (id, duplicateIds) => {
+    const idsToDelete = [...new Set([id, ...(Array.isArray(duplicateIds) ? duplicateIds : [])].filter(Boolean))];
+    for (const targetId of idsToDelete) {
+      await deleteReading(targetId);
+    }
+    if (reading?.id && idsToDelete.some(targetId => String(targetId) === String(reading.id))) {
       readingIdRef.current = null;
       setReading(null);
     }

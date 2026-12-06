@@ -1,6 +1,7 @@
 import React, { useState, useMemo, useEffect, useId } from 'react';
 import { GIO_SINH_OPTIONS } from '../utils/lunarConverter';
 import { DIA_CHI } from '../utils/tuViEngine';
+import { dedupeTuviHistoryRows, getReadingTimestampMs } from '../utils/historyDedup';
 
 export default function TuViHistoryModal({
   isOpen,
@@ -37,9 +38,11 @@ export default function TuViHistoryModal({
     return () => window.removeEventListener('keydown', handleKeyDown);
   }, [isOpen, onClose]);
 
+  const dedupedHistory = useMemo(() => dedupeTuviHistoryRows(history), [history]);
+
   const filtered = useMemo(() => {
     const term = searchTerm.trim().toLowerCase();
-    return history
+    return dedupedHistory
       .filter((item) => {
         const values = [
           item.data?.inputData?.name,
@@ -47,7 +50,8 @@ export default function TuViHistoryModal({
           item.data?.result?.canChiNam,
           item.data?.result?.cucName,
         ];
-        const date = new Date(item.createdAt);
+        const rawTimestamp = item.data?.updatedAt || item.updatedAt || item.createdAt;
+        const date = new Date(rawTimestamp);
         const localDay = Number.isNaN(date.getTime())
           ? ''
           : `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
@@ -65,10 +69,10 @@ export default function TuViHistoryModal({
             'vi'
           );
         }
-        const delta = (new Date(a.createdAt).getTime() || 0) - (new Date(b.createdAt).getTime() || 0);
+        const delta = getReadingTimestampMs(a) - getReadingTimestampMs(b);
         return sort === 'oldest' ? delta : -delta;
       });
-  }, [history, searchTerm, dateFrom, dateTo, favoritesOnly, sort]);
+  }, [dedupedHistory, searchTerm, dateFrom, dateTo, favoritesOnly, sort]);
 
   const hasActiveFilters = Boolean(
     searchTerm.trim() || dateFrom || dateTo || favoritesOnly || sort !== 'newest'
@@ -99,13 +103,17 @@ export default function TuViHistoryModal({
 
   if (!isOpen) return null;
 
-  const handleDelete = async (e, id) => {
+  const handleDelete = async (e, item) => {
     e.stopPropagation();
+    const id = item?.id;
+    const dupIds = Array.isArray(item?._duplicateIds) && item._duplicateIds.length > 0
+      ? item._duplicateIds
+      : [id];
     if (!window.confirm('Bạn có chắc chắn muốn xóa lá số này khỏi lịch sử?')) return;
     setActionError('');
     setDeletingId(id);
     try {
-      await onDelete(id);
+      await onDelete(id, dupIds);
     } catch (err) {
       setActionError(`Xóa thất bại: ${err?.message || 'Lỗi không xác định'}`);
     } finally {
@@ -114,8 +122,8 @@ export default function TuViHistoryModal({
   };
 
   const handleDeleteAll = async () => {
-    if (!history.length || isDeletingAll) return;
-    const confirmMessage = `Bạn có chắc chắn muốn xóa toàn bộ ${history.length} lá số trong lịch sử không?\nThao tác này không thể hoàn tác.`;
+    if (!dedupedHistory.length || isDeletingAll) return;
+    const confirmMessage = `Bạn có chắc chắn muốn xóa toàn bộ ${dedupedHistory.length} lá số trong lịch sử không?\nThao tác này không thể hoàn tác.`;
     if (!window.confirm(confirmMessage)) return;
     setActionError('');
     setIsDeletingAll(true);
@@ -167,7 +175,7 @@ export default function TuViHistoryModal({
                 Lịch sử lá số Tử Vi
               </h3>
               <p className="tv-history-subtitle">
-                {history.length} lá số đã lưu trữ trong tài khoản của bạn
+                {dedupedHistory.length} lá số đã lưu trữ trong tài khoản của bạn
               </p>
             </div>
           </div>
@@ -312,7 +320,7 @@ export default function TuViHistoryModal({
                 Xóa bộ lọc
               </button>
               <span className="tv-history-count-badge">
-                {filtered.length} / {history.length} lá số
+                {filtered.length} / {dedupedHistory.length} lá số
               </span>
             </div>
           </div>
@@ -320,7 +328,7 @@ export default function TuViHistoryModal({
 
         {/* List Content */}
         <div className="tv-history-list">
-          {loading && history.length === 0 ? (
+          {loading && dedupedHistory.length === 0 ? (
             <div className="tv-history-state">
               <div className="tv-history-state-icon" aria-hidden="true">✦</div>
               <p>Đang tải lịch sử lá số...</p>
@@ -329,14 +337,14 @@ export default function TuViHistoryModal({
             <div className="tv-history-empty">
               <div className="tv-history-empty-icon" aria-hidden="true">🔮</div>
               <div className="tv-history-empty-title">
-                {history.length ? 'Không tìm thấy lá số phù hợp' : 'Chưa có lá số nào được lưu'}
+                {dedupedHistory.length ? 'Không tìm thấy lá số phù hợp' : 'Chưa có lá số nào được lưu'}
               </div>
               <p className="tv-history-empty-desc">
-                {history.length
+                {dedupedHistory.length
                   ? 'Thử thay đổi từ khóa, khoảng ngày hoặc bỏ lọc yêu thích.'
                   : 'Lá số của bạn sẽ tự động lưu khi an lá số trong lúc đăng nhập tài khoản.'}
               </p>
-              {history.length > 0 && hasActiveFilters && (
+              {dedupedHistory.length > 0 && hasActiveFilters && (
                 <button
                   type="button"
                   className="tv-history-reset-btn"
@@ -391,7 +399,8 @@ export default function TuViHistoryModal({
               if (lunarDate) birthParts.push(lunarDate);
               if (hourStr) birthParts.push(hourStr);
               const birthText = birthParts.join(' · ');
-              const savedAt = formatDate(item.createdAt);
+              const savedAt = formatDate(item.data?.updatedAt || item.updatedAt || item.createdAt);
+              const timestampLabel = item.data?.updatedAt ? 'Cập nhật lúc:' : 'Lưu lúc:';
 
               return (
                 <div
@@ -429,7 +438,7 @@ export default function TuViHistoryModal({
 
                     {savedAt && (
                       <div className="tv-history-timestamp">
-                        Lưu lúc: {savedAt}
+                        {timestampLabel} {savedAt}
                       </div>
                     )}
                   </div>
@@ -461,7 +470,7 @@ export default function TuViHistoryModal({
                     <button
                       type="button"
                       className="tv-history-delete-btn"
-                      onClick={(e) => handleDelete(e, item.id)}
+                      onClick={(e) => handleDelete(e, item)}
                       disabled={deletingId === item.id}
                       aria-label={`Xóa lá số ${name}`}
                       title="Xóa lá số"
@@ -488,7 +497,7 @@ export default function TuViHistoryModal({
         {/* Footer */}
         <div className="tv-history-footer">
           <div className="tv-history-footer-left">
-            {onDeleteAll && history.length > 0 && (
+            {onDeleteAll && dedupedHistory.length > 0 && (
               <button
                 type="button"
                 className="tv-history-delete-all-btn"
@@ -501,7 +510,7 @@ export default function TuViHistoryModal({
               </button>
             )}
             <span className="tv-history-footer-count">
-              Hiển thị {filtered.length} / {history.length} lá số
+              Hiển thị {filtered.length} / {dedupedHistory.length} lá số
             </span>
           </div>
 
