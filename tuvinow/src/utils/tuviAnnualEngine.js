@@ -28,7 +28,7 @@ import {
   renderStarsText,
 } from './tuViStarRating.js';
 
-export const ANNUAL_FORMULA_VERSION = 'annual-v5';
+export const ANNUAL_FORMULA_VERSION = 'annual-v6';
 
 const PALACE_TO_HUMAN_DOMAIN = {
   Mệnh: 'Định hướng bản thân',
@@ -621,8 +621,8 @@ function buildMonthlyActionGuidance({
 }
 
 function postureFromScore100(score100) {
-  if (score100 >= 70) return 'expand';
-  if (score100 < 54) return 'defend';
+  if (score100 >= 76) return 'expand';
+  if (score100 < 66) return 'defend';
   return 'steady';
 }
 
@@ -781,11 +781,11 @@ export function buildAnnual12MonthForecast(rawInput, targetYear, options = {}) {
 
     const overlaps = { songLoc, kyTrungKy, thaiTueTangHoClash };
     let directMonthScore100 = Math.max(
-      40,
-      Math.min(96, Number(monthEval.overall?.score100 ?? 60)),
+      60,
+      Math.min(96, Number(monthEval.overall?.score100 ?? 66)),
     );
-    if (kyTrungKy && directMonthScore100 >= 68) {
-      directMonthScore100 = 64;
+    if (kyTrungKy && directMonthScore100 >= 74) {
+      directMonthScore100 = 66;
     }
 
     draftMonths.push({
@@ -829,7 +829,7 @@ export function buildAnnual12MonthForecast(rawInput, targetYear, options = {}) {
     const aspectMap = Object.fromEntries((monthEval.aspects || []).map((a) => [a.id, a]));
     const axisScoreFromEval = (aspectObj, bonus = 0) => {
       const base100 = aspectObj?.score100 ?? overallScore100;
-      return Math.max(24, Math.min(96, Math.round(base100 + bonus)));
+      return Math.max(60, Math.min(96, Math.round(base100 + bonus)));
     };
 
     const careerScore = axisScoreFromEval(aspectMap.career);
@@ -848,7 +848,7 @@ export function buildAnnual12MonthForecast(rawInput, targetYear, options = {}) {
     if (posture === 'expand') {
       postureLabel = '🚀 Cát · Thuận lợi mở rộng';
     } else if (posture === 'defend') {
-      postureLabel = '🛡️ Hung · Hạn chế / Phòng thủ';
+      postureLabel = '🌿 Chậm nhịp · Cẩn trọng giữ sức';
     }
 
     const guidance = buildMonthlyActionGuidance({
@@ -944,7 +944,7 @@ export function buildAnnual12MonthForecast(rawInput, targetYear, options = {}) {
   if (annualPosture === 'expand') {
     annualPostureLabel = `🚀 Năm Cát (${annualTier.tierLabel}) · Thuận Lợi Mở Rộng`;
   } else if (annualPosture === 'defend') {
-    annualPostureLabel = `🛡️ Năm Hung (${annualTier.tierLabel}) · Phòng Thủ`;
+    annualPostureLabel = `🌿 Năm Tích Lũy (${annualTier.tierLabel}) · Chậm Nhịp Giữ Sức`;
   }
 
   const rankedByScore = [...months].sort((a, b) => b.scores100.overall - a.scores100.overall || a.month - b.month);

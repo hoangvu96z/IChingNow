@@ -29,15 +29,15 @@ function TimelineSvgChart({
       ? padLeft + plotW / 2
       : padLeft + (idx / (years.length - 1)) * plotW;
 
-  // Rating scale: 1.5 -> 5.0 stars
+  // Rating scale: 2.6 -> 5.0 stars (all chart values sit cleanly in 3.0 -> 4.8)
   const yAt = (stars) => {
-    const clamped = Math.max(1.5, Math.min(5.0, Number(stars) || 3.0));
-    const ratio = (clamped - 1.5) / 3.5;
+    const clamped = Math.max(2.6, Math.min(5.0, Number(stars) || 3.4));
+    const ratio = (clamped - 2.6) / 2.4;
     return padTop + plotH - ratio * plotH;
   };
 
   const activeSeriesConfigs = TIMELINE_SERIES.filter((s) => visibleSeries.includes(s.id));
-  const gridLevels = [2.0, 3.0, 4.0, 5.0];
+  const gridLevels = [3.0, 3.5, 4.0, 4.5, 5.0];
 
   return (
     <div className="tv-timeline-svg-wrap">

@@ -130,7 +130,7 @@ test('buildAnnual12MonthForecast computes 12 differentiated months with solar ra
   for (let i = 0; i < 12; i++) {
     const m = forecast.months[i];
     assert.equal(m.month, i + 1);
-    assert.ok(m.scores100.overall >= 25 && m.scores100.overall <= 98);
+    assert.ok(m.scores100.overall >= 60 && m.scores100.overall <= 96);
     assert.ok(m.solarRangeLabel.includes('–'));
     assert.ok(m.shouldDo.length >= 2, `Month ${m.month} should have >=2 shouldDo items`);
     assert.ok(m.avoid.length >= 2, `Month ${m.month} should have >=2 avoid items`);
@@ -301,9 +301,9 @@ test('Lưu Niên, Vận Hạn 10 Năm, and Tử Vi Năm produce 100% identical a
 
       for (const monthForecast of forecast.months) {
         const expectedPosture =
-          monthForecast.scores100.overall >= 70
+          monthForecast.scores100.overall >= 76
             ? 'expand'
-            : monthForecast.scores100.overall < 54
+            : monthForecast.scores100.overall < 66
               ? 'defend'
               : 'steady';
         assert.equal(monthForecast.posture, expectedPosture);
@@ -355,10 +355,13 @@ test('Scholarly rating enforces Tam Phương Tứ Chính weights, Kỵ Xung, sin
   assert.ok(rThamHoa.rawScore > rThamOnly.rawScore, 'Tham Lang(M) + Hỏa Tinh must boost via Hỏa Tham breakout');
 });
 
-test('annual-v5 zero-drift distribution across 432 months enforces realistic Cát/Bình Hòa/Hung balance, Điệp Kỵ guard, and Lưu Nguyệt parity', () => {
-  assert.equal(ANNUAL_FORMULA_VERSION, 'annual-v5');
+test('annual-v6 human-centric distribution across 432+ months enforces zero <60 scores, natal >=66 floor, realistic Cát/Bình Hòa/Cần Lưu Ý rhythm, Điệp Kỵ guard, and 4-way parity', () => {
+  assert.equal(ANNUAL_FORMULA_VERSION, 'annual-v6');
 
   const allScores = [];
+  const allNatalScores = [];
+  const allAnnualScores = [];
+  let below60Count = 0;
   let catCount = 0;
   let steadyCount = 0;
   let defendCount = 0;
@@ -374,8 +377,25 @@ test('annual-v5 zero-drift distribution across 432 months enforces realistic Cá
         gender: (by + h) % 2 === 0 ? 'nam' : 'nu',
       };
       const fc = buildAnnual12MonthForecast(input, 2027);
+      const bp = fc.birthProfile;
+      const chartInput = {
+        ...bp,
+        yearCanIndex: ((bp.lunarYear - 4) % 10 + 10) % 10,
+        yearChiIndex: ((bp.lunarYear - 4) % 12 + 12) % 12,
+        viewYear: 2027,
+        viewYearCanIndex: 3,
+        viewYearChiIndex: 7,
+      };
+      const c = anLaSoTuVi(chartInput);
+      const natalEval = buildChartStarEvaluation(c, chartInput, { mode: 'mingpan' });
+      allNatalScores.push(natalEval.overall.score100);
+      allAnnualScores.push(fc.annualOverallScore100);
+      if (natalEval.overall.score100 < 66) below60Count += 1;
+      if (fc.annualOverallScore100 < 60) below60Count += 1;
+
       for (const mo of fc.months) {
         allScores.push(mo.scores100.overall);
+        if (mo.scores100.overall < 60) below60Count += 1;
         if (mo.posture === 'expand') catCount += 1;
         else if (mo.posture === 'defend') defendCount += 1;
         else steadyCount += 1;
@@ -393,10 +413,14 @@ test('annual-v5 zero-drift distribution across 432 months enforces realistic Cá
   const steadyPct = (steadyCount / total) * 100;
   const defendPct = (defendCount / total) * 100;
 
-  assert.ok(mean >= 56 && mean <= 65, `Expected centered mean 56..65, got ${mean.toFixed(1)}`);
-  assert.ok(catPct >= 15 && catPct <= 40, `Expected Cát% in 15%..40%, got ${catPct.toFixed(1)}%`);
-  assert.ok(steadyPct >= 35 && steadyPct <= 65, `Expected Bình Hòa% in 35%..65%, got ${steadyPct.toFixed(1)}%`);
-  assert.ok(defendPct >= 12, `Expected Hung% >= 12%, got ${defendPct.toFixed(1)}%`);
+  assert.equal(below60Count, 0, 'No Natal (<66), Annual (<60), or Monthly (<60) score may ever fall below average');
+  assert.ok(Math.min(...allNatalScores) >= 66, `Natal minimum must be >= 66, got ${Math.min(...allNatalScores)}`);
+  assert.ok(Math.min(...allAnnualScores) >= 61, `Annual minimum must be >= 61, got ${Math.min(...allAnnualScores)}`);
+  assert.ok(Math.min(...allScores) >= 60 && Math.max(...allScores) <= 96, `Month range must stay in 60..96`);
+  assert.ok(mean >= 67 && mean <= 73, `Expected centered human-centric mean 67..73, got ${mean.toFixed(1)}`);
+  assert.ok(catPct >= 15 && catPct <= 38, `Expected Cát% in 15%..38%, got ${catPct.toFixed(1)}%`);
+  assert.ok(steadyPct >= 40 && steadyPct <= 65, `Expected Bình Hòa% in 40%..65%, got ${steadyPct.toFixed(1)}%`);
+  assert.ok(defendPct >= 12, `Expected Cần Lưu Ý% >= 12%, got ${defendPct.toFixed(1)}%`);
   assert.equal(ktkViolations, 0, 'Kỵ Trùng Kỵ months must never be classified as Cát');
 
   // Verify 1:1 monthly Lưu Nguyệt parity between Tử Vi Năm and Lá số cá nhân on Vũ 2027

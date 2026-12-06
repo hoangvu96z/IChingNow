@@ -185,13 +185,13 @@ export function buildTenYearTimelineModel(
     let postureLabel = '⚖️ Năm bình hòa · Giữ nhịp';
     let postureSummary = 'Năm giữ nhịp cân bằng: ưu tiên tích lũy chuyên môn, thu chi có kế hoạch và bồi đắp nền tảng.';
 
-    if (overall100 >= 70) {
+    if (overall100 >= 76) {
       posture = 'expand';
       postureLabel = '🚀 Năm Cát · Thuận lợi mở rộng';
       postureSummary = `Khí vận hanh thông (Hóa Lộc năm nhập cung ${locPalace?.palaceName || 'cát địa'}): thuận lợi triển khai mục tiêu lớn, mở rộng sự nghiệp hoặc tài sản.`;
-    } else if (overall100 < 54) {
+    } else if (overall100 < 66) {
       posture = 'defend';
-      postureLabel = '🛡️ Năm Hung · Cần phòng thủ / giữ sức';
+      postureLabel = '🌿 Năm Cần Lưu Ý · Chậm nhịp giữ sức';
       postureSummary = `Cần quản trị rủi ro (Hóa Kỵ năm động tại cung ${kyPalace?.palaceName || 'trọng cung'}): tránh đầu tư tất tay, giữ gìn sức khỏe và hòa khí.`;
     }
 
