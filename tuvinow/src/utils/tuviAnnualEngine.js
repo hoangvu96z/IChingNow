@@ -1913,6 +1913,26 @@ function buildAnnualDomainGuidance({
     if (sihuaNotes.length > 0) basisParts.push(...sihuaNotes);
     if (activeAuxiliary.length > 0) basisParts.push(`Phụ tinh hội: ${activeAuxiliary.join(', ')}`);
 
+    const palaceContext = spec.roles
+      .map((roleKey) => {
+        const rolePalace = lnRotated[roleKey];
+        if (!rolePalace) return null;
+        const prof = resolvePalaceStarProfile(chart, rolePalace);
+        const auxNames = (rolePalace.phuTinh || [])
+          .map(stripStarName)
+          .filter(Boolean)
+          .slice(0, 8);
+        return {
+          role: roleKey,
+          roleLabel: lnRoleHumanMap[roleKey] || roleKey,
+          chiName: prof.chiName || '—',
+          natalPalace: prof.palaceName || '—',
+          majorStars: prof.majorRawLabel || 'Vô Chính Diệu',
+          auxStars: auxNames,
+        };
+      })
+      .filter(Boolean);
+
     return {
       id: meta.id,
       icon: meta.icon,
@@ -1930,6 +1950,7 @@ function buildAnnualDomainGuidance({
       bestMonths,
       watchMonths,
       classicalBasis: basisParts.join(' · '),
+      palaceContext,
     };
   });
 }
@@ -2327,6 +2348,16 @@ export function buildAnnual12MonthForecast(rawInput, targetYear, options = {}) {
     },
     tieuHanCung: annualChart.tieuHanCung || '',
     luuThaiTueCung: `${DIA_CHI[viewYearChiIndex]} (${cleanPalaceName(luuThaiTuePalace?.chucNang)})`,
+    natalInfo: {
+      canChiNam: annualChart.canChiNam || '',
+      amDuongNamNu: annualChart.amDuongNamNu || '',
+      banMenhNapAm: annualChart.banMenhNapAm || '',
+      cucName: annualChart.cucName || '',
+      menhCung: annualChart.menhCung || '',
+      thanCung: annualChart.thanCung || '',
+      menhChu: annualChart.menhChu || '',
+      thanChu: annualChart.thanChu || '',
+    },
     focusDomainLabel: focusDomainYear,
     douJunChiIndex: douJunChi,
     douJunChiName: DIA_CHI[douJunChi],

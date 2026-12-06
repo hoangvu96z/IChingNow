@@ -106,13 +106,21 @@ export async function fetchTuviAiConfig() {
 /**
  * Gọi AI qua SSO Proxy (`/plans/ai` stream hoặc fallback `/plans/tuvi-ai` non-stream nếu backend cũ).
  */
-export async function requestAnnualAiInterpretation({ prompt, model = DEFAULT_AI_MODEL, signal }) {
+export async function requestAnnualAiInterpretation({
+  prompt,
+  model = DEFAULT_AI_MODEL,
+  maxTokens,
+  temperature,
+  signal,
+}) {
   const messages = [{ role: 'user', content: prompt }];
   try {
     const response = await requestAiChat({
       app: 'tuvi',
       model,
       messages,
+      ...(maxTokens !== undefined ? { max_tokens: maxTokens } : {}),
+      ...(temperature !== undefined ? { temperature } : {}),
       stream: true,
       signal,
     });

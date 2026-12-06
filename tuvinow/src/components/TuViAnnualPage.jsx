@@ -592,7 +592,11 @@ export default function TuViAnnualPage({
   const [copyMessage, setCopyMessage] = useState('');
   const [activeDomainTab, setActiveDomainTab] = useState('overall');
   const [showAllDomains, setShowAllDomains] = useState(false);
+  const [activeAiDomainTab, setActiveAiDomainTab] = useState('overall');
+  const [showAllAiDomains, setShowAllAiDomains] = useState(false);
+  const [showAiPromptDrawer, setShowAiPromptDrawer] = useState(false);
   const domainTabRefs = useRef({});
+  const aiDomainTabRefs = useRef({});
   const abortRef = useRef(null);
   const savedProfilesRef = useRef(savedProfiles);
   savedProfilesRef.current = savedProfiles;
@@ -954,13 +958,17 @@ export default function TuViAnnualPage({
     }
   };
 
+  const externalAiPrompt = useMemo(
+    () => (forecast ? buildAnnualAiPrompt(forecast, { outputMode: 'markdown' }) : ''),
+    [forecast],
+  );
+
   const handleCopyPrompt = async () => {
-    if (!forecast) return;
-    const prompt = buildAnnualAiPrompt(forecast);
+    if (!forecast || !externalAiPrompt) return;
     try {
-      await navigator.clipboard.writeText(prompt);
-      setCopyMessage('Đã sao chép prompt — dán vào Gemini hoặc ChatGPT để xem luận giải.');
-      setTimeout(() => setCopyMessage(''), 4000);
+      await navigator.clipboard.writeText(externalAiPrompt);
+      setCopyMessage('Đã sao chép Prompt chuẩn Tử Vi — dán vào Gemini, ChatGPT hoặc Claude để xem luận giải theo từng chủ đề.');
+      setTimeout(() => setCopyMessage(''), 4500);
     } catch {
       setCopyMessage('Không copy tự động được. Vui lòng thử lại.');
     }
@@ -1536,10 +1544,39 @@ export default function TuViAnnualPage({
                     className="tv-annual-action-btn"
                     onClick={handleCopyPrompt}
                   >
-                    📋 Chép dữ liệu hỏi AI
+                    📋 Chép Prompt chuẩn hỏi AI
+                  </button>
+                  <button
+                    type="button"
+                    className="tv-annual-action-btn"
+                    aria-expanded={showAiPromptDrawer}
+                    onClick={() => setShowAiPromptDrawer((prev) => !prev)}
+                  >
+                    {showAiPromptDrawer ? '🔼 Ẩn Prompt mẫu' : '👁️ Xem Prompt chuẩn'}
                   </button>
                 </div>
               </div>
+
+              {showAiPromptDrawer && externalAiPrompt && (
+                <div className="tv-ai-prompt-drawer">
+                  <div className="tv-ai-prompt-drawer-head">
+                    <div>
+                      <strong>📜 Prompt Chuẩn Chuyên Gia Tử Vi (dùng cho Gemini / ChatGPT / Claude)</strong>
+                      <div className="tv-ai-prompt-drawer-sub">
+                        Đã đóng gói sẵn Bản Mệnh, Đại Hạn, Tứ Hóa, 6 trục cung Lưu Niên &amp; 12 tháng Âm lịch ({externalAiPrompt.length.toLocaleString('vi-VN')} ký tự).
+                      </div>
+                    </div>
+                    <button
+                      type="button"
+                      className="tv-annual-action-btn is-primary"
+                      onClick={handleCopyPrompt}
+                    >
+                      📋 Sao chép toàn bộ
+                    </button>
+                  </div>
+                  <pre className="tv-ai-prompt-pre">{externalAiPrompt}</pre>
+                </div>
+              )}
 
               {copyMessage && (
                 <div role="status" style={{ fontSize: '0.84rem', color: 'var(--accent-cyan)' }}>
@@ -1585,6 +1622,175 @@ export default function TuViAnnualPage({
                       </div>
                     </div>
                   )}
+
+                  {(() => {
+                    const aiDomainsMeta = Array.isArray(forecast.annualDomainGuidance) && forecast.annualDomainGuidance.length > 0
+                      ? forecast.annualDomainGuidance
+                      : [
+                          { id: 'overall', icon: '🧭', shortLabel: 'Tổng thể', label: 'Tổng thể định hướng' },
+                          { id: 'career', icon: '💼', shortLabel: 'Công việc', label: 'Công việc & Sự nghiệp' },
+                          { id: 'wealth', icon: '💰', shortLabel: 'Tài chính', label: 'Tài chính & Tích sản' },
+                          { id: 'love', icon: '❤️', shortLabel: 'Tình duyên', label: 'Tình duyên & Gia đạo' },
+                          { id: 'health', icon: '🌿', shortLabel: 'Sức khỏe', label: 'Sức khỏe & Tinh thần' },
+                          { id: 'social', icon: '🤝', shortLabel: 'Quý nhân', label: 'Quý nhân & Quan hệ' },
+                        ];
+                    const insightsMap = aiResult.domainInsights || {};
+                    const adviceMap = aiResult.domainAdvice || {};
+                    const hasStructuredInsights = Object.keys(insightsMap).length > 0;
+                    const hasLegacyAdvice = !hasStructuredInsights && Object.keys(adviceMap).length > 0;
+
+                    if (!hasStructuredInsights && !hasLegacyAdvice) {
+                      return (
+                        <div className="tv-ai-legacy-notice">
+                          <div>
+                            💡 Bản luận giải đã lưu trước đây chỉ mới tóm tắt chung cả năm. Hãy bấm <strong>🔄 Luận giải lại</strong> để AI phân tích chi tiết cả 6 chủ đề (Công việc, Tài chính, Tình duyên, Sức khỏe, Quý nhân, Tổng thể) theo cung sao Lưu Niên.
+                          </div>
+                          {!aiBusy && (
+                            <button
+                              type="button"
+                              className="tv-annual-action-btn is-primary"
+                              onClick={handleGenerateAi}
+                            >
+                              🔄 Cập nhật luận giải 6 chủ đề
+                            </button>
+                          )}
+                        </div>
+                      );
+                    }
+
+                    const currentAiMeta = aiDomainsMeta.find((d) => d.id === activeAiDomainTab) || aiDomainsMeta[0];
+
+                    const handleAiTabKeyDown = (e, currentIndex) => {
+                      let nextIdx = null;
+                      if (e.key === 'ArrowRight') nextIdx = (currentIndex + 1) % aiDomainsMeta.length;
+                      else if (e.key === 'ArrowLeft') nextIdx = (currentIndex - 1 + aiDomainsMeta.length) % aiDomainsMeta.length;
+                      else if (e.key === 'Home') nextIdx = 0;
+                      else if (e.key === 'End') nextIdx = aiDomainsMeta.length - 1;
+                      if (nextIdx !== null) {
+                        e.preventDefault();
+                        const nextDom = aiDomainsMeta[nextIdx];
+                        setActiveAiDomainTab(nextDom.id);
+                        aiDomainTabRefs.current[nextDom.id]?.focus?.();
+                      }
+                    };
+
+                    const renderAiDomainPanel = (domMeta, isTabbed = false) => {
+                      const ins = insightsMap[domMeta.id];
+                      const flatText = adviceMap[domMeta.id];
+                      if (!ins && !flatText) return null;
+                      return (
+                        <div
+                          key={domMeta.id}
+                          role={isTabbed ? 'tabpanel' : undefined}
+                          aria-labelledby={isTabbed ? `tv-ai-domain-tab-${domMeta.id}` : undefined}
+                          tabIndex={isTabbed ? 0 : undefined}
+                          className="tv-ai-domain-card"
+                        >
+                          <div className="tv-ai-domain-card-head">
+                            <strong>
+                              <span aria-hidden="true">{domMeta.icon}</span> {domMeta.label}
+                            </strong>
+                            {typeof domMeta.score100 === 'number' && (
+                              <span className="tv-ai-domain-score-chip">
+                                {domMeta.score100}/100 · {Number(domMeta.stars).toFixed(1)}★
+                              </span>
+                            )}
+                          </div>
+                          {ins ? (
+                            <>
+                              {ins.headline && <div className="tv-ai-domain-headline">{ins.headline}</div>}
+                              {ins.analysis && <p className="tv-ai-domain-analysis">{ins.analysis}</p>}
+                              {(ins.shouldDo?.length > 0 || ins.avoid?.length > 0) && (
+                                <div className="tv-ai-domain-cols">
+                                  {ins.shouldDo?.length > 0 && (
+                                    <div className="tv-ai-domain-sublist is-do">
+                                      <h6>✅ Nên làm</h6>
+                                      <ul>
+                                        {ins.shouldDo.map((s, idx) => (
+                                          <li key={idx}>{s}</li>
+                                        ))}
+                                      </ul>
+                                    </div>
+                                  )}
+                                  {ins.avoid?.length > 0 && (
+                                    <div className="tv-ai-domain-sublist is-avoid">
+                                      <h6>⛔ Nên tránh</h6>
+                                      <ul>
+                                        {ins.avoid.map((s, idx) => (
+                                          <li key={idx}>{s}</li>
+                                        ))}
+                                      </ul>
+                                    </div>
+                                  )}
+                                </div>
+                              )}
+                              {ins.timing && (
+                                <div className="tv-ai-domain-timing">
+                                  ⏱️ <strong>Thời điểm:</strong> {ins.timing}
+                                </div>
+                              )}
+                            </>
+                          ) : (
+                            <p className="tv-ai-domain-analysis">{flatText}</p>
+                          )}
+                        </div>
+                      );
+                    };
+
+                    return (
+                      <div className="tv-ai-domains-section">
+                        <div className="tv-ai-domains-head">
+                          <h5>🔮 Luận Giải AI Chi Tiết Theo Từng Chủ Đề</h5>
+                          <button
+                            type="button"
+                            className="tv-annual-action-btn"
+                            aria-pressed={showAllAiDomains}
+                            onClick={() => setShowAllAiDomains((prev) => !prev)}
+                          >
+                            {showAllAiDomains ? '📑 Thu gọn theo tab' : '📋 Xem cả 6 chủ đề'}
+                          </button>
+                        </div>
+
+                        {!showAllAiDomains ? (
+                          <>
+                            <div
+                              className="tv-domain-tablist"
+                              role="tablist"
+                              aria-label="Chủ đề luận giải AI"
+                            >
+                              {aiDomainsMeta.map((dom, idx) => {
+                                const isSel = dom.id === currentAiMeta.id;
+                                return (
+                                  <button
+                                    key={dom.id}
+                                    ref={(el) => {
+                                      aiDomainTabRefs.current[dom.id] = el;
+                                    }}
+                                    id={`tv-ai-domain-tab-${dom.id}`}
+                                    type="button"
+                                    role="tab"
+                                    aria-selected={isSel}
+                                    tabIndex={isSel ? 0 : -1}
+                                    className={`tv-domain-tab ${isSel ? 'is-active' : ''}`}
+                                    onClick={() => setActiveAiDomainTab(dom.id)}
+                                    onKeyDown={(e) => handleAiTabKeyDown(e, idx)}
+                                  >
+                                    <span aria-hidden="true">{dom.icon}</span>
+                                    <span>{dom.shortLabel}</span>
+                                  </button>
+                                );
+                              })}
+                            </div>
+                            {renderAiDomainPanel(currentAiMeta, true)}
+                          </>
+                        ) : (
+                          <div className="tv-ai-domains-all-grid">
+                            {aiDomainsMeta.map((dom) => renderAiDomainPanel(dom, false))}
+                          </div>
+                        )}
+                      </div>
+                    );
+                  })()}
                 </>
               )}
             </div>
@@ -1631,6 +1837,7 @@ export default function TuViAnnualPage({
             };
 
             const renderDomainCard = (dom, isTabbed = false) => {
+              const aiInsight = aiResult?.domainInsights?.[dom.id];
               const aiDomainNote = aiResult?.domainAdvice?.[dom.id];
               return (
                 <div
@@ -1657,9 +1864,20 @@ export default function TuViAnnualPage({
                   <div className="tv-domain-summary-box">
                     <p className="tv-domain-headline">{dom.headline}</p>
                     <p className="tv-domain-summary-text">{dom.summary}</p>
-                    {aiDomainNote && (
+                    {aiInsight?.analysis ? (
+                      <div className="tv-domain-ai-insight-inline">
+                        <div>
+                          <strong>✨ Phân tích AI ({dom.shortLabel}):</strong>{' '}
+                          {aiInsight.headline ? `${aiInsight.headline} ` : ''}
+                          {aiInsight.analysis}
+                        </div>
+                        {aiInsight.timing && (
+                          <div className="tv-domain-ai-timing">⏱️ {aiInsight.timing}</div>
+                        )}
+                      </div>
+                    ) : aiDomainNote ? (
                       <p className="tv-domain-ai-note">✨ Góc nhìn AI: {aiDomainNote}</p>
-                    )}
+                    ) : null}
                   </div>
 
                   <div className="tv-guidance-two-cols">

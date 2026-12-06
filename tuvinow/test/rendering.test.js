@@ -835,6 +835,8 @@ test('TuViAnnualPage auto-hydrates profiles/history and renders clean UX without
     assert.ok(!defaultHtml.includes('LN.Quan'), 'Must not expose LN.Quan jargon on main view');
     assert.ok(!defaultHtml.includes('ĐH.Mệnh'), 'Must not expose ĐH.Mệnh jargon on main view');
     assert.ok(!defaultHtml.includes('combo1'), 'Must not expose internal AI model slug combo1');
+    assert.ok(defaultHtml.includes('Chép Prompt chuẩn hỏi AI'));
+    assert.ok(defaultHtml.includes('Xem Prompt chuẩn'));
     assert.ok(defaultHtml.includes('Kim Chỉ Nam Hành Động'));
     assert.ok(defaultHtml.includes('Tổng Thể &amp; Định Hướng Năm'));
     for (const tabLabel of ['Tổng thể', 'Công việc', 'Tài chính', 'Tình duyên', 'Sức khỏe', 'Quý nhân']) {

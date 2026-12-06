@@ -1223,6 +1223,204 @@
   border-top: 1px dotted var(--border-subtle);
 }
 
+/* ─── AI Prompt Drawer & 6-Topic AI Breakdown ────────────────────────────── */
+.tv-ai-prompt-drawer {
+  padding: 12px 14px;
+  border-radius: var(--radius-sm);
+  background: var(--bg-card);
+  border: 1px solid var(--border-purple);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.tv-ai-prompt-drawer-head {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  font-size: 0.88rem;
+  color: var(--text-primary);
+}
+
+.tv-ai-prompt-drawer-sub {
+  font-size: 0.78rem;
+  color: var(--text-secondary);
+  margin-top: 2px;
+}
+
+.tv-ai-prompt-pre {
+  margin: 0;
+  padding: 12px;
+  border-radius: var(--radius-sm);
+  background: var(--bg-secondary);
+  border: 1px solid var(--border-subtle);
+  color: var(--text-primary);
+  font-size: 0.78rem;
+  line-height: 1.5;
+  white-space: pre-wrap;
+  word-break: break-word;
+  max-height: 280px;
+  overflow-y: auto;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+}
+
+.tv-ai-legacy-notice {
+  padding: 11px 14px;
+  border-radius: var(--radius-sm);
+  background: rgba(245, 158, 11, 0.12);
+  border: 1px solid rgba(245, 158, 11, 0.35);
+  color: var(--text-primary);
+  font-size: 0.84rem;
+  line-height: 1.48;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.tv-ai-domains-section {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding-top: 8px;
+  border-top: 1px dashed var(--border-purple);
+}
+
+.tv-ai-domains-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.tv-ai-domains-head h5 {
+  margin: 0;
+  font-size: 0.94rem;
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
+.tv-ai-domains-all-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.tv-ai-domain-card {
+  padding: 14px;
+  border-radius: var(--radius-sm);
+  background: var(--bg-card);
+  border: 1px solid var(--border-subtle);
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+}
+
+.tv-ai-domain-card-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 0.94rem;
+  color: var(--text-primary);
+}
+
+.tv-ai-domain-score-chip {
+  font-size: 0.78rem;
+  font-weight: 700;
+  padding: 2px 9px;
+  border-radius: 999px;
+  background: var(--bg-secondary);
+  border: 1px solid var(--border-subtle);
+  color: var(--text-primary);
+}
+
+.tv-ai-domain-headline {
+  font-size: 0.9rem;
+  font-weight: 700;
+  color: var(--text-primary);
+  line-height: 1.45;
+}
+
+.tv-ai-domain-analysis {
+  margin: 0;
+  font-size: 0.86rem;
+  line-height: 1.56;
+  color: var(--text-secondary);
+}
+
+.tv-ai-domain-cols {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.tv-ai-domain-sublist {
+  padding: 9px 11px;
+  border-radius: var(--radius-sm);
+  background: var(--bg-secondary);
+  border: 1px solid var(--border-subtle);
+}
+
+.tv-ai-domain-sublist h6 {
+  margin: 0 0 5px;
+  font-size: 0.81rem;
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
+.tv-ai-domain-sublist.is-do {
+  border-left: 3px solid #10b981;
+}
+
+.tv-ai-domain-sublist.is-avoid {
+  border-left: 3px solid #f59e0b;
+}
+
+.tv-ai-domain-sublist ul {
+  margin: 0;
+  padding-left: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 0.82rem;
+  line-height: 1.44;
+  color: var(--text-secondary);
+}
+
+.tv-ai-domain-timing {
+  font-size: 0.81rem;
+  color: var(--text-secondary);
+  padding: 6px 10px;
+  border-radius: var(--radius-sm);
+  background: var(--bg-secondary);
+  border: 1px dashed var(--border-subtle);
+}
+
+.tv-domain-ai-insight-inline {
+  margin-top: 6px;
+  padding: 9px 11px;
+  border-radius: var(--radius-sm);
+  background: var(--accent-purple-dim);
+  border: 1px solid var(--border-purple);
+  font-size: 0.84rem;
+  line-height: 1.5;
+  color: var(--text-primary);
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.tv-domain-ai-timing {
+  font-size: 0.8rem;
+  color: var(--text-secondary);
+}
+
 .tv-annual-empty-prompt {
   text-align: center;
   padding: 28px 18px;
@@ -1233,6 +1431,8 @@
   .tv-spotlight-grid,
   .tv-annual-hero-grid,
   .tv-annual-ai-cols,
+  .tv-ai-domains-all-grid,
+  .tv-ai-domain-cols,
   .tv-guidance-two-cols {
     grid-template-columns: 1fr;
   }

@@ -179,7 +179,7 @@ test('buildSpotlightPair handles normal month and Month 12 -> Month 1 next year 
   assert.equal(spotRollover.nextYearForecast.targetYear, spotRollover.currentYearForecast.targetYear + 1);
 });
 
-test('buildAnnualAiPrompt and parseAnnualAiResponse handle structured JSON & fenced responses safely', () => {
+test('buildAnnualAiPrompt and parseAnnualAiResponse handle rich 6-topic JSON, markdown prompt & legacy fallback safely', () => {
   const forecast = buildAnnual12MonthForecast(
     {
       name: 'Minh',
@@ -192,12 +192,24 @@ test('buildAnnualAiPrompt and parseAnnualAiResponse handle structured JSON & fen
     },
     2026,
   );
-  const prompt = buildAnnualAiPrompt(forecast);
-  assert.ok(prompt.includes('T1 ('));
-  assert.ok(prompt.includes('T12 ('));
-  assert.ok(prompt.length < 8000);
+  const jsonPrompt = buildAnnualAiPrompt(forecast);
+  assert.ok(jsonPrompt.includes('T1 ('));
+  assert.ok(jsonPrompt.includes('T12 ('));
+  assert.ok(jsonPrompt.includes('domainInsights'));
+  assert.ok(jsonPrompt.includes('[career]'));
+  assert.ok(jsonPrompt.includes('[wealth]'));
+  assert.ok(jsonPrompt.includes('[love]'));
+  assert.ok(jsonPrompt.includes('HỒ SƠ BẢN MỆNH:'));
+  assert.ok(jsonPrompt.length < 18000, `Unexpected huge prompt length: ${jsonPrompt.length}`);
 
-  const fencedJson = [
+  const markdownPrompt = buildAnnualAiPrompt(forecast, { outputMode: 'markdown' });
+  assert.ok(markdownPrompt.includes('### I. Bức Tranh Tổng Cục Cả Năm'));
+  assert.ok(markdownPrompt.includes('### II. Luận Giải Chuyên Sâu Theo 6 Chủ Đề'));
+  assert.ok(markdownPrompt.includes('### III. Lộ Trình Hành Động 12 Tháng Âm Lịch'));
+  assert.ok(!markdownPrompt.includes('"domainInsights":{'));
+  assert.ok(markdownPrompt.length < 18000);
+
+  const fencedRichJson = [
     'Đây là kết quả:',
     '```json',
     JSON.stringify({
@@ -205,6 +217,16 @@ test('buildAnnualAiPrompt and parseAnnualAiResponse handle structured JSON & fen
       yearOverview: 'Tổng quan cả năm khá thuận lợi.',
       keyOpportunities: ['Mở rộng khách hàng', 'Tích lũy tài sản'],
       keyWarnings: ['Tránh vay quá sức'],
+      domainInsights: {
+        career: {
+          headline: 'Sự nghiệp rộng mở nhờ Quan Lộc sáng.',
+          analysis: 'Cung Quan Lộc hội Hóa Quyền nên có cơ hội nắm dự án mới.',
+          shouldDo: ['Đề xuất lộ trình mới', 'Nâng chuẩn quy trình', 'Chốt KPI rõ ràng'],
+          avoid: ['Ôm việc một mình', 'Quyết định cảm tính'],
+          timing: 'Thuận nhất Tháng 5 & Tháng 8; cẩn trọng Tháng 6.',
+        },
+        wealth: 'Ưu tiên giữ tiền mặt và tránh đòn bẩy cao.',
+      },
       months: {
         '10': {
           theme: 'Giữ nhịp',
@@ -217,9 +239,13 @@ test('buildAnnualAiPrompt and parseAnnualAiResponse handle structured JSON & fen
     '```',
   ].join('\n');
 
-  const okParsed = parseAnnualAiResponse(fencedJson);
+  const okParsed = parseAnnualAiResponse(fencedRichJson);
   assert.equal(okParsed.ok, true);
   assert.equal(okParsed.data.yearHeadline, 'Năm 2026 tăng tốc ổn định');
+  assert.equal(okParsed.data.domainInsights.career.headline, 'Sự nghiệp rộng mở nhờ Quan Lộc sáng.');
+  assert.equal(okParsed.data.domainInsights.career.shouldDo.length, 3);
+  assert.ok(okParsed.data.domainAdvice.career.includes('Quan Lộc sáng'));
+  assert.equal(okParsed.data.domainAdvice.wealth, 'Ưu tiên giữ tiền mặt và tránh đòn bẩy cao.');
   assert.equal(okParsed.data.months['10'].advice, 'Bình tĩnh xử lý từng việc.');
 
   const badParsed = parseAnnualAiResponse('không phải json');
