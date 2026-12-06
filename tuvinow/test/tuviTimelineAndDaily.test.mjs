@@ -361,6 +361,9 @@ test('SSR & Web Platform compliance: native <dialog closedby="any">, no role="di
       }),
     );
     assert.ok(timelineHtml.includes('Quỹ Đạo 10 Năm Lưu Niên'));
+    assert.ok(timelineHtml.includes('tv-timeline-chart-canvas-wrap'));
+    assert.ok(timelineHtml.includes('<canvas'));
+    assert.ok(!timelineHtml.includes('tv-timeline-svg'));
     assert.ok(timelineHtml.includes('Lịch 30 Ngày Lưu Nhật'));
     assert.ok(timelineHtml.includes('12 Canh Giờ Lưu Thời'));
     assert.ok(!timelineHtml.includes('role="dialog"'));

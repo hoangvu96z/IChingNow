@@ -832,7 +832,15 @@ test('TuViAnnualPage auto-hydrates profiles/history and renders clean UX without
     assert.ok(!defaultHtml.includes('Cache DB'), 'Must not expose Cache DB jargon');
     assert.ok(!defaultHtml.includes('LNg.Mệnh'), 'Must not expose LNg.Mệnh jargon in main UI');
     assert.ok(!defaultHtml.includes('LN.Lộc'), 'Must not expose LN.Lộc jargon on main view');
+    assert.ok(!defaultHtml.includes('LN.Quan'), 'Must not expose LN.Quan jargon on main view');
+    assert.ok(!defaultHtml.includes('ĐH.Mệnh'), 'Must not expose ĐH.Mệnh jargon on main view');
     assert.ok(!defaultHtml.includes('combo1'), 'Must not expose internal AI model slug combo1');
+    assert.ok(defaultHtml.includes('Kim Chỉ Nam Hành Động'));
+    assert.ok(defaultHtml.includes('Tổng Thể &amp; Định Hướng Năm'));
+    for (const tabLabel of ['Tổng thể', 'Công việc', 'Tài chính', 'Tình duyên', 'Sức khỏe', 'Quý nhân']) {
+      assert.ok(defaultHtml.includes(tabLabel), `Missing domain tab label: ${tabLabel}`);
+    }
+    assert.ok(defaultHtml.includes('Lời Khuyên Theo Từng Chủ Đề Trong Tháng'));
     assert.ok(defaultHtml.includes('Xem căn cứ tính điểm'), 'Should expose expandable classical evidence drawer');
     assert.ok(defaultHtml.includes('điểm ('), 'yearHumanSummary should render non-empty overview text');
     assert.ok(!defaultHtml.includes('<div class="tv-human-year-summary"><p></p><p></p></div>'));

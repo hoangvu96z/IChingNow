@@ -943,6 +943,286 @@
   color: var(--text-secondary);
 }
 
+.tv-guidance-item-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
+.tv-guidance-domain-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 7px;
+  border-radius: 999px;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.01em;
+  flex-shrink: 0;
+}
+
+.tv-guidance-domain-badge.is-do {
+  background: rgba(16, 185, 129, 0.14);
+  color: #047857;
+}
+
+.tv-guidance-domain-badge.is-avoid {
+  background: rgba(245, 158, 11, 0.16);
+  color: #b45309;
+}
+
+[data-theme="dark"] .tv-guidance-domain-badge.is-do {
+  background: rgba(16, 185, 129, 0.2);
+  color: #6ee7b7;
+}
+
+[data-theme="dark"] .tv-guidance-domain-badge.is-avoid {
+  background: rgba(245, 158, 11, 0.22);
+  color: #fcd34d;
+}
+
+/* ─── 6-Domain Annual Playbook Tabs & Cards ──────────────────────────────── */
+.tv-domain-tablist {
+  display: flex;
+  flex-wrap: nowrap;
+  overflow-x: auto;
+  gap: 4px;
+  border-bottom: 1px solid var(--border-subtle);
+  padding-bottom: 2px;
+  margin-bottom: 14px;
+  scrollbar-width: thin;
+  scroll-snap-type: inline proximity;
+}
+
+.tv-domain-tab {
+  position: relative;
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 9px 12px;
+  border: none;
+  background: transparent;
+  color: var(--text-secondary);
+  font-size: 0.88rem;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+  scroll-snap-align: start;
+  border-radius: var(--radius-sm) var(--radius-sm) 0 0;
+}
+
+.tv-domain-tab:hover {
+  color: var(--text-primary);
+  background: var(--bg-secondary);
+}
+
+.tv-domain-tab[aria-selected="true"] {
+  color: var(--accent-gold, #b45309);
+}
+
+.tv-domain-tab[aria-selected="true"]::after {
+  content: "";
+  position: absolute;
+  inset: auto 4px 0;
+  border-block-end: 3px solid var(--accent-gold, #d97706);
+}
+
+[data-theme="dark"] .tv-domain-tab[aria-selected="true"] {
+  color: #fcd34d;
+}
+
+.tv-domain-tab-score {
+  font-size: 0.76rem;
+  padding: 1px 6px;
+  border-radius: 999px;
+  background: var(--bg-secondary);
+  color: var(--text-primary);
+}
+
+.tv-domain-all-grid {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.tv-domain-panel {
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border-subtle);
+  background: var(--bg-secondary);
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.tv-domain-panel-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.tv-domain-panel-title {
+  margin: 0;
+  font-size: 1.08rem;
+  font-weight: 700;
+  color: var(--text-primary);
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+
+.tv-domain-panel-score-meta {
+  font-size: 0.84rem;
+  color: var(--text-secondary);
+  margin-top: 2px;
+}
+
+.tv-domain-summary-box {
+  padding: 12px 14px;
+  border-radius: var(--radius-sm);
+  background: var(--bg-card);
+  border-left: 3px solid var(--accent-gold, #d97706);
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.tv-domain-headline {
+  margin: 0;
+  font-size: 0.94rem;
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
+.tv-domain-summary-text {
+  margin: 0;
+  font-size: 0.87rem;
+  line-height: 1.52;
+  color: var(--text-secondary);
+}
+
+.tv-domain-ai-note {
+  margin: 2px 0 0;
+  font-size: 0.85rem;
+  line-height: 1.48;
+  color: var(--text-primary);
+  font-style: italic;
+}
+
+.tv-domain-panel-footer {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding-top: 10px;
+  border-top: 1px dashed var(--border-subtle);
+}
+
+.tv-domain-months-row {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.tv-domain-month-group {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
+.tv-domain-month-label {
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--text-secondary);
+}
+
+.tv-domain-basis-caption {
+  font-size: 0.78rem;
+  color: var(--text-muted);
+  line-height: 1.4;
+}
+
+/* ─── Monthly 5-Topic Domain Tips Grid ───────────────────────────────────── */
+.tv-month-domain-tips-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.tv-month-domain-tips-head {
+  font-size: 0.88rem;
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
+.tv-month-domain-tips-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.tv-month-domain-tip-card {
+  padding: 11px 12px;
+  border-radius: var(--radius-sm);
+  background: var(--bg-card);
+  border: 1px solid var(--border-subtle);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.tv-month-domain-tip-card.is-expand {
+  border-top: 2px solid #10b981;
+}
+
+.tv-month-domain-tip-card.is-steady {
+  border-top: 2px solid #f59e0b;
+}
+
+.tv-month-domain-tip-card.is-defend {
+  border-top: 2px solid #d97706;
+}
+
+.tv-month-domain-tip-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
+.tv-month-tip-do,
+.tv-month-tip-avoid {
+  margin: 0;
+  font-size: 0.81rem;
+  line-height: 1.44;
+  color: var(--text-secondary);
+}
+
+.tv-month-tip-do strong {
+  color: #15803d;
+}
+
+.tv-month-tip-avoid strong {
+  color: #b45309;
+}
+
+[data-theme="dark"] .tv-month-tip-do strong { color: #86efac; }
+[data-theme="dark"] .tv-month-tip-avoid strong { color: #fcd34d; }
+
+.tv-month-tip-basis {
+  font-size: 0.73rem;
+  color: var(--text-muted);
+  margin-top: auto;
+  padding-top: 4px;
+  border-top: 1px dotted var(--border-subtle);
+}
+
 .tv-annual-empty-prompt {
   text-align: center;
   padding: 28px 18px;
@@ -960,6 +1240,10 @@
   .tv-months-heatmap-grid {
     grid-template-columns: repeat(3, minmax(0, 1fr));
   }
+
+  .tv-month-domain-tips-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
 }
 
 @media (max-width: 600px) {
@@ -971,7 +1255,8 @@
     height: 270px;
   }
 
-  .tv-months-heatmap-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+  .tv-months-heatmap-grid,
+  .tv-month-domain-tips-grid {
+    grid-template-columns: 1fr;
   }
 }

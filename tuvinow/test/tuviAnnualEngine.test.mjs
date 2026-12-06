@@ -355,8 +355,8 @@ test('Scholarly rating enforces Tam Phương Tứ Chính weights, Kỵ Xung, sin
   assert.ok(rThamHoa.rawScore > rThamOnly.rawScore, 'Tham Lang(M) + Hỏa Tinh must boost via Hỏa Tham breakout');
 });
 
-test('annual-v6 human-centric distribution across 432+ months enforces zero <60 scores, natal >=66 floor, realistic Cát/Bình Hòa/Cần Lưu Ý rhythm, Điệp Kỵ guard, and 4-way parity', () => {
-  assert.equal(ANNUAL_FORMULA_VERSION, 'annual-v6');
+test('annual-v7 human-centric distribution across 432+ months enforces zero <60 scores, natal >=66 floor, realistic Cát/Bình Hòa/Cần Lưu Ý rhythm, Điệp Kỵ guard, 6-domain guidance, and 4-way parity', () => {
+  assert.equal(ANNUAL_FORMULA_VERSION, 'annual-v7');
 
   const allScores = [];
   const allNatalScores = [];
@@ -428,6 +428,43 @@ test('annual-v6 human-centric distribution across 432+ months enforces zero <60 
     { lunarYear: 1996, lunarMonth: 2, lunarDay: 19, lunarHourIndex: 3, gender: 'nam' },
     2027,
   );
+  // Verify 6-domain annual guidance & per-month 5-topic domainTips with zero internal jargon leaks
+  assert.ok(Array.isArray(vuFc.annualDomainGuidance));
+  assert.deepEqual(
+    vuFc.annualDomainGuidance.map((d) => d.id),
+    ['overall', 'career', 'wealth', 'love', 'health', 'social'],
+  );
+  const jargonRe = /\b(LN\.|LNg\.|ĐH\.|tv1:)/;
+  for (const dom of vuFc.annualDomainGuidance) {
+    assert.ok(dom.headline && dom.summary, `Domain ${dom.id} must have headline and summary`);
+    assert.ok(dom.shouldDo.length >= 4, `Domain ${dom.id} must have >= 4 shouldDo items`);
+    assert.ok(dom.avoid.length >= 3, `Domain ${dom.id} must have >= 3 avoid items`);
+    assert.ok(dom.bestMonths.length >= 2, `Domain ${dom.id} must have >= 2 bestMonths`);
+    assert.ok(dom.watchMonths.length >= 2, `Domain ${dom.id} must have >= 2 watchMonths`);
+    const blob = [
+      dom.headline,
+      dom.summary,
+      dom.classicalBasis,
+      ...dom.shouldDo.map((x) => `${x.title} ${x.detail}`),
+      ...dom.avoid.map((x) => `${x.title} ${x.detail}`),
+    ].join(' ');
+    assert.ok(!jargonRe.test(blob), `Domain ${dom.id} leaked raw internal jargon: ${blob}`);
+  }
+
+  for (let i = 0; i < vuFc.months.length; i++) {
+    const mo = vuFc.months[i];
+    assert.equal(mo.domainTips?.length, 5, `Month ${mo.month} must have 5 domainTips`);
+    for (const tip of mo.domainTips) {
+      assert.ok(tip.doText && tip.avoidText && tip.basis);
+      assert.ok(!jargonRe.test(`${tip.doText} ${tip.avoidText} ${tip.basis}`), `Month ${mo.month} tip ${tip.id} leaked jargon`);
+    }
+    if (i > 0) {
+      const prevTitles = vuFc.months[i - 1].shouldDo.map((s) => s.title).join('|');
+      const curTitles = mo.shouldDo.map((s) => s.title).join('|');
+      assert.notEqual(curTitles, prevTitles, `Month ${mo.month - 1} and ${mo.month} must not repeat identical guidance`);
+    }
+  }
+
   const bp = vuFc.birthProfile;
   const chartInput = {
     ...bp,

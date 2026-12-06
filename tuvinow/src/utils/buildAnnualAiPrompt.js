@@ -32,7 +32,7 @@ export function buildAnnualAiPrompt(forecast) {
     'QUY TẮC BẮT BUỘC:',
     '1. Không tự an lại sao, không sửa điểm số hoặc bịa thêm sao không có trong dữ liệu.',
     '2. Chỉ trả về DUY NHẤT 1 JSON hợp lệ (không thêm giải thích ngoài JSON), khớp schema sau:',
-    '{"yearHeadline":"string (<=120 ký tự)","yearOverview":"string (3-4 câu tổng quan năm)","keyOpportunities":["string","string","string"],"keyWarnings":["string","string","string"],"months":{"1":{"theme":"string ngắn","shouldDo":["string","string"],"avoid":["string","string"],"advice":"string 1-2 câu"},...,"12":{...}}}',
+    '{"yearHeadline":"string (<=120 ký tự)","yearOverview":"string (3-4 câu tổng quan năm)","keyOpportunities":["string","string","string"],"keyWarnings":["string","string","string"],"domainAdvice":{"overall":"string (lời khuyên tổng thể)","career":"string (công việc)","wealth":"string (tài chính)","love":"string (tình duyên)","health":"string (sức khỏe)","social":"string (quý nhân)"},"months":{"1":{"theme":"string ngắn","shouldDo":["string","string"],"avoid":["string","string"],"advice":"string 1-2 câu"},...,"12":{...}}}',
     '',
     `ĐƯƠNG SỐ: ${birthLine}`,
     `NĂM XEM: ${forecast.targetYear} (${forecast.yearCanChi}, ${forecast.age} tuổi âm) | Điểm tổng năm: ${forecast.annualOverallScore100}/100 (${forecast.annualPostureLabel})`,
@@ -92,11 +92,22 @@ export function parseAnnualAiResponse(rawText) {
       }
     }
 
+    const domainAdvice = {};
+    if (parsed.domainAdvice && typeof parsed.domainAdvice === 'object') {
+      for (const key of ['overall', 'career', 'wealth', 'love', 'health', 'social']) {
+        const val = parsed.domainAdvice[key];
+        if (typeof val === 'string' && val.trim()) {
+          domainAdvice[key] = val.trim();
+        }
+      }
+    }
+
     const normalized = {
       yearHeadline: typeof parsed.yearHeadline === 'string' ? parsed.yearHeadline.trim() : '',
       yearOverview: typeof parsed.yearOverview === 'string' ? parsed.yearOverview.trim() : '',
       keyOpportunities: normalizeStringList(parsed.keyOpportunities, 5),
       keyWarnings: normalizeStringList(parsed.keyWarnings, 5),
+      domainAdvice,
       months,
     };
 

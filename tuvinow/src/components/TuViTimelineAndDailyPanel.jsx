@@ -1,4 +1,14 @@
 import React, { useState, useMemo, useEffect, useRef, useId } from 'react';
+import {
+  Chart,
+  LineController,
+  LineElement,
+  PointElement,
+  LinearScale,
+  CategoryScale,
+  Filler,
+  Tooltip,
+} from 'chart.js';
 import { attachDialogLightDismiss } from '../../../shared/src/utils/pwaInstall.mjs';
 import { RECTIFIER_EVENT_TYPES, RECTIFIER_EVENT_MAP } from '../utils/birthRectifier.js';
 import {
@@ -7,145 +17,347 @@ import {
   buildThirtyDayLiuRiCalendar,
 } from '../utils/tuviTimelineModel.js';
 
+Chart.register(
+  LineController,
+  LineElement,
+  PointElement,
+  LinearScale,
+  CategoryScale,
+  Filler,
+  Tooltip,
+);
+
 const WEEKDAY_LABELS = ['CN', 'T2', 'T3', 'T4', 'T5', 'T6', 'T7'];
 
-function TimelineSvgChart({
+function hexToRgba(hex, alpha) {
+  const clean = String(hex || '').replace('#', '');
+  if (clean.length !== 6) return `rgba(245, 158, 11, ${alpha})`;
+  const r = parseInt(clean.slice(0, 2), 16);
+  const g = parseInt(clean.slice(2, 4), 16);
+  const b = parseInt(clean.slice(4, 6), 16);
+  return `rgba(${r}, ${g}, ${b}, ${alpha})`;
+}
+
+const timelineHighlightPlugin = {
+  id: 'timelineHighlightPlugin',
+  beforeDatasetsDraw(chart, _args, pluginOptions) {
+    const { ctx, chartArea, scales } = chart;
+    if (!chartArea || !scales?.x) return;
+    const { top, bottom } = chartArea;
+    const xScale = scales.x;
+    const { currentIdx, selectedIdx, pinnedIndices = [], isDark } = pluginOptions || {};
+
+    if (typeof currentIdx === 'number' && currentIdx >= 0) {
+      const xCenter = xScale.getPixelForValue(currentIdx);
+      const halfBand = 24;
+      ctx.save();
+      ctx.fillStyle = isDark ? 'rgba(245, 158, 11, 0.14)' : 'rgba(245, 158, 11, 0.11)';
+      ctx.beginPath();
+      if (typeof ctx.roundRect === 'function') {
+        ctx.roundRect(xCenter - halfBand, top + 2, halfBand * 2, bottom - top - 4, 8);
+      } else {
+        ctx.rect(xCenter - halfBand, top + 2, halfBand * 2, bottom - top - 4);
+      }
+      ctx.fill();
+
+      ctx.font = '700 10px Inter, system-ui, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillStyle = isDark ? '#fcd34d' : '#b45309';
+      ctx.fillText('Năm nay', xCenter, top + 14);
+      ctx.restore();
+    }
+
+    if (typeof selectedIdx === 'number' && selectedIdx >= 0) {
+      const xSel = xScale.getPixelForValue(selectedIdx);
+      ctx.save();
+      ctx.strokeStyle = isDark ? 'rgba(167, 139, 250, 0.72)' : 'rgba(180, 120, 20, 0.58)';
+      ctx.lineWidth = 1.5;
+      ctx.setLineDash([4, 4]);
+      ctx.beginPath();
+      ctx.moveTo(xSel, top);
+      ctx.lineTo(xSel, bottom);
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    if (Array.isArray(pinnedIndices) && pinnedIndices.length > 0) {
+      ctx.save();
+      ctx.font = '12px Inter, system-ui, sans-serif';
+      ctx.textAlign = 'center';
+      for (const idx of pinnedIndices) {
+        if (typeof idx === 'number' && idx >= 0) {
+          const xPin = xScale.getPixelForValue(idx);
+          const yPin = idx === currentIdx ? top + 28 : top + 14;
+          ctx.fillText('📌', xPin, yPin);
+        }
+      }
+      ctx.restore();
+    }
+  },
+};
+
+function TimelineChartJsChart({
   years = [],
   visibleSeries = ['overall', 'career', 'wealth'],
   selectedYear,
   onSelectYear,
 }) {
-  const width = 700;
-  const height = 246;
-  const padLeft = 52;
-  const padRight = 24;
-  const padTop = 26;
-  const padBottom = 48;
-  const plotW = width - padLeft - padRight;
-  const plotH = height - padTop - padBottom;
+  const canvasRef = useRef(null);
+  const chartInstanceRef = useRef(null);
+  const onSelectYearRef = useRef(onSelectYear);
+  onSelectYearRef.current = onSelectYear;
+  const selectedYearRef = useRef(selectedYear);
+  selectedYearRef.current = selectedYear;
 
-  const xAt = (idx) =>
-    years.length <= 1
-      ? padLeft + plotW / 2
-      : padLeft + (idx / (years.length - 1)) * plotW;
+  const [isDark, setIsDark] = useState(() =>
+    typeof document !== 'undefined' &&
+    document.documentElement.getAttribute('data-theme') === 'dark',
+  );
 
-  // Rating scale: 2.6 -> 5.0 stars (all chart values sit cleanly in 3.0 -> 4.8)
-  const yAt = (stars) => {
-    const clamped = Math.max(2.6, Math.min(5.0, Number(stars) || 3.4));
-    const ratio = (clamped - 2.6) / 2.4;
-    return padTop + plotH - ratio * plotH;
-  };
+  useEffect(() => {
+    if (typeof document === 'undefined' || typeof MutationObserver === 'undefined') {
+      return undefined;
+    }
+    const el = document.documentElement;
+    const syncTheme = () => setIsDark(el.getAttribute('data-theme') === 'dark');
+    syncTheme();
+    const observer = new MutationObserver(syncTheme);
+    observer.observe(el, { attributes: true, attributeFilter: ['data-theme'] });
+    return () => observer.disconnect();
+  }, []);
 
-  const activeSeriesConfigs = TIMELINE_SERIES.filter((s) => visibleSeries.includes(s.id));
-  const gridLevels = [3.0, 3.5, 4.0, 4.5, 5.0];
+  const currentYear = new Date().getFullYear();
+
+  useEffect(() => {
+    const canvas = canvasRef.current;
+    if (!canvas || !years.length) return undefined;
+
+    if (chartInstanceRef.current) {
+      chartInstanceRef.current.destroy();
+      chartInstanceRef.current = null;
+    }
+
+    const activeConfigs = TIMELINE_SERIES.filter((s) => visibleSeries.includes(s.id));
+    const currentIdx = years.findIndex((y) => y.year === currentYear);
+    const activeSelectedYear = selectedYearRef.current;
+    const selectedIdx = years.findIndex((y) => y.year === activeSelectedYear);
+    const pinnedIndices = years
+      .map((y, idx) => (Array.isArray(y.pinnedEvents) && y.pinnedEvents.length > 0 ? idx : -1))
+      .filter((idx) => idx >= 0);
+
+    const ctx = canvas.getContext('2d');
+    const overallGrad = ctx
+      ? (() => {
+          const grad = ctx.createLinearGradient(0, 12, 0, 260);
+          grad.addColorStop(0, isDark ? 'rgba(245, 158, 11, 0.28)' : 'rgba(245, 158, 11, 0.22)');
+          grad.addColorStop(1, 'rgba(245, 158, 11, 0.0)');
+          return grad;
+        })()
+      : 'rgba(245, 158, 11, 0.14)';
+
+    const gridColor = isDark ? 'rgba(148, 163, 184, 0.16)' : 'rgba(148, 163, 184, 0.28)';
+    const tickColor = isDark ? '#cbd5e1' : '#475569';
+    const selectedTickColor = isDark ? '#fcd34d' : '#92400e';
+
+    const datasets = activeConfigs.map((serie) => {
+      const isOverall = serie.id === 'overall';
+      return {
+        label: serie.label,
+        serieId: serie.id,
+        data: years.map((yr) => Number(yr.ratings?.[serie.id] ?? 3.4)),
+        borderColor: serie.color,
+        backgroundColor: isOverall ? overallGrad : hexToRgba(serie.color, 0.08),
+        fill: isOverall,
+        tension: 0.4,
+        cubicInterpolationMode: 'monotone',
+        borderWidth: isOverall ? 3 : 2.2,
+        pointRadius: years.map((yr) =>
+          yr.year === activeSelectedYear ? 6.5 : isOverall ? 4 : 3,
+        ),
+        pointHoverRadius: 7,
+        pointBorderWidth: 2,
+        pointBorderColor: isDark ? '#141428' : '#ffffff',
+        pointBackgroundColor: isOverall
+          ? years.map((yr) =>
+              yr.posture === 'expand'
+                ? '#10b981'
+                : yr.posture === 'defend'
+                  ? '#ef4444'
+                  : '#f59e0b',
+            )
+          : serie.color,
+        order: isOverall ? 1 : 2,
+      };
+    });
+
+    const chart = new Chart(canvas, {
+      type: 'line',
+      data: {
+        labels: years.map((yr) => [
+          `${yr.year}${yr.pinnedEvents?.length ? ' 📌' : ''}`,
+          `${yr.canChi} · ${yr.age}t`,
+        ]),
+        datasets,
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        animation: false,
+        interaction: {
+          mode: 'index',
+          intersect: false,
+        },
+        onHover: (event, elements) => {
+          const target = event?.native?.target;
+          if (target) {
+            target.style.cursor = elements?.length ? 'pointer' : 'default';
+          }
+        },
+        onClick: (event) => {
+          const pts = chart.getElementsAtEventForMode(
+            event,
+            'index',
+            { intersect: false },
+            true,
+          );
+          if (pts?.length > 0) {
+            const clickedYear = years[pts[0].index];
+            if (clickedYear && onSelectYearRef.current) {
+              onSelectYearRef.current(clickedYear.year);
+            }
+          }
+        },
+        plugins: {
+          legend: { display: false },
+          timelineHighlightPlugin: {
+            currentIdx,
+            selectedIdx,
+            pinnedIndices,
+            isDark,
+          },
+          tooltip: {
+            backgroundColor: isDark ? 'rgba(15, 23, 42, 0.94)' : 'rgba(255, 255, 255, 0.97)',
+            titleColor: isDark ? '#f8fafc' : '#111827',
+            bodyColor: isDark ? '#e2e8f0' : '#334155',
+            footerColor: isDark ? '#fcd34d' : '#92400e',
+            borderColor: isDark ? 'rgba(167, 139, 250, 0.4)' : '#cbd5e1',
+            borderWidth: 1,
+            padding: 12,
+            cornerRadius: 10,
+            displayColors: true,
+            boxPadding: 5,
+            callbacks: {
+              title(items) {
+                const idx = items?.[0]?.dataIndex ?? 0;
+                const yr = years[idx];
+                if (!yr) return '';
+                return `Năm ${yr.year} (${yr.canChi}) · ${yr.age} tuổi âm`;
+              },
+              label(ctxItem) {
+                const idx = ctxItem.dataIndex;
+                const yr = years[idx];
+                const serieId = ctxItem.dataset.serieId;
+                const score100 = yr?.scores100?.[serieId] ?? Math.round(ctxItem.parsed.y * 20);
+                return ` ${ctxItem.dataset.label}: ${Number(ctxItem.parsed.y).toFixed(1)}/5.0★ (${score100}/100)`;
+              },
+              afterBody(items) {
+                const idx = items?.[0]?.dataIndex ?? 0;
+                const yr = years[idx];
+                if (!yr) return [];
+                const lines = [
+                  '',
+                  `${yr.postureLabel}`,
+                  `Lưu Thái Tuế: Cung ${yr.luuNienPalaceName}`,
+                ];
+                if (Array.isArray(yr.pinnedEvents) && yr.pinnedEvents.length > 0) {
+                  lines.push(`📌 Sự kiện đã ghim: ${yr.pinnedEvents.map((e) => e.label).join(', ')}`);
+                }
+                return lines;
+              },
+            },
+          },
+        },
+        scales: {
+          x: {
+            grid: {
+              display: false,
+            },
+            border: {
+              color: gridColor,
+            },
+            ticks: {
+              font: {
+                family: 'Inter, system-ui, sans-serif',
+                size: 11,
+                weight: '600',
+              },
+              color(ctxTick) {
+                return ctxTick.index === selectedIdx ? selectedTickColor : tickColor;
+              },
+              padding: 6,
+            },
+          },
+          y: {
+            min: 2.8,
+            max: 5.0,
+            border: {
+              display: false,
+            },
+            grid: {
+              color: gridColor,
+              tickLength: 0,
+            },
+            ticks: {
+              stepSize: 0.5,
+              color: tickColor,
+              font: {
+                family: 'Inter, system-ui, sans-serif',
+                size: 11,
+                weight: '600',
+              },
+              padding: 8,
+              callback(value) {
+                return `${Number(value).toFixed(1)}★`;
+              },
+            },
+          },
+        },
+      },
+      plugins: [timelineHighlightPlugin],
+    });
+
+    chartInstanceRef.current = chart;
+    return () => {
+      chart.destroy();
+      chartInstanceRef.current = null;
+    };
+  }, [years, visibleSeries, currentYear, isDark]);
+
+  useEffect(() => {
+    const chart = chartInstanceRef.current;
+    if (!chart || !years.length) return;
+    const selectedIdx = years.findIndex((y) => y.year === selectedYear);
+    const currentIdx = years.findIndex((y) => y.year === currentYear);
+    const pinnedIndices = years
+      .map((y, idx) => (Array.isArray(y.pinnedEvents) && y.pinnedEvents.length > 0 ? idx : -1))
+      .filter((idx) => idx >= 0);
+
+    chart.options.plugins.timelineHighlightPlugin = {
+      currentIdx,
+      selectedIdx,
+      pinnedIndices,
+      isDark,
+    };
+    chart.data.datasets.forEach((ds) => {
+      const baseRadius = ds.serieId === 'overall' ? 4 : 3;
+      ds.pointRadius = years.map((yr) => (yr.year === selectedYear ? 6.5 : baseRadius));
+    });
+    chart.update('none');
+  }, [years, selectedYear, currentYear, isDark]);
 
   return (
-    <div className="tv-timeline-svg-wrap">
-      <svg
-        className="tv-timeline-svg"
-        viewBox={`0 0 ${width} ${height}`}
-        role="img"
-        aria-label="Biểu đồ quỹ đạo vận hạn 10 năm Lưu Niên"
-      >
-        {gridLevels.map((lvl) => {
-          const y = yAt(lvl);
-          return (
-            <g key={lvl}>
-              <line
-                x1={padLeft}
-                y1={y}
-                x2={width - padRight}
-                y2={y}
-                className="tv-tl-grid-line"
-              />
-              <text x={padLeft - 8} y={y + 4} textAnchor="end" className="tv-tl-axis-label">
-                {lvl.toFixed(1)}★
-              </text>
-            </g>
-          );
-        })}
-
-        {/* Vertical highlight on selected year */}
-        {years.map((item, idx) => {
-          const x = xAt(idx);
-          const isSelected = item.year === selectedYear;
-          return (
-            <g key={`col-${item.year}`}>
-              {isSelected && (
-                <line
-                  x1={x}
-                  y1={padTop}
-                  x2={x}
-                  y2={padTop + plotH}
-                  className="tv-tl-selected-guide"
-                />
-              )}
-              <text
-                x={x}
-                y={height - 24}
-                textAnchor="middle"
-                className={`tv-tl-year-label ${isSelected ? 'is-selected' : ''}`}
-              >
-                {item.year}
-              </text>
-              <text
-                x={x}
-                y={height - 6}
-                textAnchor="middle"
-                className="tv-tl-age-label"
-              >
-                {item.age}t
-              </text>
-              {item.pinnedEvents.length > 0 && (
-                <text x={x} y={14} textAnchor="middle" className="tv-tl-pin-marker">
-                  📌
-                </text>
-              )}
-            </g>
-          );
-        })}
-
-        {/* Series polylines & dots */}
-        {activeSeriesConfigs.map((serie) => {
-          const points = years
-            .map((yr, idx) => `${xAt(idx).toFixed(1)},${yAt(yr.ratings[serie.id]).toFixed(1)}`)
-            .join(' ');
-          return (
-            <g key={serie.id}>
-              <polyline
-                fill="none"
-                stroke={serie.color}
-                strokeWidth={serie.id === 'overall' ? 3 : 2}
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                points={points}
-              />
-              {years.map((yr, idx) => {
-                const cx = xAt(idx);
-                const cy = yAt(yr.ratings[serie.id]);
-                const isSel = yr.year === selectedYear;
-                return (
-                  <circle
-                    key={`${serie.id}-${yr.year}`}
-                    cx={cx}
-                    cy={cy}
-                    r={isSel ? 5.5 : serie.id === 'overall' ? 4 : 3}
-                    fill={serie.color}
-                    stroke="var(--bg-card)"
-                    strokeWidth="1.5"
-                    style={{ cursor: 'pointer' }}
-                    onClick={() => onSelectYear && onSelectYear(yr.year)}
-                  >
-                    <title>
-                      {`${yr.year} (${yr.canChi}) · ${serie.label}: ${yr.ratings[serie.id]}/5.0★ (${yr.scores100[serie.id]}/100)`}
-                    </title>
-                  </circle>
-                );
-              })}
-            </g>
-          );
-        })}
-      </svg>
+    <div className="tv-timeline-chart-canvas-wrap" role="region" aria-label="Biểu đồ quỹ đạo vận hạn 10 năm Lưu Niên">
+      <canvas ref={canvasRef} />
     </div>
   );
 }
@@ -395,8 +607,8 @@ export default function TuViTimelineAndDailyPanel({
           })}
         </div>
 
-        {/* Responsive Multi-series SVG Chart */}
-        <TimelineSvgChart
+        {/* Interactive Multi-series Chart.js Trajectory */}
+        <TimelineChartJsChart
           years={timeline.years}
           visibleSeries={visibleSeries}
           selectedYear={activeYearData?.year}

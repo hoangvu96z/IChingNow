@@ -377,7 +377,7 @@ function AnnualChartJsChart({
 }
 
 function GuidanceListSection({ shouldDo = [], avoid = [], compact = false, aiMonth }) {
-  const doItems = compact ? shouldDo.slice(0, 2) : shouldDo;
+  const doItems = compact ? shouldDo.slice(0, 3) : shouldDo;
   const avoidItems = compact ? avoid.slice(0, 2) : avoid;
 
   return (
@@ -388,8 +388,11 @@ function GuidanceListSection({ shouldDo = [], avoid = [], compact = false, aiMon
         </div>
         {doItems.map((item, idx) => (
           <div key={idx} className="tv-guidance-item is-do">
-            <strong>{item.title}</strong>
-            {!compact && <p>{item.detail}</p>}
+            <div className="tv-guidance-item-head">
+              {item.domain && <span className="tv-guidance-domain-badge is-do">{item.domain}</span>}
+              <strong>{item.title}</strong>
+            </div>
+            {item.detail && <p>{item.detail}</p>}
           </div>
         ))}
         {aiMonth?.shouldDo?.length > 0 && !compact && (
@@ -406,8 +409,11 @@ function GuidanceListSection({ shouldDo = [], avoid = [], compact = false, aiMon
         </div>
         {avoidItems.map((item, idx) => (
           <div key={idx} className="tv-guidance-item is-avoid">
-            <strong>{item.title}</strong>
-            {!compact && <p>{item.detail}</p>}
+            <div className="tv-guidance-item-head">
+              {item.domain && <span className="tv-guidance-domain-badge is-avoid">{item.domain}</span>}
+              <strong>{item.title}</strong>
+            </div>
+            {item.detail && <p>{item.detail}</p>}
           </div>
         ))}
         {aiMonth?.avoid?.length > 0 && !compact && (
@@ -584,6 +590,9 @@ export default function TuViAnnualPage({
   const [aiConfig, setAiConfig] = useState({ models: ['combo1'], configured: null });
   const [aiModel, setAiModel] = useState('combo1');
   const [copyMessage, setCopyMessage] = useState('');
+  const [activeDomainTab, setActiveDomainTab] = useState('overall');
+  const [showAllDomains, setShowAllDomains] = useState(false);
+  const domainTabRefs = useRef({});
   const abortRef = useRef(null);
   const savedProfilesRef = useRef(savedProfiles);
   savedProfilesRef.current = savedProfiles;
@@ -1581,6 +1590,204 @@ export default function TuViAnnualPage({
             </div>
           </section>
 
+          {/* ===== 3B. KIM CHỈ NAM HÀNH ĐỘNG THEO 6 CHỦ ĐỀ CẢ NĂM ===== */}
+          {Array.isArray(forecast.annualDomainGuidance) && forecast.annualDomainGuidance.length > 0 && (() => {
+            const domains = forecast.annualDomainGuidance;
+            const currentDomain = domains.find((d) => d.id === activeDomainTab) || domains[0];
+
+            const handleSelectDomainTab = (domainId) => {
+              setActiveDomainTab(domainId);
+              const el = domainTabRefs.current[domainId];
+              if (el && typeof el.scrollIntoView === 'function') {
+                el.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+              }
+            };
+
+            const handleTabKeyDown = (e, currentIndex) => {
+              let nextIdx = null;
+              if (e.key === 'ArrowRight') nextIdx = (currentIndex + 1) % domains.length;
+              else if (e.key === 'ArrowLeft') nextIdx = (currentIndex - 1 + domains.length) % domains.length;
+              else if (e.key === 'Home') nextIdx = 0;
+              else if (e.key === 'End') nextIdx = domains.length - 1;
+              if (nextIdx !== null) {
+                e.preventDefault();
+                const targetDom = domains[nextIdx];
+                handleSelectDomainTab(targetDom.id);
+                const targetBtn = domainTabRefs.current[targetDom.id];
+                if (targetBtn && typeof targetBtn.focus === 'function') {
+                  targetBtn.focus();
+                }
+              }
+            };
+
+            const jumpToMonthDetail = (monthNum) => {
+              setSelectedMonth(monthNum);
+              if (typeof document !== 'undefined') {
+                const target = document.getElementById('tv-month-detail-anchor');
+                if (target && typeof target.scrollIntoView === 'function') {
+                  target.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+                }
+              }
+            };
+
+            const renderDomainCard = (dom, isTabbed = false) => {
+              const aiDomainNote = aiResult?.domainAdvice?.[dom.id];
+              return (
+                <div
+                  key={dom.id}
+                  role={isTabbed ? 'tabpanel' : undefined}
+                  aria-labelledby={isTabbed ? `tv-domain-tab-${dom.id}` : undefined}
+                  tabIndex={isTabbed ? 0 : undefined}
+                  className={`tv-domain-panel is-posture-${dom.posture}`}
+                >
+                  <div className="tv-domain-panel-head">
+                    <div>
+                      <h4 className="tv-domain-panel-title">
+                        <span aria-hidden="true">{dom.icon}</span> {dom.label}
+                      </h4>
+                      <div className="tv-domain-panel-score-meta">
+                        <strong>{dom.score100}/100</strong> ({Number(dom.stars).toFixed(1)}★ · {dom.tierLabel})
+                      </div>
+                    </div>
+                    <span className={`tv-posture-pill is-${dom.posture}`}>
+                      {dom.postureLabel}
+                    </span>
+                  </div>
+
+                  <div className="tv-domain-summary-box">
+                    <p className="tv-domain-headline">{dom.headline}</p>
+                    <p className="tv-domain-summary-text">{dom.summary}</p>
+                    {aiDomainNote && (
+                      <p className="tv-domain-ai-note">✨ Góc nhìn AI: {aiDomainNote}</p>
+                    )}
+                  </div>
+
+                  <div className="tv-guidance-two-cols">
+                    <div className="tv-guidance-list">
+                      <div className="tv-guidance-block-title is-do">
+                        <span aria-hidden="true">✅</span> Việc nên chủ động làm trong năm
+                      </div>
+                      {(dom.shouldDo || []).map((item, idx) => (
+                        <div key={idx} className="tv-guidance-item is-do">
+                          <strong>{item.title}</strong>
+                          <p>{item.detail}</p>
+                        </div>
+                      ))}
+                    </div>
+
+                    <div className="tv-guidance-list">
+                      <div className="tv-guidance-block-title is-avoid">
+                        <span aria-hidden="true">⛔</span> Điều cần kiêng dè / quản trị rủi ro
+                      </div>
+                      {(dom.avoid || []).map((item, idx) => (
+                        <div key={idx} className="tv-guidance-item is-avoid">
+                          <strong>{item.title}</strong>
+                          <p>{item.detail}</p>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+
+                  <div className="tv-domain-panel-footer">
+                    <div className="tv-domain-months-row">
+                      <div className="tv-domain-month-group">
+                        <span className="tv-domain-month-label">🌟 Tháng thuận lợi nhất cho {dom.shortLabel.toLowerCase()}:</span>
+                        {(dom.bestMonths || []).map((bm) => (
+                          <button
+                            key={`best-${dom.id}-${bm.month}`}
+                            type="button"
+                            className="tv-annual-rank-pill"
+                            onClick={() => jumpToMonthDetail(bm.month)}
+                          >
+                            Tháng {bm.month} · {bm.score100}đ
+                          </button>
+                        ))}
+                      </div>
+                      <div className="tv-domain-month-group">
+                        <span className="tv-domain-month-label">🌿 Tháng cần giữ nhịp:</span>
+                        {(dom.watchMonths || []).map((wm) => (
+                          <button
+                            key={`watch-${dom.id}-${wm.month}`}
+                            type="button"
+                            className="tv-annual-rank-pill"
+                            onClick={() => jumpToMonthDetail(wm.month)}
+                          >
+                            Tháng {wm.month} · {wm.score100}đ
+                          </button>
+                        ))}
+                      </div>
+                    </div>
+                    <div className="tv-domain-basis-caption">
+                      📖 Căn cứ: {dom.classicalBasis}
+                    </div>
+                  </div>
+                </div>
+              );
+            };
+
+            return (
+              <section className="tv-annual-card" aria-label="Kim chỉ nam hành động theo 6 chủ đề">
+                <div className="tv-annual-section-head">
+                  <div>
+                    <h3>
+                      <span aria-hidden="true">🧭</span> Kim Chỉ Nam Hành Động Năm {forecast.targetYear} Theo 6 Chủ Đề
+                    </h3>
+                    <p className="tv-annual-section-sub">
+                      Lời khuyên chi tiết từng khía cạnh (Tổng thể, Công việc, Tài chính, Tình duyên, Sức khỏe, Quý nhân) để áp dụng thực tế suốt năm.
+                    </p>
+                  </div>
+                  <button
+                    type="button"
+                    className="tv-annual-action-btn"
+                    aria-pressed={showAllDomains}
+                    onClick={() => setShowAllDomains((prev) => !prev)}
+                  >
+                    {showAllDomains ? '📑 Xem theo từng tab' : '📋 Xem tất cả 6 chủ đề'}
+                  </button>
+                </div>
+
+                {!showAllDomains ? (
+                  <>
+                    <div
+                      className="tv-domain-tablist"
+                      role="tablist"
+                      aria-label="Chọn chủ đề hành động trong năm"
+                    >
+                      {domains.map((dom, idx) => {
+                        const isSel = dom.id === currentDomain.id;
+                        return (
+                          <button
+                            key={dom.id}
+                            ref={(el) => {
+                              domainTabRefs.current[dom.id] = el;
+                            }}
+                            id={`tv-domain-tab-${dom.id}`}
+                            type="button"
+                            role="tab"
+                            aria-selected={isSel}
+                            tabIndex={isSel ? 0 : -1}
+                            className="tv-domain-tab"
+                            onClick={() => handleSelectDomainTab(dom.id)}
+                            onKeyDown={(e) => handleTabKeyDown(e, idx)}
+                          >
+                            <span aria-hidden="true">{dom.icon}</span>
+                            <span>{dom.shortLabel}</span>
+                            <span className="tv-domain-tab-score">{dom.score100}đ</span>
+                          </button>
+                        );
+                      })}
+                    </div>
+                    {renderDomainCard(currentDomain, true)}
+                  </>
+                ) : (
+                  <div className="tv-domain-all-grid">
+                    {domains.map((dom) => renderDomainCard(dom, false))}
+                  </div>
+                )}
+              </section>
+            );
+          })()}
+
           {/* ===== 4. BIỂU ĐỒ 12 THÁNG TƯƠNG TÁC ===== */}
           <section className="tv-annual-card" aria-label="Biểu đồ 12 tháng">
             <div className="tv-annual-section-head">
@@ -1676,7 +1883,7 @@ export default function TuViAnnualPage({
             </div>
 
             {selectedMonthData && (
-              <div className="tv-month-detail-panel">
+              <div id="tv-month-detail-anchor" className="tv-month-detail-panel">
                 <div className="tv-month-detail-head">
                   <div>
                     <h4 style={{ fontSize: '1.18rem', color: 'var(--text-primary)' }}>
@@ -1737,6 +1944,34 @@ export default function TuViAnnualPage({
                     );
                   })}
                 </div>
+
+                {/* 5-Topic Domain Breakdown for Selected Month */}
+                {Array.isArray(selectedMonthData.domainTips) && selectedMonthData.domainTips.length > 0 && (
+                  <div className="tv-month-domain-tips-wrap">
+                    <div className="tv-month-domain-tips-head">
+                      📌 Lời Khuyên Theo Từng Chủ Đề Trong Tháng {selectedMonthData.month}
+                    </div>
+                    <div className="tv-month-domain-tips-grid">
+                      {selectedMonthData.domainTips.map((tip) => (
+                        <div key={tip.id} className={`tv-month-domain-tip-card is-${tip.posture}`}>
+                          <div className="tv-month-domain-tip-top">
+                            <span>
+                              <span aria-hidden="true">{tip.icon}</span> {tip.label}
+                            </span>
+                            <strong>{tip.score100}/100</strong>
+                          </div>
+                          <p className="tv-month-tip-do">
+                            <strong>Nên:</strong> {tip.doText}
+                          </p>
+                          <p className="tv-month-tip-avoid">
+                            <strong>Lưu ý:</strong> {tip.avoidText}
+                          </p>
+                          <div className="tv-month-tip-basis">{tip.basis}</div>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                )}
 
                 {/* Full Should Do vs Avoid */}
                 <GuidanceListSection

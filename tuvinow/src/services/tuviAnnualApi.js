@@ -2,7 +2,7 @@ import { ssoRequest } from './ssoApi';
 import { requestAiChat, DEFAULT_AI_MODEL } from '../../../shared/src/utils/aiProxy.mjs';
 import { readOpenAiChatStream } from '../../../shared/src/utils/openAiSse.mjs';
 
-const LOCAL_CACHE_PREFIX = 'tuvinow_annual_cache_v6';
+const LOCAL_CACHE_PREFIX = 'tuvinow_annual_cache_v7';
 const LOCAL_DEFAULT_PROFILE_PREFIX = 'tuvinow_annual_default_profile_v1';
 
 function buildLocalCacheKey(scopeKey, chartKey, targetYear) {
