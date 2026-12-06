@@ -840,7 +840,7 @@ test('TuViAnnualPage auto-hydrates profiles/history and renders clean UX without
     assert.ok(!defaultHtml.includes('tv-annual-birth-editor'), 'Default chart must not open birth editor');
     assert.ok(defaultHtml.includes('🟢 Cát'));
     assert.ok(defaultHtml.includes('🟡 Bình hòa'));
-    assert.ok(defaultHtml.includes('🔴 Hung'));
+    assert.ok(defaultHtml.includes('🟠 Cần lưu ý'));
     assert.ok(!defaultHtml.includes('(≥75đ)'));
     assert.ok(!defaultHtml.includes('(55–74đ)'));
     assert.ok(!defaultHtml.includes('(&lt;55đ)'));

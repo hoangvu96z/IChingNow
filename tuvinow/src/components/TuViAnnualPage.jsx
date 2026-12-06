@@ -1634,7 +1634,7 @@ export default function TuViAnnualPage({
               <div className="tv-annual-color-legend" aria-label="Chú thích màu sắc tháng">
                 <span className="tv-legend-pill is-expand">🟢 Cát</span>
                 <span className="tv-legend-pill is-steady">🟡 Bình hòa</span>
-                <span className="tv-legend-pill is-defend">🔴 Hung</span>
+                <span className="tv-legend-pill is-defend">🟠 Cần lưu ý</span>
               </div>
             </div>
 
