@@ -1,6 +1,7 @@
 import { useState, useCallback, useEffect, useRef } from 'react';
 import { decryptData } from '../utils/cryptoUtils';
 import { ssoRequest } from '../services/ssoApi';
+import { encryptedSsoRequest } from '../services/tuviAnnualApi';
 import { decryptLegacyReadingFields } from '../../../shared/src/utils/decryptLegacyReadingFields.mjs';
 import { createReadingsApi } from '../../../shared/src/utils/readingsApi.mjs';
 import {
@@ -8,7 +9,15 @@ import {
   mergeReadingUpdatePayload,
 } from '../utils/historyDedup';
 
-const readingsApi = createReadingsApi({ app: 'tuvi', request: ssoRequest });
+const readingsRequest = (path, options = {}) => {
+  const method = String(options.method || 'GET').toUpperCase();
+  if (method === 'POST' || method === 'PATCH') {
+    return encryptedSsoRequest(path, options);
+  }
+  return ssoRequest(path, options);
+};
+
+const readingsApi = createReadingsApi({ app: 'tuvi', request: readingsRequest });
 
 // Readings use 'tuvi'; quota uses 'tuvinow', matching the existing SSO contract.
 export function useReadingsApi(isAuthenticated, userId) {

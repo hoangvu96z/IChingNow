@@ -1,58 +1,33 @@
 import { ssoRequest } from './ssoApi';
 import { requestAiChat, DEFAULT_AI_MODEL } from '../../../shared/src/utils/aiProxy.mjs';
 import { readOpenAiChatStream } from '../../../shared/src/utils/openAiSse.mjs';
+import { createTransportCryptoClient } from '../../../shared/src/utils/transportCrypto.mjs';
+export {
+  clearLocalAnnualPiiStorage,
+  clearMemoryAnnualCache,
+  readLocalAnnualCache,
+  writeLocalAnnualCache,
+  readLocalDefaultProfile,
+  writeLocalDefaultProfile,
+} from './tuviAnnualLocalCache.js';
 
-const LOCAL_CACHE_PREFIX = 'tuvinow_annual_cache_v7';
-const LOCAL_DEFAULT_PROFILE_PREFIX = 'tuvinow_annual_default_profile_v1';
+const transportCryptoClient = createTransportCryptoClient({
+  fetchKey: ({ signal } = {}) => ssoRequest('/tuvi-annual/transport-key', { signal }),
+});
 
-function buildLocalCacheKey(scopeKey, chartKey, targetYear) {
-  const scope = scopeKey ? String(scopeKey).trim() : 'guest';
-  return `${LOCAL_CACHE_PREFIX}:${scope}:${chartKey}:${targetYear}`;
-}
-
-export function readLocalAnnualCache(scopeKey, chartKey, targetYear) {
-  if (typeof localStorage === 'undefined' || !chartKey || !targetYear) return null;
-  try {
-    const raw = localStorage.getItem(buildLocalCacheKey(scopeKey, chartKey, targetYear));
-    return raw ? JSON.parse(raw) : null;
-  } catch {
-    return null;
-  }
-}
-
-export function writeLocalAnnualCache(scopeKey, chartKey, targetYear, payload) {
-  if (typeof localStorage === 'undefined' || !chartKey || !targetYear || !payload) return;
-  try {
-    localStorage.setItem(buildLocalCacheKey(scopeKey, chartKey, targetYear), JSON.stringify(payload));
-  } catch {
-    // Ignore storage quota errors
-  }
-}
-
-export function readLocalDefaultProfile(scopeKey) {
-  if (typeof localStorage === 'undefined') return null;
-  try {
-    const scope = scopeKey ? String(scopeKey).trim() : 'guest';
-    const raw = localStorage.getItem(`${LOCAL_DEFAULT_PROFILE_PREFIX}:${scope}`);
-    return raw ? JSON.parse(raw) : null;
-  } catch {
-    return null;
-  }
-}
-
-export function writeLocalDefaultProfile(scopeKey, profile) {
-  if (typeof localStorage === 'undefined' || !profile) return;
-  try {
-    const scope = scopeKey ? String(scopeKey).trim() : 'guest';
-    localStorage.setItem(`${LOCAL_DEFAULT_PROFILE_PREFIX}:${scope}`, JSON.stringify(profile));
-  } catch {
-    // Ignore storage errors
-  }
+/** Sends mutating requests wrapped in ECDH-P256 + AES-256-GCM transport encryption. */
+export async function encryptedSsoRequest(path, options = {}) {
+  return transportCryptoClient.requestWithEncryption(ssoRequest, path, options);
 }
 
 export async function lookupAnnualForecast(chartKey, year) {
-  const qs = new URLSearchParams({ chartKey, year: String(year) });
-  return ssoRequest(`/tuvi-annual/lookup?${qs.toString()}`);
+  return encryptedSsoRequest('/tuvi-annual/lookup', {
+    method: 'POST',
+    body: {
+      chartKey: String(chartKey || '').trim(),
+      targetYear: Number(year),
+    },
+  });
 }
 
 export async function listAnnualForecasts(year) {
@@ -61,14 +36,14 @@ export async function listAnnualForecasts(year) {
 }
 
 export async function upsertAnnualForecast(payload) {
-  return ssoRequest('/tuvi-annual', {
+  return encryptedSsoRequest('/tuvi-annual', {
     method: 'PUT',
     body: payload,
   });
 }
 
 export async function saveAnnualAiResult(id, { aiResult, aiModel }) {
-  return ssoRequest(`/tuvi-annual/${encodeURIComponent(id)}/ai`, {
+  return encryptedSsoRequest(`/tuvi-annual/${encodeURIComponent(id)}/ai`, {
     method: 'PATCH',
     body: { aiResult, aiModel },
   });
@@ -85,7 +60,7 @@ export async function getDefaultTuviProfile() {
 }
 
 export async function saveDefaultTuviProfile(birthProfile) {
-  return ssoRequest('/tuvi-annual/default-profile', {
+  return encryptedSsoRequest('/tuvi-annual/default-profile', {
     method: 'PUT',
     body: { birthProfile },
   });

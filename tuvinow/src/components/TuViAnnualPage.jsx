@@ -40,6 +40,8 @@ import {
   writeLocalAnnualCache,
   readLocalDefaultProfile,
   writeLocalDefaultProfile,
+  clearLocalAnnualPiiStorage,
+  clearMemoryAnnualCache,
 } from '../services/tuviAnnualApi.js';
 import './TuViAnnualPage.css';
 
@@ -647,11 +649,13 @@ export default function TuViAnnualPage({
   useEffect(() => {
     let cancelled = false;
     if (!isAuthenticated) {
+      clearMemoryAnnualCache();
       setDefaultProfileLoaded(true);
       setDefaultProfileInput(readLocalDefaultProfile(scopeKey) || null);
       return undefined;
     }
 
+    clearLocalAnnualPiiStorage();
     setDefaultProfileLoaded(false);
     const localDef = readLocalDefaultProfile(scopeKey);
     if (localDef) {
@@ -1041,6 +1045,13 @@ export default function TuViAnnualPage({
             </h2>
             <p className="tv-annual-subtitle">
               Hôm nay: <strong>Ngày {currentLunar.lunarDay} tháng {currentLunar.lunarMonth}{currentLunar.isLeapMonth ? ' nhuận' : ''} Âm lịch</strong> · Năm {currentLunar.yearCanChi} ({currentLunar.lunarYear})
+              {' · '}
+              <span
+                className="tv-annual-security-badge"
+                title="Thông tin ngày sinh và lá số được mã hóa AES-256-GCM khi lưu trữ và ECDH-P256 khi truyền tải"
+              >
+                🔒 Mã hóa AES-256
+              </span>
             </p>
           </div>
         </div>
