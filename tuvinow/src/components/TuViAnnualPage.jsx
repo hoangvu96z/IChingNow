@@ -1045,13 +1045,6 @@ export default function TuViAnnualPage({
             </h2>
             <p className="tv-annual-subtitle">
               Hôm nay: <strong>Ngày {currentLunar.lunarDay} tháng {currentLunar.lunarMonth}{currentLunar.isLeapMonth ? ' nhuận' : ''} Âm lịch</strong> · Năm {currentLunar.yearCanChi} ({currentLunar.lunarYear})
-              {' · '}
-              <span
-                className="tv-annual-security-badge"
-                title="Thông tin ngày sinh và lá số được mã hóa AES-256-GCM khi lưu trữ và ECDH-P256 khi truyền tải"
-              >
-                🔒 Mã hóa AES-256
-              </span>
             </p>
           </div>
         </div>

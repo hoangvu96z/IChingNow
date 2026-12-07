@@ -24,7 +24,7 @@ test('TuViAnnual local privacy guards & transport encryption wiring', async () =
 
   assert.match(apiSource, /from '\.\/tuviAnnualLocalCache\.js'/);
   assert.match(pageSource, /clearLocalAnnualPiiStorage\(\)/);
-  assert.match(pageSource, /🔒 Mã hóa AES-256/);
+  assert.doesNotMatch(pageSource, /Mã hóa AES-256/);
 });
 
 test('authenticated storage helpers keep PII out of localStorage while cleaning legacy keys', async () => {

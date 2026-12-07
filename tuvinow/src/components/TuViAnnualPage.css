@@ -58,19 +58,6 @@
   gap: 8px;
 }
 
-.tv-annual-security-badge {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  padding: 2px 8px;
-  border-radius: 999px;
-  font-size: 0.78rem;
-  font-weight: 600;
-  color: #047857;
-  background: rgba(16, 185, 129, 0.12);
-  border: 1px solid rgba(16, 185, 129, 0.28);
-}
-
 .tv-annual-pill-badge {
   display: inline-flex;
   align-items: center;
