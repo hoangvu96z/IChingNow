@@ -1,12 +1,13 @@
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
+import '@shared/styles/ecosystemTheme.css'
 import './index.css'
 import App from './App.jsx'
 import { LanguageProvider } from './context/LanguageContext.jsx'
 import { AuthProvider } from './context/AuthContext.jsx'
+import { applyEcosystemTheme, readEcosystemTheme } from '@shared/utils/themeSync.mjs'
 
-const savedTarotTheme = localStorage.getItem('tarotnow_theme') || 'dark';
-document.documentElement.setAttribute('data-theme', savedTarotTheme);
+applyEcosystemTheme(readEcosystemTheme('tarotnow_theme', 'light'));
 
 if (import.meta.env.PROD && 'serviceWorker' in navigator) {
   window.addEventListener('load', () => {

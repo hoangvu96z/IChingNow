@@ -49,6 +49,9 @@ const SHARED_SHIM_PLUGIN = {
     if (id.endsWith('/shared/src/utils/useStreak.js')) {
       return 'export function useStreak() { return { streak: 0, recordActivity: () => {} }; }';
     }
+    if (id.endsWith('/shared/src/hooks/useEcosystemTheme.js')) {
+      return "export function useEcosystemTheme(_legacyKeys = [], fallback = 'light') { return { theme: fallback, isDark: fallback === 'dark', isLight: fallback !== 'dark', setTheme: () => {}, toggleTheme: () => {} }; }";
+    }
     if (id.endsWith('/src/hooks/useReadingsApi.js')) {
       return 'export function useReadingsApi() { return { history: [], error: null, loading: false, loadHistory: async () => {}, persistReading: async () => null, deleteReading: async () => {}, deleteAllReadings: async () => {} }; }';
     }

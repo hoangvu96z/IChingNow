@@ -22,6 +22,7 @@ import SpiritualJournal from '@shared/components/SpiritualJournal.jsx';
 import GuidedTour from '@shared/components/GuidedTour.jsx';
 import AppFooter from '@shared/components/AppFooter.jsx';
 import { tarotTheme } from '@shared/themes/tarot.js';
+import { useEcosystemTheme } from '@shared/hooks/useEcosystemTheme.js';
 import { trackPageVisit } from '@shared/utils/analytics.js';
 import HistoryManagementModal from './components/HistoryManagementModal.jsx';
 import DailyCardPull from './components/DailyCardPull.jsx';
@@ -65,22 +66,8 @@ function ThemeToggleButton({ theme, onToggle, language }) {
 }
 
 export default function App() {
-  const [theme, setTheme] = useState(() => localStorage.getItem('tarotnow_theme') || 'dark');
+  const { theme, toggleTheme } = useEcosystemTheme('tarotnow_theme', 'light');
   const [tarotCards, setTarotCards] = useState([]);
-
-  useEffect(() => {
-    document.documentElement.setAttribute('data-theme', theme);
-    localStorage.setItem('tarotnow_theme', theme);
-  }, [theme]);
-
-  const toggleTheme = useCallback(() => {
-    setTheme((prev) => {
-      const next = prev === 'light' ? 'dark' : 'light';
-      document.documentElement.setAttribute('data-theme', next);
-      localStorage.setItem('tarotnow_theme', next);
-      return next;
-    });
-  }, []);
   const [activeMode, setActiveMode] = useState('random'); // 'random' | 'manual'
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
@@ -795,7 +782,7 @@ ${summaryObj.advice}${dignitySummaryAppend}
                 display: 'flex',
                 alignItems: 'center',
                 gap: 6,
-                fontFamily: "'Inter', sans-serif",
+                fontFamily: "var(--sn-font-sans, 'Be Vietnam Pro', sans-serif)",
                 transition: 'background 0.2s, border-color 0.2s',
                 whiteSpace: 'nowrap',
                 width: '100%',

@@ -3,12 +3,11 @@ import ReactDOM from 'react-dom/client';
 import App from './App.jsx';
 import { ErrorBoundary } from './components/ErrorBoundary.jsx';
 import { LanguageProvider } from './context/LanguageContext.jsx';
+import { applyEcosystemTheme, readEcosystemTheme } from '@shared/utils/themeSync.mjs';
+import '@shared/styles/ecosystemTheme.css';
 import './index.css';
 
-try {
-  const theme = localStorage.getItem('nn_theme_v2') || 'light';
-  document.documentElement.setAttribute('data-theme', theme);
-} catch {}
+applyEcosystemTheme(readEcosystemTheme(['nn_theme_v2', 'nn_theme'], 'light'));
 
 if (import.meta.env.PROD && 'serviceWorker' in navigator) {
   window.addEventListener('load', () => {

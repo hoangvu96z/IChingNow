@@ -2,6 +2,8 @@ import { useEffect, useMemo, useState } from 'react';
 import AppFooter from '@shared/components/AppFooter.jsx';
 import AppHeader from '@shared/components/AppHeader.jsx';
 import { useAuth } from '@shared/context/AuthContext.jsx';
+import { useEcosystemTheme } from '@shared/hooks/useEcosystemTheme.js';
+import { ecosystemTheme } from '@shared/themes/ecosystem.js';
 import { getAppLink } from '@shared/utils/appLinks.mjs';
 import {
   createDashboardModel,
@@ -10,50 +12,6 @@ import {
   millisecondsUntilNextLocalMidnight,
 } from './dashboardModel.mjs';
 import { fetchMeOverview, fetchTarotCards } from './overviewApi.mjs';
-
-const spiritNowThemes = {
-  light: {
-    bg: 'linear-gradient(135deg, #0d1f33 0%, #16324f 50%, #0d1f33 100%)',
-    accent: '#7dd3c7',
-    accentSoft: 'rgba(125, 211, 199, 0.16)',
-    accentHover: 'rgba(125, 211, 199, 0.26)',
-    text: '#eef2f8',
-    textMuted: '#b6c5d8',
-    border: 'rgba(125, 211, 199, 0.24)',
-    drawerBg: '#0d1f33',
-    dropdownBg: '#ffffff',
-    dropdownBorder: 'rgba(13, 130, 118, 0.28)',
-    dropdownItemText: '#142032',
-    dropdownItemSub: '#52637a',
-    dropdownHeader: '#0d8276',
-    dropdownArrow: '#0d8276',
-    hoverBg: 'rgba(13, 130, 118, 0.08)',
-    footerBg: 'transparent',
-    footerBorder: 'var(--sp-card-border)',
-    footerText: 'var(--sp-text-muted)',
-    titleFont: 'Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif',
-  },
-  dark: {
-    bg: 'rgba(7, 15, 27, 0.88)',
-    accent: '#7dd3c7',
-    accentSoft: 'rgba(125, 211, 199, 0.14)',
-    accentHover: 'rgba(125, 211, 199, 0.24)',
-    text: '#eef2f8',
-    textMuted: '#9aaabe',
-    border: 'rgba(211, 223, 242, 0.12)',
-    drawerBg: '#08111f',
-    dropdownBg: '#0b1626',
-    dropdownBorder: 'rgba(125, 211, 199, 0.25)',
-    dropdownItemText: '#eef2f8',
-    dropdownItemSub: '#9aaabe',
-    dropdownHeader: '#7dd3c7',
-    dropdownArrow: '#7dd3c7',
-    hoverBg: 'rgba(125, 211, 199, 0.12)',
-    footerBorder: 'rgba(211, 223, 242, 0.12)',
-    footerText: '#9aaabe',
-    titleFont: 'Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif',
-  },
-};
 
 function ThemeToggleButton({ theme, onToggle }) {
   const isLight = theme === 'light';
@@ -110,7 +68,7 @@ function StreakSummary({ apps, loading }) {
 }
 
 function App() {
-  const [theme, setTheme] = useState(() => localStorage.getItem('spiritnow_theme') || 'light');
+  const { theme, toggleTheme } = useEcosystemTheme('spiritnow_theme', 'light');
   const { user, isLoading: authLoading, isAuthenticated } = useAuth();
   const [overviewResult, setOverviewResult] = useState({ ownerId: null, data: null });
   const [overviewLoading, setOverviewLoading] = useState(false);
@@ -119,21 +77,6 @@ function App() {
   const [tarotError, setTarotError] = useState('');
   const [retryKey, setRetryKey] = useState(0);
   const [dashboardDate, setDashboardDate] = useState(() => new Date());
-
-  useEffect(() => {
-    document.documentElement.setAttribute('data-theme', theme);
-    localStorage.setItem('spiritnow_theme', theme);
-  }, [theme]);
-
-  const toggleTheme = () => {
-    setTheme((prev) => {
-      const next = prev === 'light' ? 'dark' : 'light';
-      document.documentElement.setAttribute('data-theme', next);
-      localStorage.setItem('spiritnow_theme', next);
-      return next;
-    });
-  };
-  const activeSpiritTheme = spiritNowThemes[theme] || spiritNowThemes.light;
 
   useEffect(() => {
     let midnightTimer;
@@ -214,7 +157,7 @@ function App() {
     <div className="spirit-shell">
       <AppHeader
         appId="spiritnow"
-        colors={activeSpiritTheme}
+        colors={ecosystemTheme}
         title="SpiritNow"
         subtitle="Hệ sinh thái SpiritNow"
         onLogoClick={() => {
@@ -311,7 +254,7 @@ function App() {
         </section>
       </main>
 
-      <AppFooter compact showApps={false} colors={activeSpiritTheme} tagline="Một nơi để tiếp tục hành trình qua Kinh Dịch, Tarot, Tử Vi và ghi chú." />
+      <AppFooter compact showApps={false} colors={ecosystemTheme} tagline="Một nơi để tiếp tục hành trình qua Kinh Dịch, Tarot, Tử Vi và ghi chú." />
     </div>
   );
 }

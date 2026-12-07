@@ -11,29 +11,30 @@
 }
 
 /* ─── LIGHT MODE (Default) ─────────────────────────────────────────────────── */
-:root {
-  /* Color Palette — Light */
-  --bg-primary: #f7f5f0;
-  --bg-secondary: #eee9e0;
-  --bg-card: #ffffff;
-  --bg-glass: rgba(255, 255, 255, 0.96);
-  --bg-input: #ffffff;
+:root,
+[data-theme="light"] {
+  /* Color Palette — Light (Warm Parchment & Imperial Gold) */
+  --bg-primary: var(--sn-bg, #faf4e6);
+  --bg-secondary: var(--sn-bg-soft, #f2e7cf);
+  --bg-card: var(--sn-surface, #fffdf8);
+  --bg-glass: rgba(255, 253, 248, 0.94);
+  --bg-input: var(--sn-surface-elevated, #ffffff);
   
-  --accent-gold: #854d0e;
-  --accent-gold-bright: #713f12;
-  --accent-gold-dim: rgba(133, 77, 14, 0.12);
+  --accent-gold: var(--sn-gold, #b8821a);
+  --accent-gold-bright: var(--sn-gold-bright, #d49b2a);
+  --accent-gold-dim: var(--sn-gold-soft, rgba(184, 130, 26, 0.12));
   --accent-purple: #581c87;
   --accent-purple-dim: rgba(88, 28, 135, 0.1);
-  --accent-cyan: #0f766e;
-  --accent-cyan-dim: rgba(15, 118, 110, 0.1);
+  --accent-cyan: var(--sn-jade, #1e7154);
+  --accent-cyan-dim: var(--sn-jade-soft, rgba(30, 113, 84, 0.12));
   
-  --text-primary: #111827;
-  --text-secondary: #374151;
-  --text-muted: #4b5563;
-  --text-gold: #854d0e;
+  --text-primary: var(--sn-text, #2b1b12);
+  --text-secondary: var(--sn-text-secondary, #5c4332);
+  --text-muted: var(--sn-text-muted, #806550);
+  --text-gold: var(--sn-gold, #b8821a);
   
-  --border-subtle: #cbd5e1;
-  --border-gold: #b45309;
+  --border-subtle: var(--sn-border, rgba(116, 84, 48, 0.18));
+  --border-gold: var(--sn-border-strong, rgba(184, 130, 26, 0.36));
   --border-purple: #7e22ce;
   
   /* Star Status Colors - Rich and high contrast on Light backgrounds */
@@ -50,16 +51,16 @@
   --hoa-ky: #475569;
   
   /* Background Effects */
-  --bg-gradient-1: rgba(133, 77, 14, 0.05);
+  --bg-gradient-1: rgba(184, 130, 26, 0.06);
   --bg-gradient-2: rgba(88, 28, 135, 0.04);
-  --bg-gradient-3: rgba(15, 118, 110, 0.03);
-  --bg-orb-1: rgba(133, 77, 14, 0.07);
-  --bg-orb-2: rgba(88, 28, 135, 0.05);
-  --star-particle-color: rgba(133, 77, 14, 0.25);
-  --header-bg: rgba(255, 255, 255, 0.94);
-  --header-border: #e2e8f0;
-  --scrollbar-thumb: rgba(0, 0, 0, 0.2);
-  --scrollbar-thumb-hover: rgba(0, 0, 0, 0.35);
+  --bg-gradient-3: rgba(30, 113, 84, 0.04);
+  --bg-orb-1: rgba(184, 130, 26, 0.08);
+  --bg-orb-2: rgba(158, 75, 43, 0.06);
+  --star-particle-color: rgba(184, 130, 26, 0.25);
+  --header-bg: var(--sn-header-bg, linear-gradient(135deg, #2b180e 0%, #4a2816 50%, #2b180e 100%));
+  --header-border: var(--sn-border-strong, rgba(184, 130, 26, 0.36));
+  --scrollbar-thumb: rgba(43, 27, 18, 0.2);
+  --scrollbar-thumb-hover: rgba(43, 27, 18, 0.35);
   
   /* Badges — Light */
   --badge-tuan-bg: rgba(29, 78, 216, 0.12);
@@ -72,12 +73,12 @@
   --badge-than-color: #0f766e;
   
   /* Submit Button */
-  --btn-submit-bg: linear-gradient(135deg, #92400e 0%, #b45309 50%, #78350f 100%);
-  --btn-submit-color: #ffffff;
-  --btn-submit-glow: rgba(146, 64, 14, 0.38);
-  --btn-submit-disabled-bg: #eef2f6;
-  --btn-submit-disabled-color: #64748b;
-  --btn-submit-disabled-border: #cbd5e1;
+  --btn-submit-bg: var(--sn-nav-gradient, linear-gradient(95deg, #8f5220 0%, #bd802a 50%, #d29a37 100%));
+  --btn-submit-color: var(--sn-on-gold, #fffdf8);
+  --btn-submit-glow: rgba(184, 130, 26, 0.36);
+  --btn-submit-disabled-bg: var(--sn-bg-soft, #f2e7cf);
+  --btn-submit-disabled-color: var(--sn-text-muted, #806550);
+  --btn-submit-disabled-border: var(--sn-border, rgba(116, 84, 48, 0.18));
   
   /* Spacing */
   --gap-xs: 4px;
@@ -93,12 +94,12 @@
   --radius-xl: 24px;
   
   /* Typography */
-  --font-serif: 'Cormorant Garamond', 'Georgia', serif;
-  --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  --font-serif: var(--sn-font-serif, 'Noto Serif', Georgia, serif);
+  --font-sans: var(--sn-font-sans, 'Be Vietnam Pro', system-ui, -apple-system, BlinkMacSystemFont, sans-serif);
   
   /* Shadows */
-  --shadow-card: 0 4px 20px rgba(0, 0, 0, 0.07), 0 0 0 1px var(--border-subtle);
-  --shadow-glow-gold: 0 0 20px rgba(133, 77, 14, 0.12);
+  --shadow-card: var(--sn-shadow-card, 0 4px 18px rgba(43, 27, 18, 0.08)), 0 0 0 1px var(--border-subtle);
+  --shadow-glow-gold: 0 0 20px rgba(184, 130, 26, 0.14);
   --shadow-glow-purple: 0 0 20px rgba(88, 28, 135, 0.08);
   
   color-scheme: light;
@@ -106,27 +107,27 @@
 
 /* ─── DARK MODE ────────────────────────────────────────────────────────────── */
 [data-theme="dark"] {
-  --bg-primary: #0a0a14;
-  --bg-secondary: #12121f;
-  --bg-card: rgba(20, 20, 40, 0.85);
-  --bg-glass: rgba(25, 25, 50, 0.6);
-  --bg-input: rgba(30, 30, 55, 0.7);
+  --bg-primary: var(--sn-bg, #140f0c);
+  --bg-secondary: var(--sn-bg-soft, #1d1510);
+  --bg-card: var(--sn-surface, #241a14);
+  --bg-glass: rgba(36, 26, 20, 0.88);
+  --bg-input: var(--sn-bg-soft, #1d1510);
   
-  --accent-gold: #d4a574;
-  --accent-gold-bright: #f0c987;
-  --accent-gold-dim: rgba(212, 165, 116, 0.15);
+  --accent-gold: var(--sn-gold, #e4b44c);
+  --accent-gold-bright: var(--sn-gold-bright, #f0ca73);
+  --accent-gold-dim: var(--sn-gold-soft, rgba(228, 180, 76, 0.14));
   --accent-purple: #a78bfa;
   --accent-purple-dim: rgba(167, 139, 250, 0.18);
-  --accent-cyan: #06b6d4;
-  --accent-cyan-dim: rgba(6, 182, 212, 0.15);
+  --accent-cyan: var(--sn-jade, #58c49b);
+  --accent-cyan-dim: var(--sn-jade-soft, rgba(88, 196, 155, 0.15));
   
-  --text-primary: rgba(255, 255, 255, 0.92);
-  --text-secondary: rgba(255, 255, 255, 0.65);
-  --text-muted: rgba(255, 255, 255, 0.4);
-  --text-gold: #d4a574;
+  --text-primary: var(--sn-text, #f6efe4);
+  --text-secondary: var(--sn-text-secondary, #d5c3ae);
+  --text-muted: var(--sn-text-muted, #a7907a);
+  --text-gold: var(--sn-gold, #e4b44c);
   
-  --border-subtle: rgba(255, 255, 255, 0.08);
-  --border-gold: rgba(212, 165, 116, 0.3);
+  --border-subtle: var(--sn-border, rgba(228, 180, 76, 0.18));
+  --border-gold: var(--sn-border-strong, rgba(228, 180, 76, 0.4));
   --border-purple: rgba(167, 139, 250, 0.35);
   
   --star-mieu: #ffd700;
@@ -140,16 +141,16 @@
   --hoa-khoa: #90caf9;
   --hoa-ky: #e0e0e0;
   
-  --bg-gradient-1: rgba(139, 92, 246, 0.08);
-  --bg-gradient-2: rgba(212, 165, 116, 0.06);
-  --bg-gradient-3: rgba(6, 182, 212, 0.04);
-  --bg-orb-1: rgba(139, 92, 246, 0.1);
-  --bg-orb-2: rgba(212, 165, 116, 0.08);
-  --star-particle-color: rgba(255, 255, 255, 0.6);
-  --header-bg: rgba(10, 10, 20, 0.85);
-  --header-border: rgba(255, 255, 255, 0.06);
-  --scrollbar-thumb: rgba(255, 255, 255, 0.1);
-  --scrollbar-thumb-hover: rgba(255, 255, 255, 0.2);
+  --bg-gradient-1: rgba(228, 180, 76, 0.06);
+  --bg-gradient-2: rgba(223, 122, 87, 0.05);
+  --bg-gradient-3: rgba(88, 196, 155, 0.04);
+  --bg-orb-1: rgba(228, 180, 76, 0.08);
+  --bg-orb-2: rgba(223, 122, 87, 0.06);
+  --star-particle-color: rgba(246, 239, 228, 0.45);
+  --header-bg: var(--sn-header-bg, linear-gradient(135deg, #160d08 0%, #2b1910 50%, #160d08 100%));
+  --header-border: var(--sn-border, rgba(228, 180, 76, 0.18));
+  --scrollbar-thumb: rgba(228, 180, 76, 0.22);
+  --scrollbar-thumb-hover: rgba(228, 180, 76, 0.38);
   
   --badge-tuan-bg: rgba(33, 150, 243, 0.22);
   --badge-tuan-color: #90caf9;
@@ -160,15 +161,15 @@
   --badge-than-bg: rgba(6, 182, 212, 0.2);
   --badge-than-color: #67e8f9;
   
-  --btn-submit-bg: linear-gradient(135deg, #b8860b 0%, #d4a574 50%, #b8860b 100%);
-  --btn-submit-color: #1a0a06;
-  --btn-submit-glow: rgba(212, 165, 116, 0.4);
-  --btn-submit-disabled-bg: rgba(255, 255, 255, 0.12);
-  --btn-submit-disabled-color: rgba(255, 255, 255, 0.82);
-  --btn-submit-disabled-border: rgba(255, 255, 255, 0.22);
+  --btn-submit-bg: linear-gradient(135deg, #b8821a 0%, #e4b44c 50%, #b8821a 100%);
+  --btn-submit-color: var(--sn-on-gold, #18100b);
+  --btn-submit-glow: rgba(228, 180, 76, 0.36);
+  --btn-submit-disabled-bg: rgba(246, 239, 228, 0.1);
+  --btn-submit-disabled-color: rgba(246, 239, 228, 0.72);
+  --btn-submit-disabled-border: var(--sn-border, rgba(228, 180, 76, 0.22));
   
-  --shadow-card: 0 4px 24px rgba(0, 0, 0, 0.3), 0 0 0 1px var(--border-subtle);
-  --shadow-glow-gold: 0 0 20px rgba(212, 165, 116, 0.15);
+  --shadow-card: var(--sn-shadow-card, 0 6px 24px rgba(0, 0, 0, 0.36)), 0 0 0 1px var(--border-subtle);
+  --shadow-glow-gold: 0 0 20px rgba(228, 180, 76, 0.16);
   --shadow-glow-purple: 0 0 20px rgba(139, 92, 246, 0.15);
   
   color-scheme: dark;
@@ -187,7 +188,7 @@ html, body, .app-bg, .app-header, .form-card, .palace-card, .chart-center, .summ
 }
 
 body {
-  font-family: var(--font-sans);
+  font-family: var(--sn-font-sans, var(--font-sans));
   background: var(--bg-primary);
   color: var(--text-primary);
   min-height: 100vh;

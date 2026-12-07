@@ -1,0 +1,165 @@
+import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import { useEcosystemTheme } from '@shared/hooks/useEcosystemTheme.js';
+import { BLOG_ARTICLES } from './data/blogArticles.js';
+import { fetchPublishedBlogPosts } from './services/blogApi.js';
+import { buildBlogHash, mergeBlogArticles, parseHashRoute } from './utils/homeModel.mjs';
+import HomeHeader from './components/HomeHeader.jsx';
+import { HeroMandalaArtwork } from './components/MandalaArtwork.jsx';
+import AppsShowcase from './components/AppsShowcase.jsx';
+import LibraryExplorer from './components/LibraryExplorer.jsx';
+import BlogShowcase from './components/BlogShowcase.jsx';
+import BlogArticleView from './components/BlogArticleView.jsx';
+import HomeFooter from './components/HomeFooter.jsx';
+
+const SECTION_DOM_IDS = {
+  hero: 'top',
+  apps: 'apps-section',
+  library: 'library-section',
+  blog: 'blog-section',
+};
+
+export default function App() {
+  const { theme, toggleTheme } = useEcosystemTheme(['spiritnow_theme', 'tuvinow_theme', 'iching_theme'], 'light');
+
+  const [articles, setArticles] = useState(BLOG_ARTICLES);
+  const [route, setRoute] = useState(() =>
+    typeof window !== 'undefined' ? parseHashRoute(window.location.hash) : { view: 'home', slug: null },
+  );
+  const [activeSection, setActiveSection] = useState('hero');
+
+  useEffect(() => {
+    const controller = new AbortController();
+    fetchPublishedBlogPosts({ signal: controller.signal })
+      .then((remotePosts) => {
+        if (Array.isArray(remotePosts) && remotePosts.length > 0) {
+          setArticles(mergeBlogArticles(remotePosts, BLOG_ARTICLES));
+        }
+      })
+      .catch(() => {
+        // Keep built-in study articles when backend blog API is unreachable
+      });
+    return () => controller.abort();
+  }, []);
+
+  useEffect(() => {
+    const onHashChange = () => {
+      setRoute(parseHashRoute(window.location.hash));
+    };
+    window.addEventListener('hashchange', onHashChange);
+    return () => window.removeEventListener('hashchange', onHashChange);
+  }, []);
+
+  const currentArticle = useMemo(() => {
+    if (route.view !== 'article' || !route.slug) return null;
+    return articles.find((a) => a.slug === route.slug) || articles[0];
+  }, [articles, route]);
+
+  const handleOpenArticle = useCallback((slug) => {
+    const nextHash = buildBlogHash(slug);
+    if (window.location.hash !== nextHash) {
+      window.location.hash = nextHash;
+    } else {
+      setRoute({ view: 'article', slug });
+    }
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }, []);
+
+  const handleNavigateSection = useCallback((sectionId) => {
+    setActiveSection(sectionId);
+    if (window.location.hash) {
+      window.history.pushState(null, '', window.location.pathname + window.location.search);
+      setRoute({ view: 'home', slug: null });
+    }
+    requestAnimationFrame(() => {
+      const targetId = SECTION_DOM_IDS[sectionId] || 'top';
+      if (sectionId === 'hero') {
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+        return;
+      }
+      const el = document.getElementById(targetId);
+      if (el) {
+        el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      } else {
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+    });
+  }, []);
+
+  return (
+    <div id="top" className="hh-shell">
+      <HomeHeader
+        theme={theme}
+        onToggleTheme={toggleTheme}
+        activeSection={currentArticle ? 'blog' : activeSection}
+        onNavigateSection={handleNavigateSection}
+      />
+
+      <main className="hh-main">
+        {currentArticle ? (
+          <BlogArticleView
+            article={currentArticle}
+            articles={articles}
+            onBackHome={() => handleNavigateSection('blog')}
+            onOpenArticle={handleOpenArticle}
+          />
+        ) : (
+          <>
+            {/* Hero Banner modeled on runechualanh.com (warm parchment fading smoothly into white/surface) */}
+            <section className="hh-hero-band" aria-labelledby="hero-title">
+              <div className="hh-container hh-hero-grid">
+                <div className="hh-hero-copy">
+                  <span className="hh-hero-pill">🏮 Hệ Sinh Thái Huyền Học Thực Hành</span>
+                  <h1 id="hero-title" className="hh-hero-title">
+                    HuyenHocApp
+                    <br />
+                    Khám Phá Tử Vi,
+                    <br />
+                    Giải Mã Kinh Dịch &amp; Tarot
+                  </h1>
+                  <p className="hh-hero-intro">
+                    Nơi hội tụ trọn bộ công cụ an sao Tử Vi, gieo quẻ Kinh Dịch – Lục Hào, trải bài Tarot 78 lá và kho bài học nền tảng giúp bạn tự học, chiêm nghiệm và ghi chép có hệ thống.
+                  </p>
+                  <div className="hh-hero-actions">
+                    <button
+                      type="button"
+                      className="hh-btn hh-btn-primary"
+                      onClick={() => handleNavigateSection('apps')}
+                    >
+                      Khám Phá 6 Ứng Dụng →
+                    </button>
+                    <button
+                      type="button"
+                      className="hh-btn hh-btn-outline"
+                      onClick={() => handleNavigateSection('blog')}
+                    >
+                      Đọc Blog Huyền Học
+                    </button>
+                  </div>
+                </div>
+
+                <div className="hh-hero-art">
+                  <HeroMandalaArtwork />
+                </div>
+              </div>
+              <div className="hh-hero-fade" aria-hidden="true" />
+            </section>
+
+            {/* Quick Apps Grid */}
+            <AppsShowcase />
+
+            {/* 3-Level Interactive Reference Library */}
+            <LibraryExplorer onOpenArticle={handleOpenArticle} />
+
+            {/* Blog & Educational Guides Showcase */}
+            <BlogShowcase articles={articles} onOpenArticle={handleOpenArticle} />
+          </>
+        )}
+      </main>
+
+      <HomeFooter
+        onNavigateSection={handleNavigateSection}
+        onOpenArticle={handleOpenArticle}
+      />
+    </div>
+  );
+}

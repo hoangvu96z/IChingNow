@@ -131,10 +131,10 @@ export default function AppFooter({
             flexWrap: 'wrap',
             justifyContent: 'center',
             padding: '8px 18px',
-            background: 'linear-gradient(135deg, rgba(6, 182, 212, 0.08) 0%, rgba(14, 165, 233, 0.12) 100%)',
-            border: '1px solid rgba(6, 182, 212, 0.25)',
+            background: 'var(--sn-gold-soft, rgba(184, 130, 26, 0.1))',
+            border: '1px solid var(--sn-border-strong, rgba(184, 130, 26, 0.3))',
             borderRadius: 28,
-            boxShadow: '0 2px 10px rgba(6, 182, 212, 0.08)',
+            boxShadow: '0 2px 10px rgba(43, 27, 18, 0.08)',
           }}>
             <span style={{
               fontSize: '0.8125rem',
@@ -172,23 +172,23 @@ export default function AppFooter({
                   gap: 6,
                   fontSize: '0.8125rem',
                   fontWeight: 600,
-                  color: '#ffffff',
+                  color: '#fffdf8',
                   textDecoration: 'none',
                   padding: '5px 14px',
                   borderRadius: 16,
-                  background: 'linear-gradient(135deg, #0284c7 0%, #0369a1 100%)',
-                  boxShadow: '0 2px 8px rgba(2, 132, 199, 0.35)',
+                  background: 'linear-gradient(135deg, #9f6128 0%, #c6862c 100%)',
+                  boxShadow: '0 2px 8px rgba(159, 97, 40, 0.35)',
                   transition: 'all 0.2s ease',
                 }}
                 onMouseEnter={(e) => {
-                  e.currentTarget.style.background = 'linear-gradient(135deg, #0369a1 0%, #075985 100%)';
+                  e.currentTarget.style.background = 'linear-gradient(135deg, #874e1d 0%, #b37320 100%)';
                   e.currentTarget.style.transform = 'translateY(-1px)';
-                  e.currentTarget.style.boxShadow = '0 4px 14px rgba(2, 132, 199, 0.5)';
+                  e.currentTarget.style.boxShadow = '0 4px 14px rgba(159, 97, 40, 0.5)';
                 }}
                 onMouseLeave={(e) => {
-                  e.currentTarget.style.background = 'linear-gradient(135deg, #0284c7 0%, #0369a1 100%)';
+                  e.currentTarget.style.background = 'linear-gradient(135deg, #9f6128 0%, #c6862c 100%)';
                   e.currentTarget.style.transform = 'translateY(0)';
-                  e.currentTarget.style.boxShadow = '0 2px 8px rgba(2, 132, 199, 0.35)';
+                  e.currentTarget.style.boxShadow = '0 2px 8px rgba(159, 97, 40, 0.35)';
                 }}
               >
                 <span style={{ fontSize: '0.875rem' }}>💬</span>

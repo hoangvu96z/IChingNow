@@ -1,21 +1,19 @@
-@import url('https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;0,700;0,900;1,400;1,700&family=Inter:wght@300;400;500;600;700&display=swap');
-
 :root {
-  --font-heading: 'Playfair Display', serif;
-  --font-body: 'Inter', sans-serif;
+  --font-heading: var(--sn-font-serif, 'Noto Serif', Georgia, serif);
+  --font-body: var(--sn-font-sans, 'Be Vietnam Pro', system-ui, -apple-system, sans-serif);
 
-  /* Colors */
-  --bg-dark: #070512;
-  --bg-panel: rgba(22, 17, 45, 0.65);
-  --bg-panel-hover: rgba(30, 24, 58, 0.8);
-  --border-gold: rgba(212, 175, 55, 0.35);
-  --border-gold-hover: rgba(212, 175, 55, 0.7);
-  --gold-color: #e5c158;
-  --gold-glow: rgba(229, 193, 88, 0.2);
-  --text-primary: #f5f4fa;
-  --text-muted: #a69fbf;
-  --violet-glow: rgba(138, 43, 226, 0.3);
-  --accent-purple: #9b51e0;
+  /* Colors — Warm Trầm Hương & Candlelight Gold */
+  --bg-dark: #140f0c;
+  --bg-panel: rgba(36, 26, 20, 0.84);
+  --bg-panel-hover: rgba(46, 34, 26, 0.92);
+  --border-gold: rgba(228, 180, 76, 0.32);
+  --border-gold-hover: rgba(228, 180, 76, 0.65);
+  --gold-color: #e4b44c;
+  --gold-glow: rgba(228, 180, 76, 0.22);
+  --text-primary: #f6efe4;
+  --text-muted: #a7907a;
+  --violet-glow: rgba(223, 122, 87, 0.14);
+  --accent-purple: #df7a57;
   
   --radius-lg: 16px;
   --radius-md: 8px;
@@ -43,7 +41,7 @@ body {
   position: fixed;
   top: 0; left: 0; right: 0; bottom: 0;
   z-index: -2;
-  background: radial-gradient(circle at 50% 50%, #150f2f 0%, #070512 100%);
+  background: radial-gradient(circle at 50% 45%, #2b1a10 0%, #140f0c 70%, #0e0a08 100%);
   overflow: hidden;
 }
 
@@ -52,12 +50,12 @@ body {
   position: absolute;
   top: 0; left: 0; width: 100%; height: 100%;
   background-image: 
-    radial-gradient(rgba(255, 255, 255, 0.8) 1.5px, transparent 1.5px),
-    radial-gradient(rgba(255, 255, 255, 0.5) 1px, transparent 1px),
-    radial-gradient(rgba(214, 175, 55, 0.6) 1.5px, transparent 1.5px);
+    radial-gradient(rgba(246, 239, 228, 0.65) 1.5px, transparent 1.5px),
+    radial-gradient(rgba(228, 180, 76, 0.5) 1px, transparent 1px),
+    radial-gradient(rgba(228, 180, 76, 0.65) 1.5px, transparent 1.5px);
   background-size: 550px 550px, 350px 350px, 250px 250px;
   background-position: 0 0, 40px 60px, 130px 270px;
-  opacity: 0.35;
+  opacity: 0.28;
   animation: starsTwinkle 120s linear infinite;
 }
 
@@ -73,7 +71,7 @@ body {
 .nebula-glow-right {
   position: fixed;
   bottom: -10%; right: -10%; width: 50%; height: 50%;
-  background: radial-gradient(circle, rgba(229, 193, 88, 0.08) 0%, transparent 70%);
+  background: radial-gradient(circle, rgba(228, 180, 76, 0.1) 0%, transparent 70%);
   z-index: -1;
   pointer-events: none;
   filter: blur(80px);
@@ -3373,9 +3371,9 @@ input:checked + .toggle-slider:before {
 }
 
 .ai-settings-select {
-  background: #1c172e;
-  border: 1px solid rgba(255, 255, 255, 0.08);
-  color: #fff;
+  background: var(--sn-bg-soft, #1d1510);
+  border: 1px solid var(--sn-border, rgba(228, 180, 76, 0.18));
+  color: var(--text-primary);
 }
 
 /* ─── Follow-up Section ─── */
@@ -3404,25 +3402,36 @@ input:checked + .toggle-slider:before {
   background: rgba(167, 139, 250, 0.18);
 }
 
-/* ─── Theme toggle & Light mode palette for TarotNow (default stays dark) ─── */
+/* ─── Theme toggle & Light/Dark mode palette for TarotNow (Trầm Hương & Giấy Dó) ─── */
 :root,
 [data-theme="dark"] {
   color-scheme: dark;
+  --bg-dark: #140f0c;
+  --bg-panel: rgba(36, 26, 20, 0.84);
+  --bg-panel-hover: rgba(46, 34, 26, 0.92);
+  --border-gold: rgba(228, 180, 76, 0.32);
+  --border-gold-hover: rgba(228, 180, 76, 0.65);
+  --gold-color: #e4b44c;
+  --gold-glow: rgba(228, 180, 76, 0.22);
+  --text-primary: #f6efe4;
+  --text-muted: #a7907a;
+  --violet-glow: rgba(223, 122, 87, 0.14);
+  --accent-purple: #df7a57;
 }
 
 [data-theme="light"] {
   color-scheme: light;
-  --bg-dark: #f7f4ec;
-  --bg-panel: rgba(255, 252, 245, 0.92);
-  --bg-panel-hover: rgba(255, 249, 236, 0.98);
-  --border-gold: rgba(164, 120, 18, 0.34);
-  --border-gold-hover: rgba(164, 120, 18, 0.65);
-  --gold-color: #9e6f0c;
-  --gold-glow: rgba(158, 111, 12, 0.16);
-  --text-primary: #201a30;
-  --text-muted: #5e5478;
-  --violet-glow: rgba(124, 58, 237, 0.14);
-  --accent-purple: #7c3aed;
+  --bg-dark: var(--sn-bg, #faf4e6);
+  --bg-panel: var(--sn-surface, #fffdf8);
+  --bg-panel-hover: var(--sn-surface-hover, #fbf6ea);
+  --border-gold: var(--sn-border-strong, rgba(184, 130, 26, 0.36));
+  --border-gold-hover: rgba(184, 130, 26, 0.65);
+  --gold-color: var(--sn-gold, #b8821a);
+  --gold-glow: var(--sn-gold-soft, rgba(184, 130, 26, 0.12));
+  --text-primary: var(--sn-text, #2b1b12);
+  --text-muted: var(--sn-text-muted, #806550);
+  --violet-glow: var(--sn-terracotta-soft, rgba(158, 75, 43, 0.12));
+  --accent-purple: var(--sn-terracotta, #9e4b2b);
 }
 
 .theme-toggle {
@@ -3435,9 +3444,9 @@ input:checked + .toggle-slider:before {
   min-height: 36px;
   padding: 0;
   border-radius: 8px;
-  background: rgba(229, 193, 88, 0.14);
-  border: 1px solid rgba(229, 193, 88, 0.32);
-  color: #e5c158;
+  background: var(--sn-gold-soft, rgba(228, 180, 76, 0.14));
+  border: 1px solid var(--sn-border-strong, rgba(228, 180, 76, 0.36));
+  color: var(--sn-gold, #e4b44c);
   font: inherit;
   font-size: 1rem;
   line-height: 1;
@@ -3448,8 +3457,8 @@ input:checked + .toggle-slider:before {
 }
 
 .theme-toggle:hover {
-  background: rgba(229, 193, 88, 0.24);
-  border-color: #e5c158;
+  background: var(--sn-gold-hover, rgba(228, 180, 76, 0.24));
+  border-color: var(--sn-gold, #e4b44c);
 }
 
 .app-header-drawer .theme-toggle {
@@ -3482,39 +3491,39 @@ input:checked + .toggle-slider:before {
 }
 
 [data-theme="light"] .stars-background {
-  background: radial-gradient(circle at 50% 25%, #fffdf7 0%, #f4efe2 65%, #ebe3d0 100%);
+  background: radial-gradient(circle at 50% 25%, var(--sn-surface, #fffdf8) 0%, var(--sn-bg, #faf4e6) 65%, var(--sn-bg-soft, #f2e7cf) 100%);
 }
 
 [data-theme="light"] .stars-background::before {
-  opacity: 0.12;
+  opacity: 0.04;
 }
 
 [data-theme="light"] .nebula-glow,
 [data-theme="light"] .nebula-glow-right {
-  opacity: 0.25;
+  opacity: 0.18;
 }
 
 [data-theme="light"] .glass-panel {
   background: var(--bg-panel);
   border-color: var(--border-gold);
-  box-shadow: 0 10px 30px rgba(42, 31, 61, 0.08);
+  box-shadow: var(--sn-shadow-card, 0 10px 30px rgba(43, 27, 18, 0.08));
 }
 
 [data-theme="light"] .custom-textarea,
 [data-theme="light"] .custom-select {
-  background: #ffffff;
+  background: var(--sn-surface, #fffdf8);
   color: var(--text-primary);
-  border-color: rgba(164, 120, 18, 0.36);
+  border-color: var(--sn-border-strong, rgba(184, 130, 26, 0.36));
 }
 
 [data-theme="light"] .custom-select option {
-  background: #ffffff;
+  background: var(--sn-surface, #fffdf8);
   color: var(--text-primary);
 }
 
 [data-theme="light"] .mode-switcher {
-  background: rgba(242, 235, 220, 0.92);
-  border-color: rgba(164, 120, 18, 0.32);
+  background: var(--sn-bg-soft, #f2e7cf);
+  border-color: var(--sn-border-strong, rgba(184, 130, 26, 0.36));
 }
 
 [data-theme="light"] .mode-switcher-btn {
@@ -3522,51 +3531,51 @@ input:checked + .toggle-slider:before {
 }
 
 [data-theme="light"] .mode-switcher-btn.active {
-  background: #ffffff;
+  background: var(--sn-surface, #fffdf8);
   color: var(--gold-color);
-  border-color: rgba(164, 120, 18, 0.42);
-  box-shadow: 0 2px 10px rgba(42, 31, 61, 0.08);
+  border-color: var(--sn-border-strong, rgba(184, 130, 26, 0.42));
+  box-shadow: var(--sn-shadow-card, 0 2px 10px rgba(43, 27, 18, 0.08));
 }
 
 [data-theme="light"] .mode-switcher-btn:not(.active):hover {
   color: var(--text-primary);
-  background: rgba(164, 120, 18, 0.08);
+  background: var(--sn-gold-soft, rgba(184, 130, 26, 0.1));
 }
 
 [data-theme="light"] .history-item {
-  background: rgba(255, 255, 255, 0.92);
-  border-color: rgba(164, 120, 18, 0.26);
+  background: var(--sn-surface, #fffdf8);
+  border-color: var(--sn-border, rgba(116, 84, 48, 0.18));
 }
 
 [data-theme="light"] .history-item:hover {
-  background: #fffdf7;
+  background: var(--sn-surface-hover, #fbf6ea);
   border-color: var(--border-gold-hover);
-  box-shadow: 0 6px 18px rgba(42, 31, 61, 0.08);
+  box-shadow: var(--sn-shadow-card, 0 6px 18px rgba(43, 27, 18, 0.08));
 }
 
 [data-theme="light"] .history-item:focus-visible {
-  background: #fffdf7;
+  background: var(--sn-surface-hover, #fbf6ea);
   border-color: var(--gold-color);
 }
 
 [data-theme="light"] .history-item.is-favorite {
-  border-color: rgba(164, 120, 18, 0.48);
+  border-color: rgba(184, 130, 26, 0.48);
 }
 
 [data-theme="light"] .history-fav-pill {
-  background: rgba(164, 120, 18, 0.14);
-  border-color: rgba(164, 120, 18, 0.42);
-  color: #7c5208;
+  background: var(--sn-gold-soft, rgba(184, 130, 26, 0.14));
+  border-color: var(--sn-border-strong, rgba(184, 130, 26, 0.42));
+  color: var(--sn-gold, #b8821a);
 }
 
 [data-theme="light"] .history-card-mini-badge {
-  background: rgba(164, 120, 18, 0.08);
+  background: var(--sn-gold-soft, rgba(184, 130, 26, 0.1));
   color: var(--text-primary);
 }
 
 [data-theme="light"] .history-card-mini-badge.reversed {
-  background: rgba(185, 28, 28, 0.08);
-  color: #9f1239;
+  background: var(--sn-terracotta-soft, rgba(158, 75, 43, 0.12));
+  color: var(--sn-terracotta, #9e4b2b);
 }
 
 [data-theme="light"] .history-question,
@@ -3576,7 +3585,7 @@ input:checked + .toggle-slider:before {
 
 [data-theme="light"] .tarot-markdown,
 [data-theme="light"] .tarot-markdown--compact {
-  color: #2f2744;
+  color: var(--sn-text, #2b1b12);
 }
 
 [data-theme="light"] .tarot-markdown h1,
@@ -3873,9 +3882,9 @@ dialog::backdrop {
 dialog.tarot-native-dialog {
   padding: 0;
   margin: auto;
-  border: 1px solid rgba(229, 193, 88, 0.35);
+  border: 1px solid rgba(228, 180, 76, 0.35);
   border-radius: 18px;
-  background: rgba(16, 12, 32, 0.98);
+  background: rgba(28, 20, 15, 0.98);
   color: var(--text-primary);
   inline-size: min(94%, 780px);
   max-inline-size: calc(100% - 16px);
@@ -3991,7 +4000,7 @@ dialog.tarot-native-dialog[open] {
   color: var(--gold-color);
   font-size: 0.8rem;
   font-weight: 600;
-  font-family: 'Inter', sans-serif;
+  font-family: var(--font-body);
   cursor: pointer;
   transition: background 0.2s, border-color 0.2s, transform 0.15s;
   min-inline-size: 0;
@@ -4017,8 +4026,8 @@ dialog.tarot-native-dialog[open] {
 /* ── Elemental Dignities & Archetype Clusters (<details> Disclosure) ── */
 .dignities-disclosure {
   border-radius: 16px;
-  border: 1px solid rgba(229, 193, 88, 0.26);
-  background: rgba(18, 13, 36, 0.76);
+  border: 1px solid rgba(228, 180, 76, 0.26);
+  background: var(--bg-panel);
   backdrop-filter: blur(14px);
   overflow: hidden;
   min-inline-size: 0;
@@ -4484,11 +4493,11 @@ summary.dignities-summary-trigger::-webkit-details-marker {
   min-block-size: 40px;
   padding: 8px 12px;
   border-radius: 10px;
-  border: 1px solid rgba(229, 193, 88, 0.24);
-  background: rgba(12, 9, 26, 0.75);
+  border: 1px solid rgba(228, 180, 76, 0.24);
+  background: rgba(20, 15, 12, 0.85);
   color: var(--text-primary);
   font-size: 0.85rem;
-  font-family: 'Inter', sans-serif;
+  font-family: var(--font-body);
   box-sizing: border-box;
 }
 

@@ -4,17 +4,17 @@
 :root,
 [data-theme="light"] {
   color-scheme: light;
-  --color-paper:      #faf3e0;
-  --color-paper-dark: #f0e6c8;
-  --color-paper-card: #fdfbf7;
-  --color-ink:        #2c1810;
-  --color-ink-muted:  #6b4c3b;
-  --color-vermillion: #c0392b;
-  --color-gold:       #8a6104;
-  --color-gold-light: #a67608;
-  --color-on-gold:    #ffffff;
-  --color-jade:       #1a6b4a;
-  --color-shadow:     rgba(44, 24, 16, 0.15);
+  --color-paper:      var(--sn-bg, #faf4e6);
+  --color-paper-dark: var(--sn-bg-soft, #f2e7cf);
+  --color-paper-card: var(--sn-surface, #fffdf8);
+  --color-ink:        var(--sn-text, #2b1b12);
+  --color-ink-muted:  var(--sn-text-secondary, #5c4332);
+  --color-vermillion: var(--sn-terracotta, #9e4b2b);
+  --color-gold:       var(--sn-gold, #b8821a);
+  --color-gold-light: var(--sn-gold-bright, #d49b2a);
+  --color-on-gold:    var(--sn-on-gold, #fffdf8);
+  --color-jade:       var(--sn-jade, #1e7154);
+  --color-shadow:     rgba(43, 27, 18, 0.14);
 
   /* Dark card (plaintext) */
   --color-terminal-bg:     #0f1117;
@@ -33,16 +33,16 @@
 
 [data-theme="dark"] {
   color-scheme: dark;
-  --color-paper:      #18120e;
-  --color-paper-dark: #241b15;
-  --color-paper-card: #241b15;
-  --color-ink:        #f5ece0;
-  --color-ink-muted:  #c5b19b;
-  --color-vermillion: #e36655;
-  --color-gold:       #e2b544;
-  --color-gold-light: #f0ca67;
-  --color-on-gold:    #18120e;
-  --color-jade:       #4bc092;
+  --color-paper:      var(--sn-bg, #140f0c);
+  --color-paper-dark: var(--sn-bg-soft, #1d1510);
+  --color-paper-card: var(--sn-surface, #241a14);
+  --color-ink:        var(--sn-text, #f6efe4);
+  --color-ink-muted:  var(--sn-text-secondary, #d5c3ae);
+  --color-vermillion: var(--sn-terracotta, #df7a57);
+  --color-gold:       var(--sn-gold, #e4b44c);
+  --color-gold-light: var(--sn-gold-bright, #f0ca73);
+  --color-on-gold:    var(--sn-on-gold, #18100b);
+  --color-jade:       var(--sn-jade, #58c49b);
   --color-shadow:     rgba(0, 0, 0, 0.48);
 
   /* Lục Thú colors (high contrast for dark background) */
@@ -64,7 +64,7 @@ html {
 }
 
 body {
-  font-family: 'Be Vietnam Pro', 'Noto Serif', Georgia, serif;
+  font-family: var(--sn-font-sans, 'Be Vietnam Pro', system-ui, -apple-system, BlinkMacSystemFont, sans-serif);
   background: var(--color-paper);
   color: var(--color-ink);
   min-height: 100vh;
@@ -85,12 +85,12 @@ body {
 
 /* ===== TYPOGRAPHY ===== */
 .font-title {
-  font-family: 'Noto Serif', Georgia, serif;
+  font-family: var(--sn-font-serif, 'Noto Serif', Georgia, serif);
   letter-spacing: 0.05em;
 }
 
 .font-mono {
-  font-family: 'Source Code Pro', 'Courier New', monospace;
+  font-family: var(--sn-font-mono, 'Source Code Pro', ui-monospace, SFMono-Regular, monospace);
 }
 
 /* ===== CARD BASE ===== */
@@ -969,13 +969,13 @@ select.form-input,
 }
 
 [data-theme="dark"] .card {
-  background: rgba(34, 25, 19, 0.88);
-  border-color: rgba(226, 181, 68, 0.26);
+  background: var(--sn-surface, rgba(36, 26, 20, 0.92));
+  border-color: var(--sn-border-strong, rgba(228, 180, 76, 0.28));
 }
 
 [data-theme="dark"] .form-input {
-  background: rgba(20, 14, 10, 0.85);
-  border-color: rgba(226, 181, 68, 0.32);
+  background: var(--sn-bg-soft, #1d1510);
+  border-color: var(--sn-border-strong, rgba(228, 180, 76, 0.34));
   color: var(--color-ink);
 }
 
@@ -990,7 +990,7 @@ select.form-input,
 }
 
 [data-theme="dark"] .tab-item.active {
-  background: #2d2119;
+  background: var(--sn-surface-elevated, #281d16);
   color: var(--color-gold);
   box-shadow: 0 1px 6px rgba(0, 0, 0, 0.35);
 }

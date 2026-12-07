@@ -1,6 +1,8 @@
-import React, { useState, useEffect, useCallback, useMemo } from 'react';
+import React, { useEffect, useMemo } from 'react';
 import AppFooter from '@shared/components/AppFooter.jsx';
 import { trackPageVisit } from '@shared/utils/analytics.js';
+import { useEcosystemTheme } from '@shared/hooks/useEcosystemTheme.js';
+import { ecosystemTheme } from '@shared/themes/ecosystem.js';
 import TalkWithMePage from './components/TalkWithMePage.jsx';
 
 function StarParticles() {
@@ -51,26 +53,10 @@ function ThemeToggleButton({ theme, onToggle }) {
 }
 
 export default function App() {
-  const [theme, setTheme] = useState(() => {
-    return localStorage.getItem('twm_theme') || 'light';
-  });
-
-  useEffect(() => {
-    document.documentElement.setAttribute('data-theme', theme);
-    localStorage.setItem('twm_theme', theme);
-  }, [theme]);
+  const { theme, toggleTheme } = useEcosystemTheme('twm_theme', 'light');
 
   useEffect(() => {
     trackPageVisit('talkwithme');
-  }, []);
-
-  const toggleTheme = useCallback(() => {
-    setTheme((prev) => {
-      const next = prev === 'light' ? 'dark' : 'light';
-      document.documentElement.setAttribute('data-theme', next);
-      localStorage.setItem('twm_theme', next);
-      return next;
-    });
   }, []);
 
   return (
@@ -96,13 +82,7 @@ export default function App() {
 
       <AppFooter
         appId="talkwithme"
-        colors={{
-          accent: '#38bdf8',
-          footerBorder: 'rgba(56, 189, 248, 0.18)',
-          footerLink: 'var(--text-secondary, rgba(255,255,255,0.65))',
-          footerText: 'var(--text-muted, rgba(255,255,255,0.68))',
-          footerDot: 'rgba(56, 189, 248, 0.3)',
-        }}
+        colors={ecosystemTheme}
         tagline="TalkWithMe — Hòm thư trực tuyến, kết nối và gửi phản hồi ẩn danh hoặc định danh"
       />
     </>

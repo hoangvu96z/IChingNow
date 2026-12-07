@@ -1,49 +1,47 @@
 /* ═══════════════════════════════════════════════════════════════
    NoteNow — Design System
-   Theme: Dark glass + emerald accent, Google Keep-inspired
+   Theme: HuyenHocApp Warm Parchment (Light) & Espresso Candlelight (Dark)
 ═══════════════════════════════════════════════════════════════ */
-
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@400;500;600;700&display=swap');
 
 /* ─── CSS Variables ─────────────────────────────────────────── */
 :root, [data-theme='light'] {
   color-scheme: light;
   /* Fonts */
-  --font-body: 'Inter', system-ui, sans-serif;
-  --font-display: 'Outfit', 'Inter', sans-serif;
+  --font-body: var(--sn-font-sans);
+  --font-display: var(--sn-font-serif);
 
-  /* Base background - crisp light slate background */
-  --bg-base: #f1f5f9;
-  --bg-surface: #ffffff;
-  --bg-card: #ffffff;
-  --bg-card-hover: #ffffff;
-  --bg-elevated: #f1f5f9;
-  --bg-overlay: rgba(15, 23, 42, 0.65);
+  /* Base background - warm parchment palette */
+  --bg-base: var(--sn-bg);
+  --bg-surface: var(--sn-surface);
+  --bg-card: var(--sn-surface);
+  --bg-card-hover: var(--sn-surface-hover);
+  --bg-elevated: var(--sn-bg-soft);
+  --bg-overlay: rgba(43, 27, 18, 0.6);
 
   /* High contrast text */
-  --text-primary: #0f172a;
-  --text-secondary: #334155;
-  --text-muted: #64748b;
-  --text-on-accent: #ffffff;
+  --text-primary: var(--sn-text);
+  --text-secondary: var(--sn-text-secondary);
+  --text-muted: var(--sn-text-muted);
+  --text-on-accent: var(--sn-on-gold);
 
-  /* Accents — Emerald (WCAG AA compliant on white & soft emerald) */
-  --accent: #047857;
-  --accent-hover: #065f46;
-  --accent-dim: rgba(4, 120, 87, 0.12);
-  --accent-glow: rgba(4, 120, 87, 0.25);
-  --accent-border: #047857;
+  /* Accents — Imperial Gold */
+  --accent: var(--sn-gold);
+  --accent-hover: var(--sn-gold-bright);
+  --accent-dim: var(--sn-gold-soft);
+  --accent-glow: var(--sn-gold-hover);
+  --accent-border: var(--sn-gold);
 
-  /* Borders - crisp, clear and visible */
-  --border: #cbd5e1;
-  --border-hover: #94a3b8;
-  --border-accent: #059669;
-  --border-subtle: #e2e8f0;
+  /* Borders */
+  --border: var(--sn-border);
+  --border-hover: var(--sn-border-strong);
+  --border-accent: var(--sn-gold);
+  --border-subtle: var(--sn-border);
 
-  /* Shadows - crisp elevation */
-  --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.08), 0 1px 2px rgba(0, 0, 0, 0.06);
-  --shadow-md: 0 4px 12px rgba(0, 0, 0, 0.08), 0 2px 4px rgba(0, 0, 0, 0.06);
-  --shadow-lg: 0 20px 25px -5px rgba(0, 0, 0, 0.15), 0 8px 10px -6px rgba(0, 0, 0, 0.1);
-  --shadow-accent: 0 0 16px rgba(5, 150, 105, 0.2);
+  /* Shadows */
+  --shadow-sm: 0 1px 3px rgba(43, 27, 18, 0.08), 0 1px 2px rgba(43, 27, 18, 0.05);
+  --shadow-md: var(--sn-shadow-card);
+  --shadow-lg: 0 20px 25px -5px rgba(43, 27, 18, 0.14), 0 8px 10px -6px rgba(43, 27, 18, 0.1);
+  --shadow-accent: 0 0 16px var(--sn-gold-soft);
 
   /* Radii */
   --radius-sm: 8px;
@@ -74,38 +72,38 @@
 
 [data-theme='dark'] {
   color-scheme: dark;
-  /* Base background */
-  --bg-base: #0b0f17;
-  --bg-surface: #141c2b;
-  --bg-card: #192233;
-  --bg-card-hover: #222e44;
-  --bg-elevated: #222d40;
-  --bg-overlay: rgba(0, 0, 0, 0.8);
+  /* Base background - warm deep espresso */
+  --bg-base: var(--sn-bg);
+  --bg-surface: var(--sn-surface);
+  --bg-card: var(--sn-surface);
+  --bg-card-hover: var(--sn-surface-hover);
+  --bg-elevated: var(--sn-surface-elevated);
+  --bg-overlay: rgba(12, 8, 5, 0.8);
 
   /* High contrast text */
-  --text-primary: #ffffff;
-  --text-secondary: #e2e8f0;
-  --text-muted: #94a3b8;
-  --text-on-accent: #ffffff;
+  --text-primary: var(--sn-text);
+  --text-secondary: var(--sn-text-secondary);
+  --text-muted: var(--sn-text-muted);
+  --text-on-accent: var(--sn-on-gold);
 
-  /* Accents — Emerald */
-  --accent: #10b981;
-  --accent-hover: #34d399;
-  --accent-dim: rgba(16, 185, 129, 0.22);
-  --accent-glow: rgba(16, 185, 129, 0.4);
-  --accent-border: #10b981;
+  /* Accents — Candlelight Gold */
+  --accent: var(--sn-gold);
+  --accent-hover: var(--sn-gold-bright);
+  --accent-dim: var(--sn-gold-soft);
+  --accent-glow: var(--sn-gold-hover);
+  --accent-border: var(--sn-gold);
 
-  /* Borders - distinct contrast, bright enough to see clearly */
-  --border: rgba(255, 255, 255, 0.22);
-  --border-hover: rgba(255, 255, 255, 0.45);
-  --border-accent: #10b981;
-  --border-subtle: rgba(255, 255, 255, 0.12);
+  /* Borders */
+  --border: var(--sn-border);
+  --border-hover: var(--sn-border-strong);
+  --border-accent: var(--sn-gold);
+  --border-subtle: var(--sn-border);
 
   /* Shadows */
-  --shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.5);
-  --shadow-md: 0 8px 24px rgba(0, 0, 0, 0.6);
-  --shadow-lg: 0 20px 60px rgba(0, 0, 0, 0.85);
-  --shadow-accent: 0 0 20px rgba(16, 185, 129, 0.35);
+  --shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.45);
+  --shadow-md: var(--sn-shadow-card);
+  --shadow-lg: 0 20px 60px rgba(0, 0, 0, 0.8);
+  --shadow-accent: 0 0 20px var(--sn-gold-soft);
 
   /* Note Background Colors in Dark Mode - rich, high contrast tones */
   --note-default: #192233;
@@ -179,7 +177,7 @@ body {
   left: -10%;
   width: 60%;
   height: 60%;
-  background: radial-gradient(ellipse, rgba(52, 211, 153, 0.07) 0%, transparent 70%);
+  background: radial-gradient(ellipse, rgba(184, 130, 26, 0.08) 0%, transparent 70%);
   animation: drift1 18s ease-in-out infinite alternate;
 }
 
@@ -190,7 +188,7 @@ body {
   right: -10%;
   width: 50%;
   height: 50%;
-  background: radial-gradient(ellipse, rgba(99, 102, 241, 0.06) 0%, transparent 70%);
+  background: radial-gradient(ellipse, rgba(158, 75, 43, 0.06) 0%, transparent 70%);
   animation: drift2 22s ease-in-out infinite alternate;
 }
 
@@ -213,7 +211,7 @@ body {
   align-items: center;
   justify-content: space-between;
   padding: 0 20px;
-  background: rgba(11, 15, 20, 0.85);
+  background: rgba(20, 15, 12, 0.9);
   backdrop-filter: blur(20px) saturate(1.6);
   -webkit-backdrop-filter: blur(20px) saturate(1.6);
   border-bottom: 1px solid var(--border);
@@ -223,7 +221,7 @@ body {
 }
 
 [data-theme='light'] .nn-header {
-  background: rgba(240, 244, 248, 0.85);
+  background: rgba(250, 244, 230, 0.92);
 }
 
 .nn-logo {
@@ -237,14 +235,14 @@ body {
 .nn-logo-icon {
   width: 36px;
   height: 36px;
-  background: linear-gradient(135deg, #059669, #34d399);
-  color: #ffffff;
+  background: linear-gradient(135deg, var(--sn-gold), var(--sn-gold-bright));
+  color: var(--sn-on-gold);
   border-radius: 10px;
   display: flex;
   align-items: center;
   justify-content: center;
   font-size: 18px;
-  box-shadow: 0 4px 12px rgba(52, 211, 153, 0.3);
+  box-shadow: 0 4px 12px var(--sn-gold-soft);
   flex-shrink: 0;
 }
 
@@ -451,15 +449,15 @@ body {
 }
 
 .btn-primary {
-  background: linear-gradient(135deg, #047857, #059669);
-  color: #ffffff;
+  background: linear-gradient(135deg, var(--sn-gold), var(--sn-gold-bright));
+  color: var(--sn-on-gold);
   font-weight: 600;
-  box-shadow: 0 4px 12px rgba(5, 150, 105, 0.3);
+  box-shadow: 0 4px 12px var(--sn-gold-soft);
 }
 
 .btn-primary:hover {
-  background: linear-gradient(135deg, #065f46, #047857);
-  box-shadow: 0 6px 16px rgba(5, 150, 105, 0.4);
+  background: linear-gradient(135deg, var(--sn-gold-bright), var(--sn-gold));
+  box-shadow: 0 6px 16px var(--sn-gold-hover);
   transform: translateY(-1px);
 }
 
@@ -1976,11 +1974,11 @@ body {
   width: 24px;
   height: 24px;
   border-radius: var(--radius-full);
-  background: linear-gradient(135deg, #059669, #34d399);
+  background: linear-gradient(135deg, var(--sn-gold), var(--sn-gold-bright));
   display: flex;
   align-items: center;
   justify-content: center;
-  color: #fff;
+  color: var(--sn-on-gold);
   font-size: 11px;
   font-weight: 700;
 }
@@ -2435,10 +2433,10 @@ body {
     width: 56px;
     height: 56px;
     border-radius: var(--radius-full);
-    background: linear-gradient(135deg, #059669, #34d399);
-    color: #fff;
+    background: linear-gradient(135deg, var(--sn-gold), var(--sn-gold-bright));
+    color: var(--sn-on-gold);
     border: none;
-    box-shadow: 0 8px 24px rgba(5, 150, 105, 0.45);
+    box-shadow: 0 8px 24px var(--sn-gold-hover);
     align-items: center;
     justify-content: center;
     cursor: pointer;

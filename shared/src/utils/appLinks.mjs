@@ -1,4 +1,7 @@
+export const HOME_APP_PATH = '/home/';
+
 const LOCAL_PORTS = {
+  '/home/': '5179',
   '/kinhdich/': '5173',
   '/tarot/': '5174',
   '/tuvi/': '5175',

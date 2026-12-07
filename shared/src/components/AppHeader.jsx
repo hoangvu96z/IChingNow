@@ -35,12 +35,20 @@ import { getAppLink } from '../utils/appLinks.mjs';
 // ─── Apps registry ─────────────────────────────────────────────────────────
 const APPS = [
   {
+    id: 'home',
+    icon: '🏮',
+    name: 'HuyenHocApp',
+    tagline: 'Trang Chủ & Blog Huyền Học',
+    url: '/home/',
+    color: '#e4b44c',
+  },
+  {
     id: 'spiritnow',
     icon: '✨',
     name: 'SpiritNow',
     tagline: 'Tổng quan hệ sinh thái',
     url: '/spiritnow/',
-    color: '#38bdf8',
+    color: '#c88b32',
   },
   {
     id: 'iching',
@@ -56,7 +64,7 @@ const APPS = [
     name: 'TarotNow',
     tagline: 'Trải Bài Tarot & AI',
     url: '/tarot/',
-    color: '#e5c158',
+    color: '#e4b44c',
   },
   {
     id: 'tuvi',
@@ -64,7 +72,7 @@ const APPS = [
     name: 'TuViNow',
     tagline: 'Tử Vi Đẩu Số',
     url: '/tuvi/',
-    color: '#6dd5b0',
+    color: '#58c49b',
   },
   {
     id: 'talkwithme',
@@ -72,7 +80,7 @@ const APPS = [
     name: 'TalkWithMe',
     tagline: 'Liên Hệ & Góp Ý',
     url: '/talk/',
-    color: '#38bdf8',
+    color: '#df7a57',
   },
   {
     id: 'notenow',
@@ -80,7 +88,7 @@ const APPS = [
     name: 'NoteNow',
     tagline: 'Ghi Chú Đa Năng',
     url: '/note/',
-    color: '#10b981',
+    color: '#73b888',
   },
 ];
 
@@ -240,6 +248,7 @@ export function AppsDropdown({ appId = 'iching', colors = {}, label, chooseLabel
                     <span style={{
                       fontSize: '0.6rem', background: app.color, color: '#000',
                       padding: '1px 6px', borderRadius: 20, fontWeight: 800, lineHeight: 1.6,
+                      whiteSpace: 'nowrap', flexShrink: 0,
                     }}>{currentLabel || 'ĐANG DÙNG'}</span>
                   </div>
                   <div style={{ fontSize: '0.75rem', color: c.dropdownItemSub, marginTop: 1 }}>
@@ -331,6 +340,7 @@ function MobileAppsList({ appId, colors }) {
             <span style={{
               fontSize: '0.6rem', background: app.color, color: '#000',
               padding: '1px 5px', borderRadius: 20, fontWeight: 800, marginLeft: 'auto', lineHeight: 1.6,
+              whiteSpace: 'nowrap', flexShrink: 0,
             }}>ĐANG DÙNG</span>
           </div>
         ) : (

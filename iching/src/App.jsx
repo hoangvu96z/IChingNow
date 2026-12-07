@@ -21,6 +21,7 @@ import SpiritualJournal from '@shared/components/SpiritualJournal.jsx';
 import GuidedTour from '@shared/components/GuidedTour.jsx';
 import AppFooter from '@shared/components/AppFooter.jsx';
 import { ichingTheme } from '@shared/themes/iching.js';
+import { useEcosystemTheme } from '@shared/hooks/useEcosystemTheme.js';
 import { trackPageVisit } from '@shared/utils/analytics.js';
 
 import { useStreak } from '@shared/utils/useStreak.js';
@@ -659,22 +660,8 @@ function ThemeToggleButton({ theme, onToggle, language }) {
 
 export default function App() {
   const { t, language, setLanguage } = useLanguage();
-  const [theme, setTheme] = useState(() => localStorage.getItem('iching_theme') || 'light');
+  const { theme, toggleTheme } = useEcosystemTheme('iching_theme', 'light');
   const { streak, recordActivity } = useStreak('iching');
-
-  useEffect(() => {
-    document.documentElement.setAttribute('data-theme', theme);
-    localStorage.setItem('iching_theme', theme);
-  }, [theme]);
-
-  const toggleTheme = useCallback(() => {
-    setTheme((prev) => {
-      const next = prev === 'light' ? 'dark' : 'light';
-      document.documentElement.setAttribute('data-theme', next);
-      localStorage.setItem('iching_theme', next);
-      return next;
-    });
-  }, []);
   const [showGame, setShowGame] = useState(false);
   const [showKnowledge, setShowKnowledge] = useState(false);
   const [showAtlas, setShowAtlas] = useState(false);

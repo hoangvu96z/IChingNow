@@ -11,6 +11,7 @@ import { AppsDropdown } from '@shared/components/AppHeader.jsx';
 import GuidedTour from '@shared/components/GuidedTour.jsx';
 import AppFooter from '@shared/components/AppFooter.jsx';
 import { trackPageVisit } from '@shared/utils/analytics.js';
+import { useEcosystemTheme } from '@shared/hooks/useEcosystemTheme.js';
 import {
   FileText, Search, Sun, Moon, LogIn, LogOut,
   Lock, AlertCircle, Share2, Plus,
@@ -281,13 +282,7 @@ export default function App() {
   const { t, language, setLanguage } = useLanguage();
   const [user, setUser] = useState(null);
   const [authLoading, setAuthLoading] = useState(true);
-  const [theme, setTheme] = useState(() => {
-    const saved = localStorage.getItem('nn_theme_v2');
-    if (saved) return saved;
-    localStorage.setItem('nn_theme_v2', 'light');
-    localStorage.removeItem('nn_theme');
-    return 'light';
-  });
+  const { theme, toggleTheme } = useEcosystemTheme(['nn_theme_v2', 'nn_theme'], 'light');
   const [route, setRoute] = useState(getRoute);
   const [showHelp, setShowHelp] = useState(false);
   const [showGuide, setShowGuide] = useState(false);
@@ -295,11 +290,6 @@ export default function App() {
   useEffect(() => {
     trackPageVisit('notenow');
   }, []);
-
-  useEffect(() => {
-    document.documentElement.setAttribute('data-theme', theme);
-    localStorage.setItem('nn_theme_v2', theme);
-  }, [theme]);
 
   const checkAuth = useCallback(async () => {
     try {
@@ -347,10 +337,6 @@ export default function App() {
     await ssoApi.logout();
     setUser(null);
     window.location.reload();
-  }, []);
-
-  const toggleTheme = useCallback(() => {
-    setTheme((t) => (t === 'dark' ? 'light' : 'dark'));
   }, []);
 
   const [drawerOpen, setDrawerOpen] = useState(false);
@@ -557,7 +543,7 @@ export default function App() {
       <GuidedTour
         isOpen={showGuide}
         onClose={() => setShowGuide(false)}
-        accentColor="#10b981"
+        accentColor="var(--accent, #b8821a)"
         language={language}
         title={language === 'en' ? 'NoteNow Quick Guide' : 'Hướng dẫn sử dụng NoteNow'}
         footerAction={{
@@ -629,8 +615,8 @@ export default function App() {
         showApps={false}
         compact={true}
         colors={{
-          accent: '#10b981',
-          accentSoft: 'rgba(16, 185, 129, 0.14)',
+          accent: 'var(--accent, #b8821a)',
+          accentSoft: 'var(--accent-dim, rgba(184, 130, 26, 0.12))',
           footerBg: 'var(--bg-surface)',
           footerBorder: 'var(--border)',
           footerLink: 'var(--text-secondary)',

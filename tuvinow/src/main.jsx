@@ -1,12 +1,13 @@
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
+import { applyEcosystemTheme, readEcosystemTheme } from '@shared/utils/themeSync.mjs'
+import '@shared/styles/ecosystemTheme.css'
 import './index.css'
 import App from './App.jsx'
 import { LanguageProvider } from './context/LanguageContext.jsx'
 import { AuthProvider } from './context/AuthContext.jsx'
 
-const savedTuviTheme = localStorage.getItem('tuvinow_theme') || 'light';
-document.documentElement.setAttribute('data-theme', savedTuviTheme);
+applyEcosystemTheme(readEcosystemTheme('tuvinow_theme', 'light'))
 
 if (import.meta.env.PROD && 'serviceWorker' in navigator) {
   window.addEventListener('load', () => {

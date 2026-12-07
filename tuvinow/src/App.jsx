@@ -17,6 +17,7 @@ import HistoryLoadErrorNotice from './components/HistoryLoadErrorNotice.mjs';
 import AppHeader from '@shared/components/AppHeader.jsx';
 import AppFooter from '@shared/components/AppFooter.jsx';
 import { tuviTheme } from '@shared/themes/tuvi.js';
+import { useEcosystemTheme } from '@shared/hooks/useEcosystemTheme.js';
 import { trackPageVisit } from '@shared/utils/analytics.js';
 import ShareCard from './components/ShareCard.jsx';
 import { useStreak } from '@shared/utils/useStreak.js';
@@ -190,26 +191,10 @@ export default function App() {
     window.addEventListener('hashchange', update);
     return () => window.removeEventListener('hashchange', update);
   }, []);
-  const [theme, setTheme] = useState(() => {
-    return localStorage.getItem('tuvinow_theme') || 'light';
-  });
-
-  useEffect(() => {
-    document.documentElement.setAttribute('data-theme', theme);
-    localStorage.setItem('tuvinow_theme', theme);
-  }, [theme]);
+  const { theme, toggleTheme } = useEcosystemTheme('tuvinow_theme', 'light');
 
   useEffect(() => {
     trackPageVisit('tuvi');
-  }, []);
-
-  const toggleTheme = useCallback(() => {
-    setTheme((prev) => {
-      const next = prev === 'light' ? 'dark' : 'light';
-      document.documentElement.setAttribute('data-theme', next);
-      localStorage.setItem('tuvinow_theme', next);
-      return next;
-    });
   }, []);
 
   const { user, isAuthenticated, login } = useAuth();

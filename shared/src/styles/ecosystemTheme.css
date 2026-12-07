@@ -1,0 +1,122 @@
+/* ============================================================================
+ * HuyenHocApp — Unified Ecosystem Design Tokens (Light & Dark)
+ * Palette: "Giấy Dó & Vàng Kim" (Light) · "Trầm Hương & Ánh Nến" (Dark)
+ * Typography: Noto Serif (headings/display) · Be Vietnam Pro (UI/body)
+ * ============================================================================ */
+
+:root,
+[data-theme="light"] {
+  color-scheme: light;
+
+  /* Typography */
+  --sn-font-serif: 'Noto Serif', Georgia, serif;
+  --sn-font-sans: 'Be Vietnam Pro', system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+  --sn-font-mono: 'Source Code Pro', ui-monospace, SFMono-Regular, monospace;
+
+  /* Warm Surfaces */
+  --sn-bg: #faf4e6;
+  --sn-bg-soft: #f2e7cf;
+  --sn-bg-parchment: #ede0bf;
+  --sn-surface: #fffdf8;
+  --sn-surface-hover: #fbf6ea;
+  --sn-surface-elevated: #ffffff;
+
+  /* Ink / Text */
+  --sn-text: #2b1b12;
+  --sn-text-secondary: #5c4332;
+  --sn-text-muted: #806550;
+
+  /* Accents — Imperial Gold, Terracotta & Jade */
+  --sn-gold: #b8821a;
+  --sn-gold-bright: #d49b2a;
+  --sn-gold-soft: rgba(184, 130, 26, 0.12);
+  --sn-gold-hover: rgba(184, 130, 26, 0.2);
+  --sn-on-gold: #fffdf8;
+  --sn-terracotta: #9e4b2b;
+  --sn-terracotta-soft: rgba(158, 75, 43, 0.12);
+  --sn-jade: #1e7154;
+  --sn-jade-soft: rgba(30, 113, 84, 0.12);
+
+  /* Chrome & Borders */
+  --sn-border: rgba(116, 84, 48, 0.18);
+  --sn-border-strong: rgba(184, 130, 26, 0.36);
+  --sn-header-bg: linear-gradient(135deg, #2b180e 0%, #4a2816 50%, #2b180e 100%);
+  --sn-nav-gradient: linear-gradient(95deg, #8f5220 0%, #bd802a 50%, #d29a37 100%);
+  --sn-shadow-card: 0 4px 18px rgba(43, 27, 18, 0.08);
+  --sn-shadow-hover: 0 10px 28px rgba(43, 27, 18, 0.13);
+}
+
+[data-theme="dark"] {
+  color-scheme: dark;
+
+  /* Warm Deep Espresso Surfaces */
+  --sn-bg: #140f0c;
+  --sn-bg-soft: #1d1510;
+  --sn-bg-parchment: #1b130e;
+  --sn-surface: #241a14;
+  --sn-surface-hover: #2e221a;
+  --sn-surface-elevated: #281d16;
+
+  /* Ink / Text */
+  --sn-text: #f6efe4;
+  --sn-text-secondary: #d5c3ae;
+  --sn-text-muted: #a7907a;
+
+  /* Accents — Candlelight Gold, Sienna & Celadon */
+  --sn-gold: #e4b44c;
+  --sn-gold-bright: #f0ca73;
+  --sn-gold-soft: rgba(228, 180, 76, 0.14);
+  --sn-gold-hover: rgba(228, 180, 76, 0.24);
+  --sn-on-gold: #18100b;
+  --sn-terracotta: #df7a57;
+  --sn-terracotta-soft: rgba(223, 122, 87, 0.15);
+  --sn-jade: #58c49b;
+  --sn-jade-soft: rgba(88, 196, 155, 0.15);
+
+  /* Chrome & Borders */
+  --sn-border: rgba(228, 180, 76, 0.18);
+  --sn-border-strong: rgba(228, 180, 76, 0.4);
+  --sn-header-bg: linear-gradient(135deg, #160d08 0%, #2b1910 50%, #160d08 100%);
+  --sn-nav-gradient: linear-gradient(95deg, #2f1b0f 0%, #472a15 55%, #59361b 100%);
+  --sn-shadow-card: 0 6px 24px rgba(0, 0, 0, 0.36);
+  --sn-shadow-hover: 0 12px 32px rgba(0, 0, 0, 0.5);
+}
+
+html {
+  font-family: var(--sn-font-sans);
+  scroll-behavior: smooth;
+}
+
+body {
+  font-family: var(--sn-font-sans);
+  background: var(--sn-bg);
+  color: var(--sn-text);
+  transition: background-color 0.22s ease, color 0.22s ease;
+}
+
+.sn-font-serif {
+  font-family: var(--sn-font-serif);
+}
+
+.sn-font-mono {
+  font-family: var(--sn-font-mono);
+}
+
+.sn-theme-toggle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 8px;
+  border: 1px solid var(--sn-border-strong);
+  background: var(--sn-gold-soft);
+  color: var(--sn-gold);
+  cursor: pointer;
+  transition: background-color 0.18s ease, border-color 0.18s ease, transform 0.18s ease;
+}
+
+.sn-theme-toggle:hover {
+  background: var(--sn-gold-hover);
+  transform: translateY(-1px);
+}

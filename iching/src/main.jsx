@@ -1,12 +1,13 @@
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
+import { applyEcosystemTheme, readEcosystemTheme } from '@shared/utils/themeSync.mjs'
+import '@shared/styles/ecosystemTheme.css'
 import './index.css'
 import App from './App.jsx'
 import { LanguageProvider } from './context/LanguageContext.jsx'
 import { AuthProvider } from './context/AuthContext.jsx'
 
-const savedIchingTheme = localStorage.getItem('iching_theme') || 'light';
-document.documentElement.setAttribute('data-theme', savedIchingTheme);
+applyEcosystemTheme(readEcosystemTheme('iching_theme', 'light'))
 
 if (import.meta.env.PROD && 'serviceWorker' in navigator) {
   window.addEventListener('load', () => {

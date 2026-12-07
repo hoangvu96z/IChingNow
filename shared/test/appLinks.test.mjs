@@ -2,13 +2,18 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { getAppLink } from '../src/utils/appLinks.mjs';
 
-test('SpiritNow uses the same origin in production and its own local dev port', () => {
+test('SpiritNow & Home use same origin in prod and their own local dev ports', () => {
   const location = new URL('http://localhost:5173/kinhdich/');
 
   assert.equal(getAppLink('/spiritnow/', { DEV: false }, location), '/spiritnow/');
   assert.equal(
     getAppLink('/spiritnow/', { DEV: true }, location),
     'http://localhost:5178/spiritnow/',
+  );
+  assert.equal(getAppLink('/home/', { DEV: false }, location), '/home/');
+  assert.equal(
+    getAppLink('/home/', { DEV: true }, location),
+    'http://localhost:5179/home/',
   );
 });
 
@@ -21,6 +26,7 @@ test('.click-to-.id.vn: production on vunph.click maps known app routes to https
   assert.equal(getAppLink('/tuvi/', { DEV: false }, location), 'https://vunph.id.vn/tuvi/');
   assert.equal(getAppLink('/talk/', { DEV: false }, location), 'https://vunph.id.vn/talk/');
   assert.equal(getAppLink('/spiritnow/', { DEV: false }, location), 'https://vunph.id.vn/spiritnow/');
+  assert.equal(getAppLink('/home/', { DEV: false }, location), 'https://vunph.id.vn/home/');
 
   // Unknown route or SSO/admin URLs are not modified
   assert.equal(getAppLink('/admin/', { DEV: false }, location), '/admin/');
