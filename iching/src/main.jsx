@@ -12,7 +12,7 @@ applyEcosystemTheme(readEcosystemTheme('iching_theme', 'light'))
 if (import.meta.env.PROD && 'serviceWorker' in navigator) {
   window.addEventListener('load', () => {
     navigator.serviceWorker
-      .register('/kinhdich/sw.js', { scope: '/kinhdich/' })
+      .register('/sw.js', { scope: '/' })
       .catch((error) => {
         console.error('Service worker registration failed:', error);
       });

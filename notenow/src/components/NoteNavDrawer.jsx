@@ -8,6 +8,15 @@ import {
 
 const APPS = [
   {
+    id: 'home',
+    icon: '🏛️',
+    name: 'HuyenHocApp Home',
+    tagline: 'Trang chủ & Thư viện',
+    taglineEn: 'Home & Library',
+    url: '/',
+    color: '#c9a25e',
+  },
+  {
     id: 'spiritnow',
     icon: '✨',
     name: 'SpiritNow',

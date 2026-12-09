@@ -1,7 +1,7 @@
-const CACHE_NAME = 'notenow-pwa-v1';
+const CACHE_NAME = 'notenow-pwa-v2';
 const CACHE_PREFIX = 'notenow-pwa-';
-const APP_BASE = '/note/';
-const APP_SHELL = '/note/';
+const APP_BASE = '/';
+const APP_SHELL = '/';
 
 const FIXED_STATIC_PATHS = [
   APP_BASE + 'manifest.webmanifest',

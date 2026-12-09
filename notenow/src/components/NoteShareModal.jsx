@@ -9,7 +9,7 @@ import {
 
 const APP_BASE = typeof window !== 'undefined'
   ? window.location.origin
-  : (import.meta.env.VITE_APP_URL || 'https://vunph.id.vn');
+  : (import.meta.env.VITE_APP_URL || 'https://note.huyenhocapp.com');
 
 export default function NoteShareModal({ note, onClose, onUpdate, isLoggedIn }) {
   const { t } = useLanguage();
@@ -30,7 +30,8 @@ export default function NoteShareModal({ note, onClose, onUpdate, isLoggedIn }) 
   const [savingPassword, setSavingPassword] = useState(false);
   const [passwordMsg, setPasswordMsg] = useState(null);
 
-  const shareLink = shareToken ? `${APP_BASE}/note/s/${shareToken}` : null;
+  const appBasePath = (import.meta.env.BASE_URL || '/').replace(/\/+$/, '');
+  const shareLink = shareToken ? `${APP_BASE}${appBasePath}/s/${shareToken}` : null;
 
   const applyShareMode = async (mode) => {
     setLoading(true);

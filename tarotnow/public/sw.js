@@ -1,7 +1,7 @@
-const CACHE_NAME = 'tarotnow-pwa-v1';
+const CACHE_NAME = 'tarotnow-pwa-v2';
 const CACHE_PREFIX = 'tarotnow-pwa-';
-const APP_BASE = '/tarot/';
-const APP_SHELL = '/tarot/';
+const APP_BASE = '/';
+const APP_SHELL = '/';
 
 const FIXED_STATIC_PATHS = [
   APP_BASE + 'manifest.webmanifest',

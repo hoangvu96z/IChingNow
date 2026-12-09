@@ -40,10 +40,11 @@ test('overview request reports an HTTP failure without swallowing its status', a
   );
 });
 
-test('Tarot data URL stays on the hosting origin and uses the Tarot dev port locally', async () => {
-  const location = new URL('https://vunph.id.vn/spiritnow/');
-  assert.equal(tarotCardsUrl(location, false).href, 'https://vunph.id.vn/tarot/data/cards.json');
-  assert.equal(tarotCardsUrl(new URL('http://localhost:5178/spiritnow/'), true).href, 'http://localhost:5174/tarot/data/cards.json');
+test('Tarot data URL maps to tarot.huyenhocapp.com on ecosystem hosts and uses the Tarot dev port locally', async () => {
+  const location = new URL('https://spiritnow.huyenhocapp.com/');
+  assert.equal(tarotCardsUrl(location, false).href, 'https://tarot.huyenhocapp.com/data/cards.json');
+  assert.equal(tarotCardsUrl(new URL('http://localhost:5178/'), true).href, 'http://localhost:5174/data/cards.json');
+  assert.equal(tarotCardsUrl(new URL('https://preview-123.example.com/spiritnow/'), false).href, 'https://preview-123.example.com/tarot/data/cards.json');
 
   let requestedUrl;
   const cards = [{ id: 'major-0' }];
@@ -51,6 +52,6 @@ test('Tarot data URL stays on the hosting origin and uses the Tarot dev port loc
     requestedUrl = String(url);
     return { ok: true, json: async () => cards };
   }, location, { dev: false });
-  assert.equal(requestedUrl, 'https://vunph.id.vn/tarot/data/cards.json');
+  assert.equal(requestedUrl, 'https://tarot.huyenhocapp.com/data/cards.json');
   assert.deepEqual(result, cards);
 });

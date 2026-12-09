@@ -5,7 +5,7 @@ import path from 'node:path';
 
 export default defineConfig(({ mode }) => ({
   plugins: [react()],
-  base: '/spiritnow/',
+  base: '/',
   resolve: {
     alias: {
       '@shared': path.resolve(import.meta.dirname, '../shared/src'),

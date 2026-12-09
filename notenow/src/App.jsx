@@ -62,7 +62,10 @@ function StarParticles() {
 // ─── Simple client router ──────────────────────────────────────────────────
 
 function getRoute() {
-  const path = (window.location.pathname.replace(/\/note\/?/, '') || '/').replace(/\/+$/, '');
+  const path = window.location.pathname
+    .replace(/^\/note(?:\/|$)/, '/')
+    .replace(/^\/+/, '')
+    .replace(/\/+$/, '');
   if (path.startsWith('invite/')) {
     return { page: 'invite', token: path.slice('invite/'.length).split(/[/?#]/)[0] };
   }
@@ -188,7 +191,7 @@ function ShareViewPage({ shareToken, user }) {
     });
   }, [shareToken]);
 
-  const appBase = import.meta.env.BASE_URL || '/note/';
+  const appBase = import.meta.env.BASE_URL || '/';
 
   const renderContent = () => {
     if (loading) {
@@ -360,7 +363,7 @@ export default function App() {
 
       {/* Header */}
       <header className="nn-header">
-        <a href={import.meta.env.BASE_URL || '/note/'} className="nn-logo" aria-label={`${t('app.title', 'NoteNow')} — ${t('share_view.back_home', 'Về trang chính')}`}>
+        <a href={import.meta.env.BASE_URL || '/'} className="nn-logo" aria-label={`${t('app.title', 'NoteNow')} — ${t('share_view.back_home', 'Về trang chính')}`}>
           <div className="nn-logo-icon" aria-hidden="true">
             <FileText size={20} strokeWidth={2.4} color="currentColor" />
           </div>
@@ -530,7 +533,7 @@ export default function App() {
         <InviteAcceptPage
           token={route.token}
           user={user}
-          onAccepted={() => navigateTo(`${import.meta.env.BASE_URL || '/note/'}`)}
+          onAccepted={() => navigateTo(`${import.meta.env.BASE_URL || '/'}`)}
         />
       )}
 
@@ -625,7 +628,7 @@ export default function App() {
         tagline={t('footer.tagline', 'NoteNow — Ghi chú nhanh, chia sẻ dễ dàng, hỗ trợ định dạng phong phú')}
         supportLabel={t('footer.support_label', 'Hỗ trợ & Góp ý:')}
         supportBtnText={t('footer.support_btn', 'Góp ý qua TalkWithMe')}
-        copyrightText={t('footer.copyright', `© ${new Date().getFullYear()} vunph.id.vn · Made with ❤️ in Việt Nam`).replace('{year}', new Date().getFullYear())}
+        copyrightText={t('footer.copyright', `© ${new Date().getFullYear()} huyenhocapp.com · Made with ❤️ in Việt Nam`).replace('{year}', new Date().getFullYear())}
       />
     </>
   );

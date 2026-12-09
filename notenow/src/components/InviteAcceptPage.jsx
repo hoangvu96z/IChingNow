@@ -109,7 +109,7 @@ export default function InviteAcceptPage({ token, user, onAccepted }) {
             <h1 className="nn-invite-title">{t('invite.error_title', 'Không thể chấp nhận')}</h1>
             <p className="nn-invite-text">{errorMsg || t('invite.error_default', 'Lời mời không hợp lệ hoặc đã hết hạn.')}</p>
             <a
-              href={import.meta.env.BASE_URL || '/note/'}
+              href={import.meta.env.BASE_URL || '/'}
               className="btn btn-ghost w-full"
               style={{ justifyContent: 'center' }}
               id="btn-go-home"

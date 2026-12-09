@@ -122,7 +122,7 @@ export default function HomeFooter({ onNavigateSection, onOpenArticle }) {
             Nội dung trên HuyenHocApp phục vụ nghiên cứu văn hóa, tự chiêm nghiệm và định hướng hành động tích cực; không thay thế tư vấn y tế, pháp lý hoặc tài chính chuyên môn.
           </p>
           <p className="hh-footer-copy">
-            © {year} HuyenHocApp · vunph.id.vn/home/ · Đồng bộ giao diện &amp; SSO toàn hệ sinh thái
+            © {year} HuyenHocApp · huyenhocapp.com · Đồng bộ giao diện &amp; SSO toàn hệ sinh thái
           </p>
         </div>
       </div>

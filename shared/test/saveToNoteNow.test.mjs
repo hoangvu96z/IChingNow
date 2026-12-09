@@ -33,7 +33,7 @@ test('buildReadingNoteHtml escapes untrusted input and emits TipTap taskList ite
       { text: 'Kiểm tra điều khoản thanh toán', checked: false },
       { text: 'Đối chiếu kết quả ngày 19/11/2026', checked: true },
     ],
-    sourceUrl: 'https://vunph.id.vn/kinhdich/',
+    sourceUrl: 'https://kinhdich.huyenhocapp.com/',
     tags: ['kinh-dich', 'nghiem-ly'],
   });
 
@@ -76,7 +76,7 @@ test('saveReadingToNoteNow posts directly to /notes when authenticated', async (
     isAuthenticated: true,
     ssoBase: 'https://sso.example.com',
     env: { DEV: false },
-    location: { href: 'https://vunph.id.vn/tuvi/', hostname: 'vunph.id.vn', pathname: '/tuvi/' },
+    location: { href: 'https://tuvi.huyenhocapp.com/', hostname: 'tuvi.huyenhocapp.com', pathname: '/' },
     storage,
     fetchImpl: async (url, init) => {
       assert.equal(url, 'https://sso.example.com/notes');
@@ -90,7 +90,7 @@ test('saveReadingToNoteNow posts directly to /notes when authenticated', async (
 
   assert.equal(result.ok, true);
   assert.equal(result.mode, 'cloud');
-  assert.equal(result.openUrl, '/note/');
+  assert.equal(result.openUrl, 'https://note.huyenhocapp.com/');
   assert.deepEqual(postedBody.tags, ['tu-vi', '2026']);
   assert.ok(postedBody.content.includes('data-type="taskList"'));
 });
@@ -98,9 +98,10 @@ test('saveReadingToNoteNow posts directly to /notes when authenticated', async (
 test('saveReadingToNoteNow stages local queue + hash handoff for guests and deduplicates on consume', async () => {
   const storage = createMemoryStorage();
   const locationObj = {
-    href: 'http://localhost:5174/tarot/',
+    href: 'http://localhost:5174/',
     hostname: 'localhost',
-    pathname: '/tarot/',
+    port: '5174',
+    pathname: '/',
   };
 
   const result = await saveReadingToNoteNow({
@@ -117,7 +118,7 @@ test('saveReadingToNoteNow stages local queue + hash handoff for guests and dedu
   });
 
   assert.equal(result.mode, 'handoff');
-  assert.ok(result.openUrl.startsWith('http://localhost:5177/note/#nn_import='));
+  assert.ok(result.openUrl.startsWith('http://localhost:5177/#nn_import='));
 
   const hashPart = `#${result.openUrl.split('#')[1]}`;
   let replacedUrl = null;

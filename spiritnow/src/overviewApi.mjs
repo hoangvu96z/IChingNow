@@ -35,8 +35,23 @@ export async function fetchMeOverview({
 }
 
 export function tarotCardsUrl(location, dev = APP_ENV.DEV) {
+  if (dev) {
+    const base = new URL('/', location.origin);
+    base.port = '5174';
+    return new URL('data/cards.json', base);
+  }
+  const host = String(location?.hostname || '').toLowerCase();
+  if (
+    host === 'huyenhocapp.com' ||
+    host.endsWith('.huyenhocapp.com') ||
+    host === 'vunph.id.vn' ||
+    host.endsWith('.vunph.id.vn') ||
+    host === 'vunph.click' ||
+    host.endsWith('.vunph.click')
+  ) {
+    return new URL('data/cards.json', 'https://tarot.huyenhocapp.com/');
+  }
   const base = new URL('/tarot/', location.origin);
-  if (dev) base.port = '5174';
   return new URL('data/cards.json', base);
 }
 

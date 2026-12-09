@@ -57,7 +57,7 @@ jobs:
               - 'shared/**'
               - '.github/workflows/deploy.yml'
 
-  # ─── Deploy HuyenHocApp Home to vunph.id.vn/home/ ───
+  # ─── Deploy HuyenHocApp Home to huyenhocapp.com (/public_html/home/) ───
   deploy-home:
     name: 🏮 Deploy HuyenHocApp Home
     needs: changes
@@ -93,14 +93,14 @@ jobs:
           username: ${{ secrets.FTP_USERNAME }}
           password: ${{ secrets.FTP_PASSWORD }}
           local-dir: ./home/dist/
-          server-dir: ./home/
+          server-dir: ./public_html/home/
           dangerous-clean-slate: true
           exclude: |
             **/.git*
             **/.git*/**
             **/node_modules/**
 
-  # ─── Deploy SpiritNow Dashboard to vunph.id.vn/spiritnow/ ───
+  # ─── Deploy SpiritNow Dashboard to spiritnow.huyenhocapp.com ───
   deploy-spiritnow:
     name: ✨ Deploy SpiritNow
     needs: changes
@@ -136,8 +136,8 @@ jobs:
           username: ${{ secrets.FTP_USERNAME }}
           password: ${{ secrets.FTP_PASSWORD }}
           local-dir: ./spiritnow/dist/
-          server-dir: ./spiritnow/
-          dangerous-clean-slate: false
+          server-dir: ./domains/spiritnow.huyenhocapp.com/
+          dangerous-clean-slate: true
           exclude: |
             **/.git*
             **/.git*/**
@@ -179,7 +179,7 @@ jobs:
           username: ${{ secrets.FTP_USERNAME }}
           password: ${{ secrets.FTP_PASSWORD }}
           local-dir: ./iching/dist/
-          server-dir: ./kinhdich/
+          server-dir: ./domains/kinhdich.huyenhocapp.com/
           dangerous-clean-slate: true
           exclude: |
             **/.git*
@@ -222,7 +222,7 @@ jobs:
           username: ${{ secrets.FTP_USERNAME }}
           password: ${{ secrets.FTP_PASSWORD }}
           local-dir: ./tarotnow/dist/
-          server-dir: ./tarot/
+          server-dir: ./domains/tarot.huyenhocapp.com/
           dangerous-clean-slate: false
           exclude: |
             **/.git*
@@ -266,7 +266,7 @@ jobs:
           username: ${{ secrets.FTP_USERNAME }}
           password: ${{ secrets.FTP_PASSWORD }}
           local-dir: ./tuvinow/dist/
-          server-dir: ./tuvi/
+          server-dir: ./domains/tuvi.huyenhocapp.com/
           dangerous-clean-slate: true
           exclude: |
             **/.git*
@@ -299,7 +299,7 @@ jobs:
         run: npm run build
         working-directory: talkwithme
 
-      - name: 🗑️ Xóa file cũ & Upload lên hosting (./talk/)
+      - name: 🗑️ Xóa file cũ & Upload lên hosting (talk.huyenhocapp.com)
         uses: SamKirkland/FTP-Deploy-Action@v4.3.5
         with:
           server: ${{ secrets.FTP_HOST }}
@@ -309,44 +309,12 @@ jobs:
           username: ${{ secrets.FTP_USERNAME }}
           password: ${{ secrets.FTP_PASSWORD }}
           local-dir: ./talkwithme/dist/
-          server-dir: ./talk/
+          server-dir: ./domains/talk.huyenhocapp.com/
           dangerous-clean-slate: true
           exclude: |
             **/.git*
             **/.git*/**
             **/node_modules/**
-
-      - name: 🔀 Tạo trang chuyển hướng từ ./talkwithme/ sang ./talk/
-        run: |
-          mkdir -p ./talkwithme_redirect
-          cat << 'EOF' > ./talkwithme_redirect/index.html
-          <!DOCTYPE html>
-          <html>
-          <head>
-            <meta charset="utf-8">
-            <meta http-equiv="refresh" content="0; url=/talk/">
-            <link rel="canonical" href="https://vunph.click/talk/">
-            <title>Chuyển hướng đến TalkWithMe...</title>
-            <script>window.location.replace('/talk/' + window.location.search + window.location.hash);</script>
-          </head>
-          <body>
-            <p>Đang chuyển hướng sang <a href="/talk/">/talk/</a>...</p>
-          </body>
-          </html>
-          EOF
-
-      - name: 🚀 Upload trang chuyển hướng lên ./talkwithme/
-        uses: SamKirkland/FTP-Deploy-Action@v4.3.5
-        with:
-          server: ${{ secrets.FTP_HOST }}
-          port: 21
-          protocol: ftps
-          security: loose
-          username: ${{ secrets.FTP_USERNAME }}
-          password: ${{ secrets.FTP_PASSWORD }}
-          local-dir: ./talkwithme_redirect/
-          server-dir: ./talkwithme/
-          dangerous-clean-slate: true
 
   # ─── Deploy NoteNow ───
   deploy-notenow:
@@ -374,7 +342,7 @@ jobs:
         run: npm run build
         working-directory: notenow
 
-      - name: 🗑️ Xóa file cũ & Upload lên hosting (./note/)
+      - name: 🗑️ Xóa file cũ & Upload lên hosting (note.huyenhocapp.com)
         uses: SamKirkland/FTP-Deploy-Action@v4.3.5
         with:
           server: ${{ secrets.FTP_HOST }}
@@ -384,43 +352,10 @@ jobs:
           username: ${{ secrets.FTP_USERNAME }}
           password: ${{ secrets.FTP_PASSWORD }}
           local-dir: ./notenow/dist/
-          server-dir: ./note/
+          server-dir: ./domains/note.huyenhocapp.com/
           dangerous-clean-slate: true
           exclude: |
             **/.git*
             **/.git*/**
             **/node_modules/**
-
-      - name: 🔀 Tạo trang chuyển hướng từ ./notenow/ sang ./note/
-        run: |
-          mkdir -p ./notenow_redirect
-          cat << 'EOF' > ./notenow_redirect/index.html
-          <!DOCTYPE html>
-          <html>
-          <head>
-            <meta charset="utf-8">
-            <meta http-equiv="refresh" content="0; url=/note/">
-            <link rel="canonical" href="https://vunph.click/note/">
-            <title>Chuyển hướng đến NoteNow...</title>
-            <script>window.location.replace('/note/' + window.location.search + window.location.hash);</script>
-          </head>
-          <body>
-            <p>Đang chuyển hướng sang <a href="/note/">/note/</a>...</p>
-          </body>
-          </html>
-          EOF
-
-      - name: 🚀 Upload trang chuyển hướng lên ./notenow/
-        uses: SamKirkland/FTP-Deploy-Action@v4.3.5
-        with:
-          server: ${{ secrets.FTP_HOST }}
-          port: 21
-          protocol: ftps
-          security: loose
-          username: ${{ secrets.FTP_USERNAME }}
-          password: ${{ secrets.FTP_PASSWORD }}
-          local-dir: ./notenow_redirect/
-          server-dir: ./notenow/
-          dangerous-clean-slate: true
-
 

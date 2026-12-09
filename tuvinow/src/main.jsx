@@ -12,7 +12,7 @@ applyEcosystemTheme(readEcosystemTheme('tuvinow_theme', 'light'))
 if (import.meta.env.PROD && 'serviceWorker' in navigator) {
   window.addEventListener('load', () => {
     navigator.serviceWorker
-      .register('/tuvi/sw.js', { scope: '/tuvi/' })
+      .register('/sw.js', { scope: '/' })
       .catch((error) => {
         console.error('Service worker registration failed:', error);
       });

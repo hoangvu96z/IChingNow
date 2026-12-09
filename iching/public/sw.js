@@ -1,7 +1,7 @@
-const CACHE_NAME = 'iching-pwa-v1';
+const CACHE_NAME = 'iching-pwa-v2';
 const CACHE_PREFIX = 'iching-pwa-';
-const APP_BASE = '/kinhdich/';
-const APP_SHELL = '/kinhdich/';
+const APP_BASE = '/';
+const APP_SHELL = '/';
 
 const FIXED_STATIC_PATHS = [
   APP_BASE + 'manifest.webmanifest',

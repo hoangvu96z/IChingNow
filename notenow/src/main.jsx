@@ -12,7 +12,7 @@ applyEcosystemTheme(readEcosystemTheme(['nn_theme_v2', 'nn_theme'], 'light'));
 if (import.meta.env.PROD && 'serviceWorker' in navigator) {
   window.addEventListener('load', () => {
     navigator.serviceWorker
-      .register('/note/sw.js', { scope: '/note/' })
+      .register('/sw.js', { scope: '/' })
       .catch((error) => {
         console.error('Service worker registration failed:', error);
       });

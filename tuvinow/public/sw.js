@@ -1,7 +1,7 @@
-const CACHE_NAME = 'tuvinow-pwa-v1';
+const CACHE_NAME = 'tuvinow-pwa-v2';
 const CACHE_PREFIX = 'tuvinow-pwa-';
-const APP_BASE = '/tuvi/';
-const APP_SHELL = '/tuvi/';
+const APP_BASE = '/';
+const APP_SHELL = '/';
 
 const FIXED_STATIC_PATHS = [
   APP_BASE + 'manifest.webmanifest',

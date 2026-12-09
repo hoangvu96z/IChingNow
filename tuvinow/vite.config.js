@@ -6,7 +6,7 @@ import path from 'path'
 // https://vite.dev/config/
 export default defineConfig(({ mode }) => ({
   plugins: [react()],
-  base: '/tuvi/',
+  base: '/',
   resolve: {
     alias: {
       '@shared': path.resolve(import.meta.dirname, '../shared/src'),

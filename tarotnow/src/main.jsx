@@ -12,7 +12,7 @@ applyEcosystemTheme(readEcosystemTheme('tarotnow_theme', 'light'));
 if (import.meta.env.PROD && 'serviceWorker' in navigator) {
   window.addEventListener('load', () => {
     navigator.serviceWorker
-      .register('/tarot/sw.js', { scope: '/tarot/' })
+      .register('/sw.js', { scope: '/' })
       .catch((error) => {
         console.error('Service worker registration failed:', error);
       });

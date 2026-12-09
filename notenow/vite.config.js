@@ -5,7 +5,7 @@ import path from 'path'
 
 export default defineConfig(({ mode }) => ({
   plugins: [react()],
-  base: '/note/',
+  base: '/',
   resolve: {
     alias: {
       '@shared': path.resolve(import.meta.dirname, '../shared/src'),
