@@ -13,6 +13,7 @@ import TuViAnnualPage from './components/TuViAnnualPage.jsx';
 import { useReadingsApi } from './hooks/useReadingsApi';
 import { getHistoryRestoreError } from './utils/historyRestore.js';
 import TuViHistoryModal from './components/TuViHistoryModal.jsx';
+import { dedupeTuviHistoryRows } from './utils/historyDedup.js';
 import HistoryLoadErrorNotice from './components/HistoryLoadErrorNotice.mjs';
 import AppHeader from '@shared/components/AppHeader.jsx';
 import AppFooter from '@shared/components/AppFooter.jsx';
@@ -200,6 +201,7 @@ export default function App() {
   const { user, isAuthenticated, login } = useAuth();
   const profileScopeKey = isAuthenticated && user?.id ? String(user.id) : '';
   const { history, error: historyError, loading: historyLoading, loadHistory, persistReading, updateFavorite, deleteReading, deleteAllReadings } = useReadingsApi(isAuthenticated, user?.id);
+  const dedupedHistoryCount = useMemo(() => dedupeTuviHistoryRows(history).length, [history]);
   const historyRef = useRef(history);
   historyRef.current = history;
   const { streak, recordActivity } = useStreak('tuvi');
@@ -910,10 +912,10 @@ export default function App() {
                 onDraftChange={setFormDraftData}
               />
             </div>
-            {isAuthenticated && history.length > 0 && (
+            {isAuthenticated && dedupedHistoryCount > 0 && (
               <div className="tuvi-form-history">
                 <div>
-                  <strong>Lịch sử lá số ({history.length})</strong>
+                  <strong>Lịch sử lá số ({dedupedHistoryCount})</strong>
                   <p>Xem lại lá số và luận giải đã tự lưu.</p>
                 </div>
                 <button className="tuvi-history-link" type="button" onClick={() => setShowHistoryModal(true)}>
@@ -981,7 +983,7 @@ export default function App() {
                   <div className="tuvi-chart-toolbar-history">
                     <span className="tuvi-auto-save-status" role="status">{saveStatus}</span>
                     <button className="tuvi-history-link" type="button" onClick={() => setShowHistoryModal(true)}>
-                      <span aria-hidden="true">📜</span> Lịch sử ({history.length})
+                      <span aria-hidden="true">📜</span> Lịch sử ({dedupedHistoryCount})
                     </button>
                   </div>
                 )}
