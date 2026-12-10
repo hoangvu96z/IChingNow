@@ -1,0 +1,81 @@
+/* Editorial Motion System — Modern Web Guidance Compliant */
+
+/* Scroll-linked reading progress bar */
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: scroll()) {
+    @keyframes progress-grow {
+      from {
+        transform: scaleX(0);
+      }
+      to {
+        transform: scaleX(1);
+      }
+    }
+
+    .scroll-progress {
+      animation: progress-grow auto linear both;
+      animation-timeline: scroll(root block);
+    }
+  }
+}
+
+/* Staggered hero entrance (always visible immediately, subtle upward glide) */
+@keyframes hero-glide-up {
+  from {
+    opacity: 0.92;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.hero-stagger > * {
+  opacity: 1;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .hero-stagger > * {
+    animation: hero-glide-up 0.45s cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+  .hero-stagger > *:nth-child(1) {
+    animation-delay: 0s;
+  }
+  .hero-stagger > *:nth-child(2) {
+    animation-delay: 0.05s;
+  }
+  .hero-stagger > *:nth-child(3) {
+    animation-delay: 0.1s;
+  }
+  .hero-stagger > *:nth-child(4) {
+    animation-delay: 0.15s;
+  }
+}
+
+/* Scroll reveal driven by IntersectionObserver (compositor-only) */
+.reveal-block {
+  opacity: 1;
+  transform: none;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .reveal-block[data-reveal='pending'] {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+  .reveal-block[data-reveal='visible'] {
+    opacity: 1;
+    transform: translateY(0);
+    transition:
+      opacity 0.68s cubic-bezier(0.22, 1, 0.36, 1),
+      transform 0.68s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+}
+
+/* Native dialog animation */
+@media (prefers-reduced-motion: no-preference) {
+  .lightbox-dialog[open] {
+    animation: hero-glide-up 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+}

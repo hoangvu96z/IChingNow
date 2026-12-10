@@ -25,6 +25,7 @@ jobs:
         run: |
           npm ci --prefix shared
           npm ci --prefix home
+          npm ci --prefix demo
           npm ci --prefix iching
           npm ci --prefix tarotnow
           npm ci --prefix tuvinow
@@ -37,6 +38,9 @@ jobs:
 
       - name: Run HuyenHocApp Home tests
         run: npm test --prefix home
+
+      - name: Run MIT Counsel Demo tests
+        run: npm test --prefix demo
 
       - name: Run IChingNow tests
         run: npm test --prefix iching
@@ -59,6 +63,7 @@ jobs:
       - name: Lint apps with configured lint scripts
         run: |
           npm run lint:home
+          npm run lint:demo
           npm run lint:iching
           npm run lint:tarot
           npm run lint:tuvi

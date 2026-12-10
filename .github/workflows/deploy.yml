@@ -19,6 +19,7 @@ jobs:
       notenow: ${{ steps.filter.outputs.notenow }}
       spiritnow: ${{ steps.filter.outputs.spiritnow }}
       home: ${{ steps.filter.outputs.home }}
+      demo: ${{ steps.filter.outputs.demo }}
     steps:
       - name: 📥 Checkout code
         uses: actions/checkout@v4
@@ -31,6 +32,9 @@ jobs:
             home:
               - 'home/**'
               - 'shared/**'
+              - '.github/workflows/deploy.yml'
+            demo:
+              - 'demo/**'
               - '.github/workflows/deploy.yml'
             iching:
               - 'iching/**'
@@ -97,6 +101,49 @@ jobs:
           password: ${{ secrets.FTP_PASSWORD }}
           local-dir: ./home/dist/
           server-dir: ./public_html/home/
+          dangerous-clean-slate: true
+          exclude: |
+            **/.git*
+            **/.git*/**
+            **/node_modules/**
+
+  # ─── Deploy MIT Counsel Demo to huyenhocapp.com (/public_html/demo/) ───
+  deploy-demo:
+    name: ⚖️ Deploy MIT Counsel Demo
+    needs: changes
+    if: needs.changes.outputs.demo == 'true'
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: 📥 Checkout code
+        uses: actions/checkout@v4
+
+      - name: 🟢 Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: 'npm'
+          cache-dependency-path: demo/package-lock.json
+
+      - name: 📦 Install dependencies
+        run: npm ci
+        working-directory: demo
+
+      - name: 🔨 Build
+        run: npm run build
+        working-directory: demo
+
+      - name: 🚀 Upload MIT Counsel Demo to hosting
+        uses: SamKirkland/FTP-Deploy-Action@v4.3.5
+        with:
+          server: ${{ secrets.FTP_HOST }}
+          port: 21
+          protocol: ftps
+          security: loose
+          username: ${{ secrets.FTP_USERNAME }}
+          password: ${{ secrets.FTP_PASSWORD }}
+          local-dir: ./demo/dist/
+          server-dir: ./public_html/demo/
           dangerous-clean-slate: true
           exclude: |
             **/.git*
