@@ -10,6 +10,8 @@ import {
   Tooltip,
 } from 'chart.js';
 import SaveToNoteNowButton from '../../../shared/src/components/SaveToNoteNowButton.jsx';
+import AnnualShareCard from './AnnualShareCard.jsx';
+import { readValidYearParam } from '../utils/annualShareSummary.mjs';
 import { usePlan } from '../hooks/usePlan.js';
 import { GIO_SINH_OPTIONS } from '../utils/lunarConverter.js';
 import {
@@ -563,7 +565,9 @@ export default function TuViAnnualPage({
   const currentLunar = useMemo(() => getCurrentLunarContext(new Date()), []);
   const { remaining, planLabel, fetchQuota } = usePlan(isAuthenticated);
 
-  const [targetYear, setTargetYear] = useState(currentLunar.lunarYear);
+  const [targetYear, setTargetYear] = useState(() =>
+    readValidYearParam(typeof window !== 'undefined' ? window.location.search : '', currentLunar.lunarYear),
+  );
   const [selectedMonth, setSelectedMonth] = useState(currentLunar.lunarMonth);
   const [visibleSeries, setVisibleSeries] = useState(['overall', 'career', 'wealth']);
   const [activeBirthInput, setActiveBirthInput] = useState(() =>
@@ -1362,6 +1366,7 @@ export default function TuViAnnualPage({
                   {forecast.birthProfile.name} · {forecast.birthProfile.gender === 0 ? 'Nữ' : 'Nam'} · {forecast.age} tuổi âm
                 </p>
               </div>
+              <AnnualShareCard forecast={forecast} />
             </div>
 
             <div className="tv-annual-hero-grid">

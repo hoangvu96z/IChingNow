@@ -2,6 +2,7 @@ import React, { useEffect, useMemo, useState } from 'react';
 import { getAppLink } from '@shared/utils/appLinks.mjs';
 import {
   getCountdownToTet,
+  getKhaiTruongDays,
   getTetOverview,
   getXuatHanhDays,
   scoreXongDatCandidates,
@@ -30,6 +31,7 @@ const SUB_NAV = [
   { id: 'tet-lich', label: '📅 Lịch Tết' },
   { id: 'tet-xong-dat', label: '🧧 Tuổi xông đất' },
   { id: 'tet-xuat-hanh', label: '🧭 Giờ xuất hành' },
+  { id: 'tet-cat-nhat', label: '🗓️ Cát nhật' },
   { id: 'tet-phi-tinh', label: '🏮 Phi tinh 2027' },
   { id: 'tet-khai-xuan', label: '🎋 Khai xuân' },
   { id: 'tet-bai-viet', label: '📜 Bài viết Tết' },
@@ -113,42 +115,19 @@ function SectionHead({ eyebrow, title, desc }) {
   );
 }
 
-function XongDatTool() {
-  const [hostYear, setHostYear] = useState(() => {
-    if (typeof window === 'undefined') return '';
-    return window.localStorage.getItem(HOST_YEAR_STORAGE_KEY) || '';
-  });
-  const [submitted, setSubmitted] = useState(() => hostYear);
-  const [error, setError] = useState('');
-
+function XongDatTool({ hostYear, submittedHostYear, error, onHostYearChange, onHostYearSubmit }) {
   const result = useMemo(() => {
-    if (!submitted) return null;
+    if (!submittedHostYear) return null;
     try {
-      return scoreXongDatCandidates(Number(submitted), TET_LUNAR_YEAR);
+      return scoreXongDatCandidates(Number(submittedHostYear), TET_LUNAR_YEAR);
     } catch {
       return null;
     }
-  }, [submitted]);
-
-  const handleSubmit = (event) => {
-    event.preventDefault();
-    const year = Number(hostYear);
-    if (!Number.isInteger(year) || year < 1920 || year > TET_LUNAR_YEAR) {
-      setError(`Vui lòng nhập năm sinh âm lịch từ 1920 đến ${TET_LUNAR_YEAR}.`);
-      return;
-    }
-    setError('');
-    setSubmitted(String(year));
-    try {
-      window.localStorage.setItem(HOST_YEAR_STORAGE_KEY, String(year));
-    } catch {
-      // ignore storage errors (private mode)
-    }
-  };
+  }, [submittedHostYear]);
 
   return (
     <div className="hh-tet-card hh-tet-tool">
-      <form className="hh-tet-form" onSubmit={handleSubmit}>
+      <form className="hh-tet-form" onSubmit={onHostYearSubmit}>
         <label htmlFor="tet-host-year" className="hh-tet-label">
           Năm sinh âm lịch của gia chủ
         </label>
@@ -162,7 +141,7 @@ function XongDatTool() {
             max={TET_LUNAR_YEAR}
             placeholder="Ví dụ: 1985"
             value={hostYear}
-            onChange={(e) => setHostYear(e.target.value)}
+            onChange={(e) => onHostYearChange(e.target.value)}
           />
           <button type="submit" className="hh-tet-btn">Xem tuổi hợp</button>
         </div>
@@ -302,10 +281,136 @@ function PhiTinhGrid({ overview }) {
           </p>
           <p>Tránh động thổ, khoan đục lớn ở các phương này và phương Ngũ Hoàng trong năm.</p>
         </div>
-        <a className="hh-tet-btn is-outline" href={appUrl('/tuvi/', '#huyen-khong')}>
+        <a className="hh-tet-btn is-outline" href={appUrl('/tuvi/', '?year=2027#huyen-khong')}>
           🧭 Đặt hướng nhà thật trên la bàn Huyền Không →
         </a>
       </div>
+    </div>
+  );
+}
+
+function KhaiTruongPanel({
+  hostYear,
+  submittedHostYear,
+  onHostYearChange,
+  onHostYearSubmit,
+  onClearHostYear,
+  error,
+}) {
+  const [tab, setTab] = useState('opening');
+  const data = useMemo(() => {
+    try {
+      return getKhaiTruongDays(TET_LUNAR_YEAR, submittedHostYear || null);
+    } catch {
+      return getKhaiTruongDays(TET_LUNAR_YEAR, null);
+    }
+  }, [submittedHostYear]);
+
+  const bucket = tab === 'opening' ? data.opening : data.lateYear;
+
+  return (
+    <div className="hh-tet-card hh-tet-catnhat">
+      <div className="hh-tet-catnhat-top">
+        <div className="hh-tet-tabs" role="tablist" aria-label="Chọn giai đoạn cát nhật">
+          <button
+            type="button"
+            role="tab"
+            aria-selected={tab === 'opening'}
+            className={`hh-tet-tab ${tab === 'opening' ? 'is-active' : ''}`}
+            onClick={() => setTab('opening')}
+          >
+            🏮 Khai trương đầu xuân (Mùng 1 – 15)
+          </button>
+          <button
+            type="button"
+            role="tab"
+            aria-selected={tab === 'lateYear'}
+            className={`hh-tet-tab ${tab === 'lateYear' ? 'is-active' : ''}`}
+            onClick={() => setTab('lateYear')}
+          >
+            🧹 Cuối năm dọn nhà &amp; Tất niên (15 – 29 Chạp)
+          </button>
+        </div>
+
+        <form className="hh-tet-inline-filter" onSubmit={onHostYearSubmit}>
+          <label htmlFor="tet-catnhat-host-year">Lọc theo tuổi:</label>
+          <input
+            id="tet-catnhat-host-year"
+            type="number"
+            inputMode="numeric"
+            min="1920"
+            max={TET_LUNAR_YEAR}
+            placeholder="Năm sinh ÂL (vd 1996)"
+            value={hostYear}
+            onChange={(e) => onHostYearChange(e.target.value)}
+          />
+          <button type="submit" className="hh-tet-btn is-compact">Lọc</button>
+          {submittedHostYear && (
+            <button type="button" className="hh-tet-btn is-outline is-compact" onClick={onClearHostYear}>
+              Bỏ lọc
+            </button>
+          )}
+        </form>
+      </div>
+
+      {error && <p className="hh-tet-error" role="alert">{error}</p>}
+
+      {data.host ? (
+        <p className="hh-tet-catnhat-host">
+          Đang lọc cho gia chủ <strong>{data.host.canChi} {data.host.year}</strong> ({data.host.conGiap}) — tự động ẩn ngày{' '}
+          <strong>Lục Xung</strong> với tuổi khỏi nhóm khuyên dùng.
+        </p>
+      ) : (
+        <p className="hh-tet-hint">
+          Gợi ý chung theo Hoàng Đạo &amp; 12 Trực Kiến Trừ. Nhập năm sinh âm lịch ở trên để tự động loại ngày xung tuổi bạn.
+        </p>
+      )}
+
+      <div className="hh-tet-catnhat-grid">
+        {bucket.recommended.map((d) => (
+          <article key={d.isoDate} className="hh-tet-catnhat-item">
+            <header className="hh-tet-catnhat-head">
+              <div>
+                <strong>{d.label}</strong>
+                <span>{d.weekday}, {d.solarDate}</span>
+              </div>
+              <span className="hh-tet-score">+{d.score}</span>
+            </header>
+            <div className="hh-tet-catnhat-tags">
+              <span className={`hh-tet-badge ${d.isHoangDaoDay ? 'is-cat' : 'is-hung'}`}>
+                {d.isHoangDaoDay ? 'Hoàng Đạo' : 'Hắc Đạo'}
+              </span>
+              <span className="hh-tet-badge is-gold">Trực {d.zhiXing}</span>
+              <span className="hh-tet-catnhat-canchi">Ngày {d.dayCanChi}</span>
+            </div>
+            <p className="hh-tet-catnhat-meta">
+              Hỷ Thần: <strong>{d.hyThan}</strong> · Tài Thần: <strong>{d.taiThan}</strong> · Xung: {d.xungTuoi}
+            </p>
+            <div className="hh-tet-catnhat-hours">
+              <span>Giờ Hoàng Đạo tiêu biểu:</span>
+              <div>
+                {d.hoangDaoHours.slice(0, 4).map((h) => (
+                  <small key={h.branch}>{h.branch} ({h.range})</small>
+                ))}
+              </div>
+            </div>
+            <ul className="hh-tet-reasons">
+              {d.reasons.map((r) => (
+                <li key={r.text} className={`is-${r.tone}`}>{r.text}</li>
+              ))}
+            </ul>
+          </article>
+        ))}
+      </div>
+
+      <details className="hh-tet-rules">
+        <summary>📐 Quy tắc lọc cát nhật &amp; Giờ Hoàng Đạo</summary>
+        <ul>
+          {data.rules.map((rule) => (
+            <li key={rule}>{rule}</li>
+          ))}
+        </ul>
+      </details>
     </div>
   );
 }
@@ -348,6 +453,39 @@ export default function TetHub({ articles = [], onOpenArticle }) {
   const overview = useMemo(() => getTetOverview(TET_LUNAR_YEAR), []);
   const days = useMemo(() => getXuatHanhDays(TET_LUNAR_YEAR), []);
   const tetArticles = useMemo(() => articles.filter((a) => a.category === 'tet-2027'), [articles]);
+  const [hostYear, setHostYear] = useState(() => {
+    if (typeof window === 'undefined') return '';
+    return window.localStorage.getItem(HOST_YEAR_STORAGE_KEY) || '';
+  });
+  const [submittedHostYear, setSubmittedHostYear] = useState(() => hostYear);
+  const [hostYearError, setHostYearError] = useState('');
+
+  const handleHostYearSubmit = (event) => {
+    event.preventDefault();
+    const year = Number(hostYear);
+    if (!Number.isInteger(year) || year < 1920 || year > TET_LUNAR_YEAR) {
+      setHostYearError(`Vui lòng nhập năm sinh âm lịch từ 1920 đến ${TET_LUNAR_YEAR}.`);
+      return;
+    }
+    setHostYearError('');
+    setSubmittedHostYear(String(year));
+    try {
+      window.localStorage.setItem(HOST_YEAR_STORAGE_KEY, String(year));
+    } catch {
+      // ignore storage errors (private mode)
+    }
+  };
+
+  const handleClearHostYear = () => {
+    setHostYear('');
+    setSubmittedHostYear('');
+    setHostYearError('');
+    try {
+      window.localStorage.removeItem(HOST_YEAR_STORAGE_KEY);
+    } catch {
+      // ignore storage errors
+    }
+  };
 
   return (
     <div className="hh-tet">
@@ -428,7 +566,13 @@ export default function TetHub({ articles = [], onOpenArticle }) {
             title="Xem tuổi xông đất Tết Đinh Mùi"
             desc="Chấm điểm theo Can Chi – Ngũ Hành giữa người xông đất, gia chủ và năm mới, kèm lý do cho từng điểm."
           />
-          <XongDatTool />
+          <XongDatTool
+            hostYear={hostYear}
+            submittedHostYear={submittedHostYear}
+            error={hostYearError}
+            onHostYearChange={setHostYear}
+            onHostYearSubmit={handleHostYearSubmit}
+          />
         </div>
       </section>
 
@@ -443,10 +587,28 @@ export default function TetHub({ articles = [], onOpenArticle }) {
         </div>
       </section>
 
-      <section id="tet-phi-tinh" className="hh-tet-section is-soft">
+      <section id="tet-cat-nhat" className="hh-tet-section is-soft">
         <div className="hh-container">
           <SectionHead
             eyebrow="Công cụ 3"
+            title="Cát nhật dọn nhà cuối năm & khai trương đầu xuân"
+            desc="Tổng hợp Hoàng Đạo, 12 Trực Kiến Trừ và hướng thần tài, tự động tránh ngày Lục Xung theo tuổi gia chủ."
+          />
+          <KhaiTruongPanel
+            hostYear={hostYear}
+            submittedHostYear={submittedHostYear}
+            onHostYearChange={setHostYear}
+            onHostYearSubmit={handleHostYearSubmit}
+            onClearHostYear={handleClearHostYear}
+            error={hostYearError}
+          />
+        </div>
+      </section>
+
+      <section id="tet-phi-tinh" className="hh-tet-section">
+        <div className="hh-container">
+          <SectionHead
+            eyebrow="Công cụ 4"
             title="Phi tinh 2027 — dọn nhà đón Tết"
             desc="Sao năm đổi tại tiết Lập Xuân. Phương sao tốt giữ sáng sủa, thông thoáng; phương sao xấu giữ yên tĩnh, gọn gàng."
           />
@@ -454,7 +616,7 @@ export default function TetHub({ articles = [], onOpenArticle }) {
         </div>
       </section>
 
-      <section id="tet-khai-xuan" className="hh-tet-section">
+      <section id="tet-khai-xuan" className="hh-tet-section is-soft">
         <div className="hh-container">
           <SectionHead
             eyebrow="Nghi thức đầu năm"
@@ -474,7 +636,7 @@ export default function TetHub({ articles = [], onOpenArticle }) {
               <p>5 lá: năng lượng chủ đạo cùng Xuân – Hạ – Thu – Đông để vạch kế hoạch cả năm.</p>
               <span className="hh-tet-cta-link">Mở TarotNow →</span>
             </a>
-            <a className="hh-tet-card hh-tet-cta" href={appUrl('/tuvi/', '#van-han-nam')}>
+            <a className="hh-tet-card hh-tet-cta" href={appUrl('/tuvi/', '?year=2027#van-han-nam')}>
               <span className="hh-tet-cta-icon" aria-hidden="true">🔮</span>
               <h3>Tử Vi năm {TET_LUNAR_YEAR}</h3>
               <p>Điểm 12 tháng âm lịch, Lưu Niên Tứ Hóa và lời khuyên 6 chủ đề trên lá số của bạn.</p>
@@ -484,7 +646,7 @@ export default function TetHub({ articles = [], onOpenArticle }) {
         </div>
       </section>
 
-      <section id="tet-bai-viet" className="hh-tet-section is-soft">
+      <section id="tet-bai-viet" className="hh-tet-section">
         <div className="hh-container">
           <SectionHead
             eyebrow="Đọc trước Tết"

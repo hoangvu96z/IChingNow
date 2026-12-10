@@ -6,6 +6,7 @@ import {
   branchRelation,
   getAnnualFlyingStars,
   getCountdownToTet,
+  getKhaiTruongDays,
   getTetOverview,
   getXuatHanhDays,
   getYearProfile,
@@ -92,4 +93,23 @@ test('countdown to Giao thừa uses Vietnam midnight', () => {
   const oneDayBefore = getCountdownToTet('2027-02-06', target - 86_400_000);
   assert.equal(oneDayBefore.days, 1);
   assert.equal(oneDayBefore.hours, 0);
+});
+
+test('getKhaiTruongDays covers late tháng Chạp (no 30 Tết) and early tháng Giêng, filtering host clash', () => {
+  const base = getKhaiTruongDays(2027);
+  assert.equal(base.host, null);
+  assert.equal(base.lateYear.all[base.lateYear.all.length - 1].isoDate, '2027-02-05');
+  assert.equal(base.lateYear.all[base.lateYear.all.length - 1].lunarDay, 29);
+  assert.equal(base.opening.all[0].isoDate, '2027-02-06');
+  assert.equal(base.opening.all.length, 15);
+  assert.ok(base.opening.recommended.length > 0);
+  assert.ok(base.lateYear.recommended.length > 0);
+  assert.ok(base.opening.all.every((d) => typeof d.zhiXing === 'string' && d.zhiXing.length > 0 && d.hoangDaoHours.length > 0));
+
+  const filtered = getKhaiTruongDays(2027, 1996);
+  assert.equal(filtered.host.canChi, 'Bính Tý');
+  // Branch 6 = Ngọ xung Tý (branch 0)
+  assert.ok(filtered.opening.all.some((d) => d.dayBranch === 6 && d.clashesWithHost));
+  assert.ok(filtered.opening.recommended.every((d) => !d.clashesWithHost && d.dayBranch !== 6));
+  assert.ok(filtered.lateYear.recommended.every((d) => !d.clashesWithHost && d.dayBranch !== 6));
 });

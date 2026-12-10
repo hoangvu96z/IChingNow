@@ -490,6 +490,103 @@
   font-size: 0.82rem;
 }
 
+.hk-tet-2027-toggle {
+  border-color: rgba(179, 20, 31, 0.35);
+  color: #a0101b;
+  background-color: rgba(179, 20, 31, 0.06);
+}
+
+[data-theme="dark"] .hk-tet-2027-toggle {
+  border-color: rgba(233, 185, 73, 0.45);
+  color: #ffe08a;
+  background-color: rgba(179, 20, 31, 0.18);
+}
+
+.hk-tet-2027-toggle.is-active {
+  background: linear-gradient(180deg, #c81b28, #920e17);
+  border-color: #e9b949;
+  color: #fff3d6;
+}
+
+.hk-tet-banner-2027 {
+  margin: 14px 0 18px;
+  padding: 14px 16px;
+  border-radius: var(--radius-md);
+  border: 1px solid rgba(233, 185, 73, 0.55);
+  background: linear-gradient(135deg, rgba(179, 20, 31, 0.08), rgba(233, 185, 73, 0.12));
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+[data-theme="dark"] .hk-tet-banner-2027 {
+  background: linear-gradient(135deg, rgba(143, 12, 22, 0.38), rgba(168, 116, 15, 0.18));
+}
+
+.hk-tet-banner-head {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 6px 14px;
+}
+
+.hk-tet-banner-head strong {
+  color: #9e0e18;
+  font-size: 0.96rem;
+}
+
+[data-theme="dark"] .hk-tet-banner-head strong {
+  color: #ffe08a;
+}
+
+.hk-tet-banner-head span {
+  font-size: 0.84rem;
+  color: var(--text-secondary);
+}
+
+.hk-tet-banner-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.hk-tet-banner-col {
+  padding: 10px 12px;
+  border-radius: var(--radius-sm);
+  background-color: var(--hk-surface);
+  border: 1px solid var(--border-subtle);
+  font-size: 0.84rem;
+}
+
+.hk-tet-banner-col > strong {
+  display: block;
+  margin-bottom: 6px;
+}
+
+.hk-tet-banner-col.is-good > strong {
+  color: var(--hk-cat-fg);
+}
+
+.hk-tet-banner-col.is-caution > strong {
+  color: var(--hk-hung-fg);
+}
+
+.hk-tet-banner-col ul {
+  margin: 0;
+  padding-left: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  color: var(--text-secondary);
+}
+
+@media (max-width: 768px) {
+  .hk-tet-banner-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
 /* ── Presets Bar ── */
 .hk-presets-bar {
   display: flex;

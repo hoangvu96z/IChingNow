@@ -47,6 +47,21 @@ const ZH_TIAN_SHEN = {
   勾陈: 'Câu Trận',
 };
 
+const ZH_ZHI_XING = {
+  建: 'Kiến',
+  除: 'Trừ',
+  满: 'Mãn',
+  平: 'Bình',
+  定: 'Định',
+  执: 'Chấp',
+  破: 'Phá',
+  危: 'Nguy',
+  成: 'Thành',
+  收: 'Thu',
+  开: 'Khai',
+  闭: 'Bế',
+};
+
 const WEEKDAYS = ['Chủ Nhật', 'Thứ Hai', 'Thứ Ba', 'Thứ Tư', 'Thứ Năm', 'Thứ Sáu', 'Thứ Bảy'];
 
 /** 30 Nạp Âm theo thứ tự Lục Thập Hoa Giáp (mỗi tên ứng với 2 năm liên tiếp). */
@@ -372,6 +387,138 @@ export function scoreXongDatCandidates(hostLunarYear, tetLunarYear = 2027, optio
     best: sorted.filter((c) => c.score > 0).slice(0, limit),
     avoid: [...candidates].sort((a, b) => a.score - b.score || a.age - b.age).filter((c) => c.score < 0).slice(0, limit),
     rules: XONG_DAT_RULES,
+  };
+}
+
+export const KHAI_TRUONG_RULES = [
+  'Ngày Hoàng Đạo +2 · Hắc Đạo −1 (theo 12 vị thần trực trong lịch âm).',
+  'Trực ngày (12 Kiến Trừ): Khai trương đầu xuân ưu tiên Thành, Khai, Mãn, Định (+2); cuối năm dọn nhà ưu tiên Trừ, Thành, Mãn, Định, Khai (+2); Bình/Thu 0; Phá, Nguy, Bế −2.',
+  'Lọc theo tuổi gia chủ (nếu nhập): Tam Hợp / Lục Hợp Địa Chi +2 · Hình / Hại −1 · Lục Xung −4 và tự động loại khỏi nhóm Khuyên dùng.',
+];
+
+const OPENING_GOOD_ZHI_XING = new Set(['Thành', 'Khai', 'Mãn', 'Định']);
+const LATE_YEAR_GOOD_ZHI_XING = new Set(['Trừ', 'Thành', 'Mãn', 'Định', 'Khai']);
+const BAD_ZHI_XING = new Set(['Phá', 'Nguy', 'Bế']);
+
+function evaluateAuspicousWindow(startSolar, endSolar, kind, host) {
+  const days = [];
+  const goodZhiXingSet = kind === 'lateYear' ? LATE_YEAR_GOOD_ZHI_XING : OPENING_GOOD_ZHI_XING;
+  const endIso = toIsoDate(endSolar);
+
+  for (let offset = 0; offset <= 32; offset += 1) {
+    const solar = startSolar.next(offset);
+    const isoDate = toIsoDate(solar);
+    if (isoDate > endIso) break;
+
+    const lunar = solar.getLunar();
+    const lunarMonth = Math.abs(lunar.getMonth());
+    const lunarDay = lunar.getDay();
+    const isHoangDaoDay = lunar.getDayTianShenLuck() === '吉';
+    const dayTianShen = ZH_TIAN_SHEN[lunar.getDayTianShen()] || lunar.getDayTianShen();
+    const zhiXing = ZH_ZHI_XING[lunar.getZhiXing()] || lunar.getZhiXing();
+    const dayBranch = ZH_BRANCH[lunar.getDayZhi()];
+    const xungBranch = ZH_BRANCH[lunar.getDayChong()];
+    const chongZh = lunar.getDayChongGan() + lunar.getDayChong();
+    const hours = computeHourList(lunar);
+
+    let score = isHoangDaoDay ? 2 : -1;
+    const reasons = [
+      {
+        tone: isHoangDaoDay ? 'cat' : 'hung',
+        text: isHoangDaoDay ? `Ngày Hoàng Đạo (${dayTianShen})` : `Ngày Hắc Đạo (${dayTianShen})`,
+      },
+    ];
+
+    if (goodZhiXingSet.has(zhiXing)) {
+      score += 2;
+      reasons.push({ tone: 'cat', text: `Trực ${zhiXing} (cát nhật)` });
+    } else if (BAD_ZHI_XING.has(zhiXing)) {
+      score -= 2;
+      reasons.push({ tone: 'hung', text: `Trực ${zhiXing} (nên tránh việc lớn)` });
+    } else {
+      reasons.push({ tone: 'binh', text: `Trực ${zhiXing} (trung bình)` });
+    }
+
+    let clashesWithHost = false;
+    if (host && dayBranch !== undefined) {
+      const rel = branchRelation(dayBranch, host.branch);
+      if (rel === 'xung') {
+        clashesWithHost = true;
+        score -= 4;
+        reasons.push({ tone: 'hung', text: 'Xung tuổi gia chủ (nên tránh)' });
+      } else if (rel === 'tamHop' || rel === 'lucHop') {
+        score += 2;
+        reasons.push({ tone: 'cat', text: 'Hợp tuổi gia chủ' });
+      } else if (rel === 'hai' || rel === 'hinh') {
+        score -= 1;
+        reasons.push({ tone: 'hung', text: 'Hình/Hại tuổi gia chủ' });
+      }
+    }
+
+    const label = kind === 'lateYear'
+      ? `${lunarDay} tháng Chạp`
+      : lunarDay === 1
+        ? 'Mùng 1 Tết'
+        : lunarDay <= 10
+          ? `Mùng ${lunarDay} Tết`
+          : `Ngày ${lunarDay} tháng Giêng`;
+
+    days.push({
+      lunarMonth,
+      lunarDay,
+      label,
+      solarDate: formatSolar(solar),
+      isoDate,
+      weekday: weekdayOf(solar),
+      dayCanChi: translateGanZhi(lunar.getDayInGanZhi()),
+      dayBranch,
+      dayBranchName: DIA_CHI[dayBranch] || '',
+      dayTianShen,
+      isHoangDaoDay,
+      zhiXing,
+      hyThan: translateDirection(lunar.getDayPositionXiDesc()),
+      taiThan: translateDirection(lunar.getDayPositionCaiDesc()),
+      xungBranch,
+      xungTuoi: translateGanZhi(chongZh),
+      clashesWithHost,
+      score,
+      reasons,
+      hoangDaoHours: hours.filter((h) => h.isHoangDao),
+    });
+  }
+
+  const recommended = [...days]
+    .filter((d) => !d.clashesWithHost && d.score >= 2)
+    .sort((a, b) => b.score - a.score || (a.isoDate < b.isoDate ? -1 : a.isoDate > b.isoDate ? 1 : 0))
+    .slice(0, 6);
+
+  return { recommended, all: days };
+}
+
+/**
+ * Lịch chọn ngày cát nhật cuối năm (từ 15 tháng Chạp đến Giao thừa)
+ * và khai trương đầu xuân (Mùng 1 – 15 tháng Giêng), lọc theo tuổi gia chủ.
+ */
+export function getKhaiTruongDays(lunarYear = 2027, hostLunarYear = null) {
+  let host = null;
+  if (hostLunarYear !== null && hostLunarYear !== undefined && hostLunarYear !== '') {
+    const parsed = Math.trunc(Number(hostLunarYear));
+    if (Number.isInteger(parsed) && parsed >= 1900 && parsed <= lunarYear) {
+      host = getYearProfile(parsed);
+    }
+  }
+
+  const mung1Solar = Lunar.fromYmd(lunarYear, 1, 1).getSolar();
+  const lateStart = Lunar.fromYmd(lunarYear - 1, 12, 15).getSolar();
+  const lateEnd = mung1Solar.next(-1);
+  const openingStart = mung1Solar;
+  const openingEnd = Lunar.fromYmd(lunarYear, 1, 15).getSolar();
+
+  return {
+    host,
+    lateYear: evaluateAuspicousWindow(lateStart, lateEnd, 'lateYear', host),
+    opening: evaluateAuspicousWindow(openingStart, openingEnd, 'opening', host),
+    rules: KHAI_TRUONG_RULES,
   };
 }
 

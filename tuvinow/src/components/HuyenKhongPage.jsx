@@ -83,6 +83,16 @@ const PALACE_GROUPS = [1, 8, 3, 4, 9, 2, 7, 6].map((cung) => ({
 
 const ORDERED_PALACES = [4, 9, 2, 3, 5, 7, 8, 1, 6];
 
+function readInitialYearParam(fallbackYear) {
+  if (typeof window === 'undefined') return fallbackYear;
+  const raw = new URLSearchParams(window.location.search).get('year');
+  const parsed = raw ? Math.trunc(Number(raw)) : NaN;
+  if (Number.isInteger(parsed) && parsed >= 1900 && parsed <= 2100) {
+    return parsed;
+  }
+  return fallbackYear;
+}
+
 /**
  * Trang công cụ Lập Tinh bàn Cửu cung — Huyền Không Phi Tinh.
  */
@@ -102,7 +112,7 @@ export default function HuyenKhongPage({ savedProfiles = [] }) {
   const [doHuong, setDoHuong] = useState(90);
   const [cheDo, setCheDo] = useState('ha_quai'); // 'ha_quai' | 'the_quai' | 'auto'
   const [includeAnnual, setIncludeAnnual] = useState(true);
-  const [namXem, setNamXem] = useState(2026);
+  const [namXem, setNamXem] = useState(() => readInitialYearParam(2026));
   const [includeMonthly, setIncludeMonthly] = useState(false);
   const [thangXem, setThangXem] = useState(1);
   const [orientationMode, setOrientationMode] = useState('standard'); // 'standard' | 'facing_top'
@@ -341,6 +351,22 @@ export default function HuyenKhongPage({ savedProfiles = [] }) {
   const annualCanChi = getCanChiYear(namXem);
   const annualCenter = getAnnualCenterStar(namXem);
   const monthlyCenter = getMonthlyCenterStar(namXem, thangXem);
+
+  const isTet2027Active = includeAnnual && namXem === 2027;
+  const activateTet2027 = () => {
+    setIncludeAnnual(true);
+    setNamXem(2027);
+  };
+
+  const annualStarsByStarNum = useMemo(() => {
+    if (!chart?.annual?.ban) return {};
+    const map = {};
+    for (let cung = 1; cung <= 9; cung += 1) {
+      const starNum = chart.annual.ban[cung];
+      map[starNum] = { cung, direction: CUU_CUNG_META[cung]?.name || '' };
+    }
+    return map;
+  }, [chart]);
 
   return (
     <div className="hk-page">
@@ -596,6 +622,15 @@ export default function HuyenKhongPage({ savedProfiles = [] }) {
                     <span className="hk-inline-meta">(Trung cung {monthlyCenter})</span>
                   </div>
                 )}
+
+                <button
+                  type="button"
+                  className={`hk-chip-btn hk-tet-2027-toggle ${isTet2027Active ? 'is-active' : ''}`}
+                  aria-pressed={isTet2027Active}
+                  onClick={activateTet2027}
+                >
+                  🧧 Phi tinh 2027 (Đinh Mùi · Cửu Tử)
+                </button>
               </div>
             </fieldset>
           </div>
@@ -769,6 +804,46 @@ export default function HuyenKhongPage({ savedProfiles = [] }) {
             </div>
           </details>
         </div>
+
+        {/* Tết 2027 Annual Flying Stars Summary */}
+        {isTet2027Active && (
+          <div className="hk-tet-banner-2027" role="region" aria-label="Tóm tắt Phi tinh năm Đinh Mùi 2027">
+            <div className="hk-tet-banner-head">
+              <strong>🧧 Chế độ Phi tinh Tết Đinh Mùi 2027 ({annualCanChi.label}) · Đổi khí từ Lập Xuân 04/02/2027</strong>
+              <span>Sao Cửu Tử (#9) nhập Trung cung — Hỷ khí &amp; danh tiếng vượng trong Hạ Nguyên Vận 9.</span>
+            </div>
+            <div className="hk-tet-banner-grid">
+              <div className="hk-tet-banner-col is-good">
+                <strong>✨ Phương Cát Nên Dọn Sáng &amp; Kích Hoạt</strong>
+                <ul>
+                  <li>
+                    <strong>#9 Cửu Tử · {annualStarsByStarNum[9]?.direction}:</strong> Treo đèn ấm, hoa đỏ, giữ trung tâm nhà gọn thông.
+                  </li>
+                  <li>
+                    <strong>#1 Nhất Bạch · {annualStarsByStarNum[1]?.direction}:</strong> Vượng quý nhân — đặt bàn làm việc, cây thủy sinh.
+                  </li>
+                  <li>
+                    <strong>#8 Bát Bạch · {annualStarsByStarNum[8]?.direction} &amp; #6 Lục Bạch · {annualStarsByStarNum[6]?.direction}:</strong> Giữ ngăn nắp, sạch sẽ cho tài lộc &amp; công việc.
+                  </li>
+                </ul>
+              </div>
+              <div className="hk-tet-banner-col is-caution">
+                <strong>⚠️ Phương Hung &amp; Thần Sát Cần Giữ Yên Tĩnh</strong>
+                <ul>
+                  <li>
+                    <strong>#5 Ngũ Hoàng · {CUU_CUNG_META[chart.afflictions.nguHoangCung]?.name}:</strong> Tránh khoan đục, sửa chữa lớn; giữ yên tĩnh.
+                  </li>
+                  <li>
+                    <strong>#2 Nhị Hắc · {CUU_CUNG_META[chart.afflictions.nhiHacCung]?.name} &amp; Tam Sát ({chart.afflictions.tamSatDirection}):</strong> Giữ khô ráo, hạn chế động thổ.
+                  </li>
+                  <li>
+                    <strong>Thái Tuế ({chart.afflictions.thaiTue.mountain} · {CUU_CUNG_META[chart.afflictions.thaiTue.cung]?.name}) &amp; Tuế Phá ({chart.afflictions.tuePha.mountain} · {CUU_CUNG_META[chart.afflictions.tuePha.cung]?.name}):</strong> Không đập phá tường hướng này trong năm.
+                  </li>
+                </ul>
+              </div>
+            </div>
+          </div>
+        )}
 
         {/* Main Workspace: Chart on Left + Selected Palace Inspector on Right */}
         <div className="hk-workspace">
