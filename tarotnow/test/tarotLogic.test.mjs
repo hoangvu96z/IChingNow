@@ -186,3 +186,14 @@ test('getSavedDailyTarotCard reproduces exact orientation of getDailyTarotCard f
     assert.equal(saved.orientation, daily.orientation);
   }
 });
+
+test('Tết year-ahead spread is a 5-card preset with seasonal position roles', () => {
+  const tet = SPREADS.find((spread) => spread.id === 'tet-year-ahead');
+  assert.ok(tet);
+  assert.equal(tet.count, 5);
+  assert.equal(tet.positions.length, 5);
+  assert.equal(tet.category, 'tet');
+  assert.equal(normalizeSpreadId('tet-year-ahead'), 'tet-year-ahead');
+  const summary = composeSpreadSummary(createCards(5), 'tet-year-ahead', 'general', 'vi', 'Năm mới', 7);
+  assert.ok(summary);
+});

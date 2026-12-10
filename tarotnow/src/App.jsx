@@ -74,7 +74,11 @@ export default function App() {
 
   // Core settings state
   const [question, setQuestion] = useState('');
-  const [drawCount, setDrawCount] = useState(3);
+  const [drawCount, setDrawCount] = useState(() => {
+    if (typeof window === 'undefined') return 3;
+    const preset = SPREADS.find((s) => s.id === new URLSearchParams(window.location.search).get('spread'));
+    return preset && preset.id !== 'custom' ? preset.count : 3;
+  });
   const [customPositions, setCustomPositions] = useState(['', '', '']);
   const [customSpreadTitle, setCustomSpreadTitle] = useState('');
   const [reversedEnabled, setReversedEnabled] = useState(true);
@@ -92,7 +96,12 @@ export default function App() {
   const [drawnCards, setDrawnCards] = useState([]);
   const [currentDrawnQuestion, setCurrentDrawnQuestion] = useState('');
   const [isShuffling, setIsShuffling] = useState(false);
-  const [activeSpread, setActiveSpread] = useState(DEFAULT_SPREAD_ID);
+  // Deep link support: ?spread=tet-year-ahead (e.g. from the HuyenHocApp Tết 2027 hub)
+  const [activeSpread, setActiveSpread] = useState(() => {
+    if (typeof window === 'undefined') return DEFAULT_SPREAD_ID;
+    const requested = new URLSearchParams(window.location.search).get('spread');
+    return requested ? normalizeSpreadId(requested) : DEFAULT_SPREAD_ID;
+  });
   const [isDrawing, setIsDrawing] = useState(false);
   const [selectedModalCard, setSelectedModalCard] = useState(null);
   const [isManageModalOpen, setIsManageModalOpen] = useState(false);

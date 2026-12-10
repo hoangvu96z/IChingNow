@@ -102,3 +102,17 @@ test('homeModel filtering, featured magazine layout, related articles, and hash 
   assert.equal(merged.filter((a) => a.slug === featured.lead.slug).length, 1);
   assert.equal(merged.find((a) => a.slug === featured.lead.slug).title, 'Bản cập nhật từ Admin');
 });
+
+test('Tết 2027 hub route and seasonal articles are wired correctly', async () => {
+  assert.deepEqual(parseHashRoute('#tet-2027'), { view: 'tet', slug: null });
+  const { TET_ARTICLES, TET_CATEGORY } = await import('../src/data/tetArticles.js');
+  assert.ok(BLOG_CATEGORIES.some((c) => c.id === TET_CATEGORY.id));
+  assert.ok(TET_ARTICLES.length >= 6);
+  for (const article of TET_ARTICLES) {
+    assert.equal(article.category, 'tet-2027');
+    assert.ok(BLOG_ARTICLES.some((a) => a.slug === article.slug), `${article.slug} merged into BLOG_ARTICLES`);
+    assert.ok(article.keyTakeaways.length >= 3);
+  }
+  const overview = TET_ARTICLES.find((a) => a.slug === 'tong-quan-nam-dinh-mui-2027-thien-ha-thuy');
+  assert.match(overview.excerpt, /06\/02\/2027/);
+});

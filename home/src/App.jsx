@@ -10,6 +10,10 @@ import LibraryExplorer from './components/LibraryExplorer.jsx';
 import BlogShowcase from './components/BlogShowcase.jsx';
 import BlogArticleView from './components/BlogArticleView.jsx';
 import HomeFooter from './components/HomeFooter.jsx';
+import TetHub, { TET_HASH, TetPromoBanner } from './components/TetHub.jsx';
+
+const DEFAULT_TITLE = typeof document !== 'undefined' ? document.title : 'HuyenHocApp';
+const TET_TITLE = 'Tết Đinh Mùi 2027 · Tuổi xông đất, giờ xuất hành, phi tinh | HuyenHocApp';
 
 const SECTION_DOM_IDS = {
   hero: 'top',
@@ -83,6 +87,15 @@ export default function App() {
 
   const handleNavigateSection = useCallback((sectionId) => {
     setActiveSection(sectionId);
+    if (sectionId === 'tet') {
+      if (window.location.hash !== TET_HASH) {
+        window.location.hash = TET_HASH;
+      } else {
+        setRoute({ view: 'tet', slug: null });
+      }
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      return;
+    }
     if (window.location.hash) {
       window.history.pushState(null, '', window.location.pathname + window.location.search);
       setRoute({ view: 'home', slug: null });
@@ -102,12 +115,32 @@ export default function App() {
     });
   }, []);
 
+  const isTetArticle = currentArticle?.category === 'tet-2027';
+  const isTetView = !currentArticle && route.view === 'tet';
+  const headerActive = currentArticle ? (isTetArticle ? 'tet' : 'blog') : isTetView ? 'tet' : activeSection;
+
+  useEffect(() => {
+    if (typeof document === 'undefined') return;
+    if (currentArticle) {
+      document.title = `${currentArticle.title} | HuyenHocApp`;
+    } else {
+      document.title = isTetView ? TET_TITLE : DEFAULT_TITLE;
+    }
+  }, [currentArticle, isTetView]);
+
+  // Reset scroll whenever a new article or the Tết hub is opened.
+  const currentSlug = currentArticle?.slug || null;
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    if (currentSlug || isTetView) window.scrollTo(0, 0);
+  }, [currentSlug, isTetView]);
+
   return (
     <div id="top" className="hh-shell">
       <HomeHeader
         theme={theme}
         onToggleTheme={toggleTheme}
-        activeSection={currentArticle ? 'blog' : activeSection}
+        activeSection={headerActive}
         onNavigateSection={handleNavigateSection}
       />
 
@@ -116,9 +149,11 @@ export default function App() {
           <BlogArticleView
             article={currentArticle}
             articles={articles}
-            onBackHome={() => handleNavigateSection('blog')}
+            onBackHome={() => handleNavigateSection(isTetArticle ? 'tet' : 'blog')}
             onOpenArticle={handleOpenArticle}
           />
+        ) : isTetView ? (
+          <TetHub articles={articles} onOpenArticle={handleOpenArticle} />
         ) : (
           <>
             {/* Hero Banner modeled on runechualanh.com (warm parchment fading smoothly into white/surface) */}
@@ -160,6 +195,9 @@ export default function App() {
               </div>
               <div className="hh-hero-fade" aria-hidden="true" />
             </section>
+
+            {/* Seasonal Tết Đinh Mùi 2027 entry point */}
+            <TetPromoBanner onOpenTet={() => handleNavigateSection('tet')} />
 
             {/* Quick Apps Grid */}
             <AppsShowcase />

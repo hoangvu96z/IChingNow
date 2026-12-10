@@ -5,6 +5,7 @@ import { getAppLink } from '../utils/appLinks.mjs';
 
 export const ECOSYSTEM_NAV_ITEMS = [
   { id: 'hero', label: 'Trang Chủ', type: 'section', hash: '' },
+  { id: 'tet', label: '🧧 Tết 2027', type: 'section', hash: '#tet-2027', festive: true },
   { id: 'apps', label: 'Ứng Dụng', type: 'section', hash: '#apps-section' },
   { id: 'library', label: 'Thư Viện', type: 'section', hash: '#library-section' },
   { id: 'blog', label: 'Blog Huyền Học', type: 'section', hash: '#blog-section' },
@@ -505,7 +506,7 @@ export default function AppHeader({
               if (item.type === 'section') {
                 return (
                   <li key={item.id}>
-                    <a className="hh-nav-link" href={`${homeHref}${item.hash}`}>
+                    <a className={`hh-nav-link${item.festive ? ' hh-nav-tet' : ''}`} href={`${homeHref}${item.hash}`}>
                       {item.label}
                     </a>
                   </li>
@@ -542,7 +543,7 @@ export default function AppHeader({
                 return (
                   <a
                     key={item.id}
-                    className="hh-mobile-link"
+                    className={`hh-mobile-link${item.festive ? ' hh-mobile-tet' : ''}`}
                     href={`${homeHref}${item.hash}`}
                     onClick={() => setDrawerOpen(false)}
                   >

@@ -393,6 +393,37 @@ button.hh-subapp-brand:hover {
   opacity: 0.85;
 }
 
+/* Seasonal Tết menu item */
+.hh-nav-link.hh-nav-tet {
+  margin: 6px 2px;
+  padding: 4px 12px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 224, 138, 0.75);
+  border-bottom-width: 1px;
+  background: linear-gradient(180deg, #d61f2c, #9c0f19);
+  color: #ffe08a;
+  box-shadow: 0 2px 10px rgba(110, 10, 16, 0.35);
+}
+
+.hh-nav-link.hh-nav-tet:hover,
+.hh-nav-link.hh-nav-tet.is-active {
+  color: #fff3d6;
+  background: linear-gradient(180deg, #e7303c, #b3141f);
+  border-color: #ffe08a;
+  box-shadow: 0 0 0 2px rgba(255, 224, 138, 0.35), 0 4px 14px rgba(110, 10, 16, 0.4);
+}
+
+.hh-mobile-link.hh-mobile-tet {
+  background: linear-gradient(95deg, #b3141f, #d61f2c);
+  color: #ffe08a;
+}
+
+.hh-mobile-link.hh-mobile-tet:hover,
+.hh-mobile-link.hh-mobile-tet.is-active {
+  background: linear-gradient(95deg, #9c0f19, #b3141f);
+  color: #fff3d6;
+}
+
 .hh-nav-motto {
   font-size: 0.82rem;
   font-weight: 500;
@@ -449,7 +480,7 @@ button.hh-subapp-brand:hover {
   padding: 10px 14px;
 }
 
-@media (max-width: 1100px) {
+@media (max-width: 1320px) {
   .hh-nav-motto {
     display: none;
   }
@@ -480,5 +511,36 @@ button.hh-subapp-brand:hover {
 @media (max-width: 520px) {
   .hh-subapp-subtitle {
     display: none;
+  }
+
+  .hh-utility-inner {
+    gap: 8px;
+  }
+
+  .hh-brand-link,
+  .hh-brand-stack {
+    min-width: 0;
+    flex-shrink: 1;
+  }
+
+  .hh-header .hh-logo-subtitle {
+    display: none;
+  }
+
+  .hh-header .hh-brand-link svg {
+    width: 32px;
+    height: 32px;
+  }
+
+  .hh-header .hh-logo-wordmark > span:first-child {
+    font-size: 1rem !important;
+  }
+
+  .hh-header .hh-container {
+    padding: 0 12px;
+  }
+
+  .hh-utility-actions {
+    gap: 6px;
   }
 }

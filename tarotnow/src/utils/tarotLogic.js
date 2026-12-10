@@ -288,6 +288,24 @@ export const SPREADS = [
     category: "classic"
   },
 
+  // ── Tết Đinh Mùi 2027 (seasonal) ──────────────────────────────────────────────
+  {
+    id: "tet-year-ahead",
+    name: "5 Lá — Bản đồ năm mới 4 mùa (Tết Đinh Mùi)",
+    count: 5,
+    positions: [
+      "Năng lượng chủ đạo của năm",
+      "Mùa Xuân — hạt giống cần gieo",
+      "Mùa Hạ — điều cần đẩy mạnh",
+      "Mùa Thu — thành quả & điều chỉnh",
+      "Mùa Đông — điều cần buông bỏ, tổng kết"
+    ],
+    layout: "row",
+    description: "Trải bài đầu năm: năng lượng chủ đạo và bốn mùa Xuân – Hạ – Thu – Đông để lên kế hoạch cả năm.",
+    icon: "🧧",
+    category: "tet"
+  },
+
   // ── Custom ────────────────────────────────────────────────────────────────
   {
     id: "custom",
@@ -589,6 +607,22 @@ export const POSITION_TABLE = {
 };
 
 const PRESET_POSITION_ROLES = {
+  "tet-year-ahead": {
+    vi: [
+      "Năng lượng chủ đạo của năm mới",
+      "Mùa Xuân — hạt giống cần gieo",
+      "Mùa Hạ — điều cần đẩy mạnh",
+      "Mùa Thu — thành quả và điều chỉnh",
+      "Mùa Đông — điều cần buông bỏ và tổng kết"
+    ],
+    en: [
+      "Core energy of the new year",
+      "Spring — seeds to plant",
+      "Summer — what to push forward",
+      "Autumn — harvest and adjustment",
+      "Winter — what to release and review"
+    ]
+  },
   "yes-no": {
     vi: ["Câu trả lời"],
     en: ["Answer"]

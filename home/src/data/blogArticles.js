@@ -1,5 +1,8 @@
+import { TET_ARTICLES, TET_CATEGORY } from './tetArticles.js';
+
 export const BLOG_CATEGORIES = [
   { id: 'all', label: 'Tất cả bài viết' },
+  TET_CATEGORY,
   { id: 'tu-vi', label: 'Tử Vi Đẩu Số' },
   { id: 'kinh-dich', label: 'Kinh Dịch · Lục Hào' },
   { id: 'tarot', label: 'Tarot & Trực Giác' },
@@ -8,6 +11,7 @@ export const BLOG_CATEGORIES = [
 ];
 
 export const BLOG_ARTICLES = [
+  ...TET_ARTICLES,
   {
     slug: 'nhap-mon-12-cung-vi-tam-hop-tu-vi',
     title: 'Nhập Môn 12 Cung Vị & Tam Phương Tứ Chính Trong Lá Số Tử Vi',

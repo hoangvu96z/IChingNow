@@ -88,7 +88,7 @@ export function HuyenHocLogo({
       </svg>
 
       {showWordmark && (
-        <span style={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
+        <span className="hh-logo-wordmark" style={{ display: 'flex', flexDirection: 'column', gap: 2, minWidth: 0 }}>
           <span
             style={{
               fontFamily: "var(--sn-font-serif, 'Noto Serif', Georgia, serif)",
@@ -102,6 +102,7 @@ export function HuyenHocLogo({
           </span>
           {subtitle && (
             <span
+              className="hh-logo-subtitle"
               style={{
                 fontFamily: "var(--sn-font-sans, 'Be Vietnam Pro', sans-serif)",
                 fontSize: '0.72rem',

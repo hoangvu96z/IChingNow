@@ -25,13 +25,25 @@ export default function BlogArticleView({
     [articles, article.slug, article.category],
   );
 
+  const isTetArticle = article.category === 'tet-2027';
+
   return (
-    <article className="hh-article-page">
+    <article className={`hh-article-page${isTetArticle ? ' hh-article-page--tet' : ''}`}>
+      {isTetArticle && (
+        <div className="hh-tet-article-strip">
+          <div className="hh-container hh-tet-article-strip-inner">
+            <span>🧧 Chuyên mục Xuân Đinh Mùi 2027</span>
+            <button type="button" onClick={onBackHome}>
+              ← Về chuyên mục Tết
+            </button>
+          </div>
+        </div>
+      )}
       <div className="hh-container">
         {/* Breadcrumb */}
         <nav className="hh-breadcrumb" aria-label="Đường dẫn bài viết">
           <button type="button" className="hh-breadcrumb-link" onClick={onBackHome}>
-            Trang chủ HuyenHocApp
+            {isTetArticle ? 'Chuyên mục Tết 2027' : 'Trang chủ HuyenHocApp'}
           </button>
           <span aria-hidden="true">/</span>
           <span>{article.categoryLabel}</span>

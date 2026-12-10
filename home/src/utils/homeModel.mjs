@@ -1,4 +1,5 @@
 export const HASH_PREFIX_BLOG = '#blog/';
+export const HASH_TET_HUB = '#tet-2027';
 
 export function buildBlogHash(slug) {
   return `${HASH_PREFIX_BLOG}${encodeURIComponent(String(slug || '').trim())}`;
@@ -10,6 +11,7 @@ export function parseHashRoute(hash = '') {
     const slug = decodeURIComponent(raw.slice(HASH_PREFIX_BLOG.length)).trim();
     if (slug) return { view: 'article', slug };
   }
+  if (raw === HASH_TET_HUB) return { view: 'tet', slug: null };
   return { view: 'home', slug: null };
 }
 

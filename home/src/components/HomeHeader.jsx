@@ -94,7 +94,7 @@ export default function HomeHeader({
                   <li key={item.id}>
                     <button
                       type="button"
-                      className={`hh-nav-link ${isActive ? 'is-active' : ''}`}
+                      className={`hh-nav-link ${isActive ? 'is-active' : ''}${item.festive ? ' hh-nav-tet' : ''}`}
                       onClick={() => handleNavClick(item.id)}
                     >
                       {item.label}
@@ -128,7 +128,7 @@ export default function HomeHeader({
                 <button
                   key={item.id}
                   type="button"
-                  className={`hh-mobile-link ${activeSection === item.id ? 'is-active' : ''}`}
+                  className={`hh-mobile-link ${activeSection === item.id ? 'is-active' : ''}${item.festive ? ' hh-mobile-tet' : ''}`}
                   onClick={() => handleNavClick(item.id)}
                 >
                   {item.label}

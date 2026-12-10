@@ -4,6 +4,7 @@ import { useLanguage } from '../context/LanguageContext';
 
 const CATEGORIES = [
   { id: 'all',          label: 'Tất cả',       labelEn: 'All',          icon: '✨' },
+  { id: 'tet',          label: 'Tết 2027',      labelEn: 'Lunar New Year', icon: '🧧' },
   { id: 'quick',        label: 'Nhanh',         labelEn: 'Quick',        icon: '⚡' },
   { id: 'classic',      label: 'Kinh điển',     labelEn: 'Classic',      icon: '🏛️' },
   { id: 'decision',     label: 'Quyết định',    labelEn: 'Decision',     icon: '🎯' },
