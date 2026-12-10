@@ -24,7 +24,6 @@ function ClientLogoTile({ client }) {
           src={src}
           alt={client.alt}
           referrerPolicy="no-referrer"
-          loading="lazy"
           style={shouldInvert ? { filter: 'invert(1) brightness(0.22)' } : undefined}
           onError={handleError}
         />
