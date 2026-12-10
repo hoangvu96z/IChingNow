@@ -1052,10 +1052,11 @@ export default function App() {
             <button
               onClick={handleFullReset}
               style={{
-                background: 'rgba(212,160,23,0.12)',
-                border: '1px solid rgba(212,160,23,0.4)',
+                background: 'var(--sn-gold-soft, rgba(184, 130, 26, 0.12))',
+                border: '1px solid var(--sn-border-strong, rgba(184, 130, 26, 0.36))',
                 borderRadius: 8,
-                color: '#f5d78e',
+                color: 'var(--sn-text, #2b1b12)',
+                fontWeight: 600,
                 padding: '7px 14px',
                 cursor: 'pointer',
                 fontSize: '0.875rem',
@@ -1063,7 +1064,6 @@ export default function App() {
                 alignItems: 'center',
                 gap: 6,
                 whiteSpace: 'nowrap',
-                width: '100%',
                 justifyContent: 'center',
               }}
             >

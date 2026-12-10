@@ -772,10 +772,11 @@ ${summaryObj.advice}${dignitySummaryAppend}
             <button
               onClick={handleResetApp}
               style={{
-                background: 'rgba(255,255,255,0.06)',
-                border: '1px solid rgba(229,193,88,0.3)',
+                background: 'var(--sn-gold-soft, rgba(184, 130, 26, 0.12))',
+                border: '1px solid var(--sn-border-strong, rgba(184, 130, 26, 0.36))',
                 borderRadius: 8,
-                color: 'rgba(255,255,255,0.9)',
+                color: 'var(--sn-text, #2b1b12)',
+                fontWeight: 600,
                 padding: '7px 14px',
                 cursor: 'pointer',
                 fontSize: '0.875rem',
@@ -785,16 +786,15 @@ ${summaryObj.advice}${dignitySummaryAppend}
                 fontFamily: "var(--sn-font-sans, 'Be Vietnam Pro', sans-serif)",
                 transition: 'background 0.2s, border-color 0.2s',
                 whiteSpace: 'nowrap',
-                width: '100%',
                 justifyContent: 'center',
               }}
               onMouseEnter={(e) => {
-                e.currentTarget.style.background = 'rgba(229, 193, 88, 0.1)';
-                e.currentTarget.style.borderColor = '#e5c158';
+                e.currentTarget.style.background = 'var(--sn-gold-hover, rgba(184, 130, 26, 0.2))';
+                e.currentTarget.style.borderColor = 'var(--sn-gold, #b8821a)';
               }}
               onMouseLeave={(e) => {
-                e.currentTarget.style.background = 'rgba(255,255,255,0.06)';
-                e.currentTarget.style.borderColor = 'rgba(229,193,88,0.3)';
+                e.currentTarget.style.background = 'var(--sn-gold-soft, rgba(184, 130, 26, 0.12))';
+                e.currentTarget.style.borderColor = 'var(--sn-border-strong, rgba(184, 130, 26, 0.36))';
               }}
             >
               {t('nav.new_cast', '🔄 Trải bài mới')}

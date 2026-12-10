@@ -1,6 +1,27 @@
 import React, { useState, useEffect, useRef } from 'react';
+import HuyenHocLogo from './HuyenHocLogo.jsx';
 import SharedAuthUserBadge from './AuthUserBadge.jsx';
 import { getAppLink } from '../utils/appLinks.mjs';
+
+export const ECOSYSTEM_NAV_ITEMS = [
+  { id: 'hero', label: 'Trang Chủ', type: 'section', hash: '' },
+  { id: 'apps', label: 'Ứng Dụng', type: 'section', hash: '#apps-section' },
+  { id: 'library', label: 'Thư Viện', type: 'section', hash: '#library-section' },
+  { id: 'blog', label: 'Blog Huyền Học', type: 'section', hash: '#blog-section' },
+  { id: 'tuvi', label: 'Tử Vi', href: '/tuvi/', type: 'app' },
+  { id: 'iching', label: 'Kinh Dịch', href: '/kinhdich/', type: 'app' },
+  { id: 'tarot', label: 'Tarot', href: '/tarot/', type: 'app' },
+  { id: 'spiritnow', label: 'SpiritNow', href: '/spiritnow/', type: 'app' },
+  { id: 'talk', label: 'Liên Hệ', href: '/talk/', type: 'app' },
+];
+
+function resolveAppHref(path) {
+  return getAppLink(
+    path,
+    { DEV: import.meta.env.DEV },
+    typeof window !== 'undefined' ? window.location : null,
+  );
+}
 
 /**
  * ============================================================
@@ -314,55 +335,9 @@ function hexToRgb(hex) {
     : '255,255,255';
 }
 
-// ─── Mobile Apps List (in drawer) ──────────────────────────────────────────
-function MobileAppsList({ appId, colors }) {
-  return (
-    <div>
-      <div style={{
-        fontSize: '0.7rem', fontWeight: 700, color: colors.textMuted,
-        letterSpacing: '0.12em', textTransform: 'uppercase',
-        padding: '4px 0 8px',
-      }}>
-        Ứng Dụng
-      </div>
-      {APPS.map(app => {
-        const isActive = app.id === appId;
-        return isActive ? (
-          <div key={app.id} style={{
-            display: 'flex', alignItems: 'center', gap: 12,
-            padding: '10px 0',
-            borderBottom: `1px solid ${colors.border}`,
-          }}>
-            <span style={{ fontSize: '1.1rem' }}>{app.icon}</span>
-            <span style={{ fontSize: '0.9375rem', fontWeight: 700, color: app.color }}>
-              {app.name}
-            </span>
-            <span style={{
-              fontSize: '0.6rem', background: app.color, color: '#000',
-              padding: '1px 5px', borderRadius: 20, fontWeight: 800, marginLeft: 'auto', lineHeight: 1.6,
-              whiteSpace: 'nowrap', flexShrink: 0,
-            }}>ĐANG DÙNG</span>
-          </div>
-        ) : (
-          <a key={app.id} href={getAppLink(app.url, { DEV: import.meta.env.DEV }, typeof window !== 'undefined' ? window.location : null)} style={{
-            display: 'flex', alignItems: 'center', gap: 12,
-            padding: '10px 0',
-            borderBottom: `1px solid ${colors.border}`,
-            textDecoration: 'none', color: colors.text, fontSize: '0.9375rem',
-          }}>
-            <span style={{ fontSize: '1.1rem' }}>{app.icon}</span>
-            {app.name}
-          </a>
-        );
-      })}
-    </div>
-  );
-}
-
 // ─── Main AppHeader ─────────────────────────────────────────────────────────
 export default function AppHeader({
   appId = 'iching',
-  colors,
   logo,
   title,
   subtitle,
@@ -379,6 +354,7 @@ export default function AppHeader({
   const [drawerOpen, setDrawerOpen] = useState(false);
   const drawerRef = useRef(null);
   const hamburgerRef = useRef(null);
+  const homeHref = resolveAppHref('/home/');
 
   // Close drawer on outside click
   useEffect(() => {
@@ -404,269 +380,240 @@ export default function AppHeader({
     return () => document.removeEventListener('keydown', handleKey);
   }, []);
 
-  const hamburgerStyle = {
-    background: 'none', border: 'none', cursor: 'pointer',
-    padding: '8px', display: 'flex', flexDirection: 'column', gap: 5,
-    borderRadius: 6, transition: 'background 0.2s',
-  };
+  const subappContent = (
+    <>
+      {logo && <span className="hh-subapp-logo" aria-hidden="true">{logo}</span>}
+      {title && <span className="hh-subapp-title">{title}</span>}
+      {subtitle && <span className="hh-subapp-subtitle">· {subtitle}</span>}
+    </>
+  );
 
-  const barStyle = (open, i) => ({
-    width: 22, height: 2,
-    background: colors.accent, borderRadius: 2,
-    transition: 'all 0.28s cubic-bezier(0.4,0,0.2,1)',
-    transformOrigin: 'center',
-    transform: open
-      ? i === 0 ? 'translateY(7px) rotate(45deg)'
-      : i === 1 ? 'scaleX(0)'
-      : 'translateY(-7px) rotate(-45deg)'
-      : 'none',
-    opacity: open && i === 1 ? 0 : 1,
-  });
+  const hasMobileActions = Boolean(onOpenGuide || onOpenJournal || onLanguageToggle || primaryAction);
 
   return (
-    <>
-      <header style={{
-        background: colors.bg,
-        padding: '0 24px',
-        boxShadow: '0 2px 20px rgba(0,0,0,0.35)',
-        position: 'sticky',
-        top: 0,
-        zIndex: 200,
-      }}>
-        <div style={{
-          maxWidth: 1280,
-          margin: '0 auto',
-          display: 'flex',
-          alignItems: 'center',
-          justifyContent: 'space-between',
-          height: 56,
-        }}>
-          {/* ── Logo / Brand ── */}
-          <div
-            onClick={() => { if (onLogoClick) { setDrawerOpen(false); onLogoClick(); } }}
-            role={onLogoClick ? 'button' : undefined}
-            tabIndex={onLogoClick ? 0 : undefined}
-            onKeyDown={onLogoClick ? (e) => {
-              if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); setDrawerOpen(false); onLogoClick(); }
-            } : undefined}
-            className={onLogoClick ? 'app-header-brand' : undefined}
-            style={{
-              display: 'flex', alignItems: 'center', gap: 12,
-              cursor: onLogoClick ? 'pointer' : 'default',
-              userSelect: 'none',
-            }}
-            title={title}
-          >
-            {logo}
-            <div>
-              <div style={{
-                fontFamily: colors.titleFont || "'Be Vietnam Pro', sans-serif",
-                fontSize: '1.125rem', fontWeight: 700,
-                color: colors.accent,
-                letterSpacing: '0.04em', lineHeight: 1.2,
-              }}>{title}</div>
-              <div style={{
-                fontSize: '0.625rem', color: colors.textMuted,
-                letterSpacing: '0.12em', textTransform: 'uppercase',
-              }}>{subtitle}</div>
-            </div>
+    <header className="hh-header">
+      {/* Tier 1: Warm Utility Bar (HuyenHocApp Seal + Sub-App Brand + Actions + SSO Auth) */}
+      <div className="hh-utility-strip">
+        <div className="hh-container hh-utility-inner">
+          <div className="hh-brand-stack">
+            <a
+              href={homeHref}
+              className="hh-brand-link"
+              aria-label="HuyenHocApp — Trang chủ"
+            >
+              <HuyenHocLogo
+                size={32}
+                showWordmark
+                subtitle="Huyền Học Thực Hành"
+              />
+            </a>
+
+            {(title || logo) && (
+              onLogoClick ? (
+                <button
+                  type="button"
+                  className="hh-subapp-brand"
+                  onClick={() => {
+                    setDrawerOpen(false);
+                    onLogoClick();
+                  }}
+                  title={title}
+                >
+                  {subappContent}
+                </button>
+              ) : (
+                <div className="hh-subapp-brand" title={title}>
+                  {subappContent}
+                </div>
+              )
+            )}
           </div>
 
-          {/* ── Desktop Nav ── */}
-          <div className="app-header-desktop-nav" style={{
-            display: 'flex', alignItems: 'center', gap: 12,
-          }}>
-            {/* Apps dropdown */}
-            <AppsDropdown appId={appId} colors={colors} />
+          <div className="hh-utility-actions">
+            <div className="hh-desktop-only">
+              {onOpenGuide && (
+                <button
+                  type="button"
+                  id="btn-app-guide"
+                  className="hh-utility-btn"
+                  onClick={onOpenGuide}
+                  aria-label={guideLabel}
+                  title={guideLabel}
+                >
+                  ❓ {guideLabel}
+                </button>
+              )}
 
-            {onOpenGuide && (
-              <button
-                type="button"
-                id="btn-app-guide"
-                onClick={onOpenGuide}
-                aria-label={guideLabel}
-                title={guideLabel}
-                style={{
-                  display: 'inline-flex', alignItems: 'center', gap: 6,
-                  padding: '6px 11px', borderRadius: 8,
-                  color: colors.accent, background: colors.accentSoft,
-                  border: `1px solid ${colors.border}`, cursor: 'pointer',
-                  font: 'inherit', fontSize: '0.8125rem', fontWeight: 700,
-                  whiteSpace: 'nowrap',
-                }}
-              >❓ {guideLabel}</button>
-            )}
+              {onOpenJournal && (
+                <button
+                  type="button"
+                  className="hh-utility-btn"
+                  onClick={onOpenJournal}
+                >
+                  📓 Nhật ký
+                </button>
+              )}
 
-            {onOpenJournal && (
-              <button
-                type="button"
-                onClick={onOpenJournal}
-                style={{
-                  display: 'inline-flex', alignItems: 'center', gap: 7,
-                  padding: '6px 11px', borderRadius: 8,
-                  color: colors.accent, background: colors.accentSoft,
-                  border: `1px solid ${colors.border}`, cursor: 'pointer',
-                  font: 'inherit', fontSize: '0.8125rem', fontWeight: 700,
-                  whiteSpace: 'nowrap',
-                }}
-              >📓 Nhật ký</button>
-            )}
+              {onLanguageToggle && (
+                <button
+                  type="button"
+                  className="hh-utility-btn"
+                  onClick={onLanguageToggle}
+                  style={{ fontFamily: 'monospace' }}
+                >
+                  {languageLabel}
+                </button>
+              )}
 
-            {/* Language toggle */}
-            {onLanguageToggle && (
-              <button
-                onClick={onLanguageToggle}
-                style={{
-                  background: 'rgba(255,255,255,0.06)',
-                  border: `1px solid ${colors.border}`,
-                  borderRadius: 6,
-                  color: colors.textMuted,
-                  cursor: 'pointer',
-                  fontSize: '0.8125rem',
-                  fontWeight: 600,
-                  padding: '6px 10px',
-                  transition: 'all 0.2s',
-                  fontFamily: 'monospace',
-                }}
-                onMouseEnter={e => { e.currentTarget.style.color = colors.accent; e.currentTarget.style.borderColor = colors.accent; }}
-                onMouseLeave={e => { e.currentTarget.style.color = colors.textMuted; e.currentTarget.style.borderColor = colors.border; }}
-              >{languageLabel}</button>
-            )}
+              {primaryAction}
+            </div>
 
-            {/* Theme toggle (optional, e.g. TuViNow) */}
             {themeToggle}
 
-            {/* User badge */}
-            {useAuthHook && <SharedAuthUserBadge useAuthHook={useAuthHook} accentColor={colors.accent} />}
+            {useAuthHook && (
+              <div className="hh-auth-slot">
+                <SharedAuthUserBadge
+                  useAuthHook={useAuthHook}
+                  accentColor="#9f6128"
+                  textColor="var(--sn-text, #2b1b12)"
+                  borderColor="var(--sn-border-strong, rgba(184, 130, 26, 0.36))"
+                  bgColor="var(--sn-gold-soft, rgba(184, 130, 26, 0.12))"
+                  hoverBg="var(--sn-gold-hover, rgba(184, 130, 26, 0.2))"
+                />
+              </div>
+            )}
 
-            {/* Primary action */}
-            {primaryAction}
+            <button
+              ref={hamburgerRef}
+              type="button"
+              className="hh-mobile-menu-btn"
+              onClick={() => setDrawerOpen((o) => !o)}
+              aria-label="Mở menu điều hướng"
+              aria-expanded={drawerOpen}
+            >
+              <span aria-hidden="true">{drawerOpen ? '✕' : '☰'}</span>
+            </button>
           </div>
-
-          {/* ── Hamburger (Mobile) ── */}
-          <button
-            ref={hamburgerRef}
-            className="app-header-hamburger"
-            style={hamburgerStyle}
-            onClick={() => setDrawerOpen(o => !o)}
-            aria-label="Toggle navigation"
-            aria-expanded={drawerOpen}
-            onMouseEnter={e => e.currentTarget.style.background = colors.accentSoft}
-            onMouseLeave={e => e.currentTarget.style.background = 'none'}
-          >
-            <span style={barStyle(drawerOpen, 0)} />
-            <span style={barStyle(drawerOpen, 1)} />
-            <span style={barStyle(drawerOpen, 2)} />
-          </button>
         </div>
-      </header>
-
-      {/* ── Backdrop (Mobile) ── */}
-      {drawerOpen && (
-        <div style={{
-          position: 'fixed', inset: 0, zIndex: 199,
-          background: 'rgba(0,0,0,0.5)',
-          backdropFilter: 'blur(2px)',
-        }} onClick={() => setDrawerOpen(false)} />
-      )}
-
-      {/* ── Mobile Drawer ── */}
-      <div
-        ref={drawerRef}
-        className="app-header-drawer"
-        aria-hidden={!drawerOpen}
-        style={{
-          position: 'fixed', top: 56, left: 0, right: 0, zIndex: 199,
-          background: colors.drawerBg,
-          borderBottom: `1px solid ${colors.border}`,
-          boxShadow: '0 8px 32px rgba(0,0,0,0.4)',
-          transform: drawerOpen ? 'translateY(0)' : 'translateY(-110%)',
-          visibility: drawerOpen ? 'visible' : 'hidden',
-          pointerEvents: drawerOpen ? 'auto' : 'none',
-          transition: 'transform 0.3s cubic-bezier(0.4,0,0.2,1)',
-          padding: '16px 20px 24px',
-          display: 'flex',
-          flexDirection: 'column',
-          gap: 16,
-          overflowY: 'auto',
-          maxHeight: 'calc(100vh - 56px)',
-        }}
-      >
-        {/* User info */}
-        {useAuthHook && (
-          <div style={{ paddingBottom: 12, borderBottom: `1px solid ${colors.border}` }}>
-            <SharedAuthUserBadge useAuthHook={useAuthHook} accentColor={colors.accent} />
-          </div>
-        )}
-
-        {/* Apps list */}
-        <MobileAppsList appId={appId} colors={colors} />
-
-        {onOpenGuide && (
-          <button
-            type="button"
-            id="btn-app-guide-mobile"
-            onClick={() => { setDrawerOpen(false); onOpenGuide(); }}
-            style={{
-              background: colors.accentSoft, border: `1px solid ${colors.border}`,
-              borderRadius: 8, color: colors.accent, padding: '12px 16px',
-              cursor: 'pointer', fontSize: '0.9375rem', fontWeight: 700,
-              textAlign: 'center', fontFamily: 'inherit',
-            }}
-          >❓ {guideLabel}</button>
-        )}
-
-        {onOpenJournal && (
-          <button
-            type="button"
-            onClick={() => { setDrawerOpen(false); onOpenJournal(); }}
-            style={{
-              background: colors.accentSoft, border: `1px solid ${colors.border}`,
-              borderRadius: 8, color: colors.accent, padding: '12px 16px',
-              cursor: 'pointer', fontSize: '0.9375rem', fontWeight: 700,
-              textAlign: 'center', fontFamily: 'inherit',
-            }}
-          >📓 Nhật ký chiêm nghiệm</button>
-        )}
-
-        {/* Language toggle */}
-        {onLanguageToggle && (
-          <button onClick={() => { onLanguageToggle(); setDrawerOpen(false); }} style={{
-            background: colors.accentSoft,
-            border: `1px solid ${colors.border}`,
-            borderRadius: 8, color: colors.accent,
-            padding: '12px 16px', cursor: 'pointer',
-            fontSize: '0.9375rem', fontWeight: 600, textAlign: 'center',
-            fontFamily: 'inherit',
-          }}>{languageLabel}</button>
-        )}
-
-        {/* Theme toggle */}
-        {themeToggle && (
-          <div onClick={() => setDrawerOpen(false)}>{themeToggle}</div>
-        )}
-
-        {/* Primary action */}
-        {primaryAction && (
-          <div onClick={() => setDrawerOpen(false)}>{primaryAction}</div>
-        )}
       </div>
 
-      {/* ── Responsive CSS ── */}
-      <style>{`
-        .app-header-brand {
-          transition: opacity 0.2s ease, transform 0.2s ease;
-        }
-        .app-header-brand:hover { opacity: 0.85; }
-        .app-header-brand:active { transform: scale(0.98); }
-        .app-header-desktop-nav { display: flex !important; }
-        .app-header-hamburger { display: none !important; }
-        .app-header-drawer { display: flex !important; }
-        @media (max-width: 768px) {
-          .app-header-desktop-nav { display: none !important; }
-          .app-header-hamburger { display: flex !important; }
-        }
-      `}</style>
-    </>
+      {/* Tier 2: Warm Bronze-Gold Gradient Primary Navigation Bar */}
+      <nav className="hh-primary-nav" aria-label="Điều hướng chính HuyenHocApp">
+        <div className="hh-container hh-nav-inner">
+          <ul className="hh-nav-list">
+            {ECOSYSTEM_NAV_ITEMS.map((item) => {
+              if (item.type === 'section') {
+                return (
+                  <li key={item.id}>
+                    <a className="hh-nav-link" href={`${homeHref}${item.hash}`}>
+                      {item.label}
+                    </a>
+                  </li>
+                );
+              }
+              const isActive = appId === item.id;
+              return (
+                <li key={item.id}>
+                  <a
+                    className={`hh-nav-link ${isActive ? 'is-active' : 'hh-nav-external'}`}
+                    href={resolveAppHref(item.href)}
+                    aria-current={isActive ? 'page' : undefined}
+                  >
+                    <span>{item.label}</span>
+                    {!isActive && <span className="hh-nav-arrow" aria-hidden="true">↗</span>}
+                  </a>
+                </li>
+              );
+            })}
+          </ul>
+
+          <span className="hh-nav-motto">
+            Tri thức cổ truyền · Thực hành tỉnh thức
+          </span>
+        </div>
+      </nav>
+
+      {/* Mobile Nav Drawer */}
+      {drawerOpen && (
+        <div ref={drawerRef} className="hh-mobile-drawer">
+          <div className="hh-container hh-mobile-drawer-list">
+            {ECOSYSTEM_NAV_ITEMS.map((item) => {
+              if (item.type === 'section') {
+                return (
+                  <a
+                    key={item.id}
+                    className="hh-mobile-link"
+                    href={`${homeHref}${item.hash}`}
+                    onClick={() => setDrawerOpen(false)}
+                  >
+                    {item.label}
+                  </a>
+                );
+              }
+              const isActive = appId === item.id;
+              return (
+                <a
+                  key={item.id}
+                  className={`hh-mobile-link ${isActive ? 'is-active' : ''}`}
+                  href={resolveAppHref(item.href)}
+                  aria-current={isActive ? 'page' : undefined}
+                  onClick={() => setDrawerOpen(false)}
+                >
+                  {item.label}{!isActive ? ' ↗' : ''}
+                </a>
+              );
+            })}
+
+            {hasMobileActions && (
+              <div className="hh-mobile-actions">
+                {onOpenGuide && (
+                  <button
+                    type="button"
+                    id="btn-app-guide-mobile"
+                    className="hh-utility-btn"
+                    onClick={() => {
+                      setDrawerOpen(false);
+                      onOpenGuide();
+                    }}
+                  >
+                    ❓ {guideLabel}
+                  </button>
+                )}
+
+                {onOpenJournal && (
+                  <button
+                    type="button"
+                    className="hh-utility-btn"
+                    onClick={() => {
+                      setDrawerOpen(false);
+                      onOpenJournal();
+                    }}
+                  >
+                    📓 Nhật ký chiêm nghiệm
+                  </button>
+                )}
+
+                {onLanguageToggle && (
+                  <button
+                    type="button"
+                    className="hh-utility-btn"
+                    onClick={() => {
+                      onLanguageToggle();
+                      setDrawerOpen(false);
+                    }}
+                  >
+                    {languageLabel}
+                  </button>
+                )}
+
+                {primaryAction && (
+                  <div onClick={() => setDrawerOpen(false)}>{primaryAction}</div>
+                )}
+              </div>
+            )}
+          </div>
+        </div>
+      )}
+    </header>
   );
 }

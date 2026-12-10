@@ -18,6 +18,12 @@ const SECTION_DOM_IDS = {
   blog: 'blog-section',
 };
 
+const HASH_TO_SECTION = {
+  '#apps-section': 'apps',
+  '#library-section': 'library',
+  '#blog-section': 'blog',
+};
+
 export default function App() {
   const { theme, toggleTheme } = useEcosystemTheme(['spiritnow_theme', 'tuvinow_theme', 'iching_theme'], 'light');
 
@@ -25,7 +31,18 @@ export default function App() {
   const [route, setRoute] = useState(() =>
     typeof window !== 'undefined' ? parseHashRoute(window.location.hash) : { view: 'home', slug: null },
   );
-  const [activeSection, setActiveSection] = useState('hero');
+  const [activeSection, setActiveSection] = useState(() =>
+    typeof window !== 'undefined' ? HASH_TO_SECTION[window.location.hash] || 'hero' : 'hero',
+  );
+
+  useEffect(() => {
+    const initialSection = HASH_TO_SECTION[window.location.hash];
+    if (!initialSection) return;
+    const targetId = SECTION_DOM_IDS[initialSection];
+    requestAnimationFrame(() => {
+      document.getElementById(targetId)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    });
+  }, []);
 
   useEffect(() => {
     const controller = new AbortController();

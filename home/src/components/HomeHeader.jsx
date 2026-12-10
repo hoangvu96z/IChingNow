@@ -1,9 +1,8 @@
 import React, { useState } from 'react';
 import HuyenHocLogo from '@shared/components/HuyenHocLogo.jsx';
-import { AppsDropdown } from '@shared/components/AppHeader.jsx';
+import { ECOSYSTEM_NAV_ITEMS } from '@shared/components/AppHeader.jsx';
 import SharedAuthUserBadge from '@shared/components/AuthUserBadge.jsx';
 import { useAuth } from '@shared/context/AuthContext.jsx';
-import { ecosystemTheme } from '@shared/themes/ecosystem.js';
 import { getAppLink } from '@shared/utils/appLinks.mjs';
 
 function resolveHref(path) {
@@ -13,17 +12,6 @@ function resolveHref(path) {
     typeof window !== 'undefined' ? window.location : null,
   );
 }
-
-const SECTION_NAV_ITEMS = [
-  { id: 'hero', label: 'Trang Chủ', type: 'section' },
-  { id: 'apps', label: 'Ứng Dụng', type: 'section' },
-  { id: 'library', label: 'Thư Viện', type: 'section' },
-  { id: 'blog', label: 'Blog Huyền Học', type: 'section' },
-  { id: 'tuvi', label: 'Tử Vi', href: '/tuvi/', type: 'app' },
-  { id: 'iching', label: 'Kinh Dịch', href: '/kinhdich/', type: 'app' },
-  { id: 'tarot', label: 'Tarot', href: '/tarot/', type: 'app' },
-  { id: 'talk', label: 'Liên Hệ', href: '/talk/', type: 'app' },
-];
 
 export default function HomeHeader({
   theme,
@@ -71,26 +59,14 @@ export default function HomeHeader({
               <span aria-hidden="true">{isLight ? '🌙' : '☀️'}</span>
             </button>
 
-            <AppsDropdown
-              appId="home"
-              colors={{
-                ...ecosystemTheme,
-                border: 'var(--sn-border-strong)',
-                textMuted: 'var(--sn-text-secondary)',
-                accent: 'var(--sn-gold)',
-                accentSoft: 'var(--sn-gold-soft)',
-              }}
-              label="Ứng Dụng"
-            />
-
             <div className="hh-auth-slot">
               <SharedAuthUserBadge
                 useAuthHook={useAuth}
                 accentColor={isLight ? '#9f6128' : '#b8821a'}
-                hoverBg={isLight ? 'rgba(184, 130, 26, 0.12)' : 'rgba(228, 180, 76, 0.16)'}
-                borderColor={isLight ? 'rgba(184, 130, 26, 0.42)' : 'rgba(228, 180, 76, 0.42)'}
-                textColor={isLight ? '#2b1b12' : '#f6efe4'}
-                mutedColor={isLight ? '#5c4332' : '#d5c3ae'}
+                bgColor="var(--sn-gold-soft)"
+                hoverBg="var(--sn-gold-hover)"
+                borderColor="var(--sn-border-strong)"
+                textColor="var(--sn-text)"
               />
             </div>
 
@@ -111,7 +87,7 @@ export default function HomeHeader({
       <nav className="hh-primary-nav" aria-label="Điều hướng chính HuyenHocApp">
         <div className="hh-container hh-nav-inner">
           <ul className="hh-nav-list">
-            {SECTION_NAV_ITEMS.map((item) => {
+            {ECOSYSTEM_NAV_ITEMS.map((item) => {
               if (item.type === 'section') {
                 const isActive = activeSection === item.id;
                 return (
@@ -147,7 +123,7 @@ export default function HomeHeader({
       {mobileMenuOpen && (
         <div className="hh-mobile-drawer">
           <div className="hh-container hh-mobile-drawer-list">
-            {SECTION_NAV_ITEMS.map((item) =>
+            {ECOSYSTEM_NAV_ITEMS.map((item) =>
               item.type === 'section' ? (
                 <button
                   key={item.id}

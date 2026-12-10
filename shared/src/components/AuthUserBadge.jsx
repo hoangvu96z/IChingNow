@@ -11,11 +11,22 @@ const SSO_BASE = getSsoWebBase({ VITE_SSO_URL: import.meta.env.VITE_SSO_URL });
  *     — Pass in the useAuth hook from the app's AuthContext to decouple import path.
  *   accentColor: string — optional, for login button gradient (defaults to purple)
  */
-export default function AuthUserBadge({ useAuthHook, accentColor }) {
+export default function AuthUserBadge({
+  useAuthHook,
+  accentColor,
+  textColor,
+  borderColor,
+  bgColor,
+  hoverBg,
+}) {
   const { user, isLoading, isAuthenticated, login, logout } = useAuthHook();
   const [open, setOpen] = useState(false);
   const [imgBroken, setImgBroken] = useState(false);
   const dropdownRef = useRef(null);
+  const btnBg = bgColor || 'rgba(255,255,255,0.08)';
+  const btnHoverBg = hoverBg || 'rgba(255,255,255,0.15)';
+  const btnBorder = borderColor || 'rgba(255,255,255,0.18)';
+  const btnText = textColor || '#ffffff';
 
   useEffect(() => {
     setImgBroken(false);
@@ -35,7 +46,7 @@ export default function AuthUserBadge({ useAuthHook, accentColor }) {
     return (
       <div style={{
         width: 32, height: 32, borderRadius: '50%',
-        background: 'rgba(255,255,255,0.08)',
+        background: btnBg,
         animation: 'pulse 1.5s ease-in-out infinite',
       }} />
     );
@@ -85,17 +96,17 @@ export default function AuthUserBadge({ useAuthHook, accentColor }) {
           display: 'flex',
           alignItems: 'center',
           gap: 8,
-          background: 'rgba(255,255,255,0.08)',
-          border: '1px solid rgba(255,255,255,0.18)',
+          background: btnBg,
+          border: `1px solid ${btnBorder}`,
           borderRadius: 24,
           padding: '4px 10px 4px 4px',
           cursor: 'pointer',
-          color: '#ffffff',
+          color: btnText,
           fontFamily: 'inherit',
           transition: 'background 0.2s',
         }}
-        onMouseEnter={e => e.currentTarget.style.background = 'rgba(255,255,255,0.15)'}
-        onMouseLeave={e => e.currentTarget.style.background = 'rgba(255,255,255,0.08)'}
+        onMouseEnter={e => e.currentTarget.style.background = btnHoverBg}
+        onMouseLeave={e => e.currentTarget.style.background = btnBg}
       >
         {/* ── Avatar ── */}
         <div style={{
@@ -119,7 +130,7 @@ export default function AuthUserBadge({ useAuthHook, accentColor }) {
 
         {/* ── Name ── */}
         <span style={{
-          color: '#ffffff', fontSize: '0.8rem', fontWeight: 600,
+          color: btnText, fontSize: '0.8rem', fontWeight: 600,
           maxWidth: 120, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap',
         }}>
           {user.displayName || user.email?.split('@')[0]}
@@ -128,7 +139,7 @@ export default function AuthUserBadge({ useAuthHook, accentColor }) {
         {/* ── Chevron ── */}
         <svg
           width="12" height="12" viewBox="0 0 12 12" fill="none"
-          style={{ opacity: 0.7, color: '#ffffff', transition: 'transform 0.2s', transform: open ? 'rotate(180deg)' : 'none' }}
+          style={{ opacity: 0.7, color: btnText, transition: 'transform 0.2s', transform: open ? 'rotate(180deg)' : 'none' }}
         >
           <path d="M2 4l4 4 4-4" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
         </svg>
