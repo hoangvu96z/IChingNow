@@ -107,7 +107,7 @@ jobs:
             **/.git*/**
             **/node_modules/**
 
-  # ─── Deploy MIT Counsel Demo to huyenhocapp.com (/public_html/demo/) ───
+  # ─── Deploy MIT Counsel Demo to huyenhocapp.com (/demo/) ───
   deploy-demo:
     name: ⚖️ Deploy MIT Counsel Demo
     needs: changes
@@ -143,7 +143,7 @@ jobs:
           username: ${{ secrets.FTP_USERNAME }}
           password: ${{ secrets.FTP_PASSWORD }}
           local-dir: ./demo/dist/
-          server-dir: ./public_html/demo/
+          server-dir: ./demo/
           dangerous-clean-slate: true
           exclude: |
             **/.git*
