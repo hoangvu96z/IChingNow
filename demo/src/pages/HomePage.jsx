@@ -6,7 +6,6 @@ import {
   ChevronRight,
   FileText,
   Handshake,
-  PlayCircle,
   Scale,
   ShieldCheck,
 } from 'lucide-react';
@@ -23,6 +22,7 @@ import Reveal from '../components/Reveal';
 import ClientLogosGrid from '../components/ClientLogosGrid';
 import ActivitiesCarousel from '../components/ActivitiesCarousel';
 import ConsultationForm from '../components/ConsultationForm';
+import AutoPlayVideo from '../components/AutoPlayVideo';
 import SeoHead, { buildAbsoluteAssetUrl, buildCanonicalUrl } from '../components/SeoHead';
 
 const HERO_SLIDES = [
@@ -360,25 +360,7 @@ export default function HomePage() {
             <div className="eyebrow" style={{ color: '#f3a1a1', marginBottom: 14 }}>
               Firm Film · Moral · Integrity · Trust
             </div>
-            <div className="video-player-shell">
-              <video
-                controls
-                playsInline
-                preload="metadata"
-                poster={assetUrl(FIRM_INFO.heroImage)}
-                aria-label="MIT Counsel firm introduction film"
-              >
-                <source src={assetUrl(FIRM_INFO.videoUrl)} type="video/mp4" />
-                Your browser does not support HTML5 video playback.
-              </video>
-              <div className="video-meta-bar">
-                <span style={{ display: 'inline-flex', alignItems: 'center', gap: 8 }}>
-                  <PlayCircle size={15} color="#ca3636" />
-                  MIT Counsel · Firm Introduction Film (0:56)
-                </span>
-                <span>Ho Chi Minh City, Vietnam</span>
-              </div>
-            </div>
+            <AutoPlayVideo />
           </div>
         </div>
       </section>
