@@ -75,6 +75,9 @@ jobs:
           cache: 'npm'
           cache-dependency-path: home/package-lock.json
 
+      - name: 📦 Install shared dependencies
+        run: npm ci --prefix shared
+
       - name: 📦 Install dependencies
         run: npm install
         working-directory: home
