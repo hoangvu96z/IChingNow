@@ -118,16 +118,18 @@ export default function ActivitiesPage() {
             {NEWS_EVENTS.map((item) => (
               <article key={item.id} className="news-card">
                 <img src={assetUrl(item.image)} alt={item.title} loading="lazy" />
-                <span className="meta">{item.meta}</span>
-                <h3>{item.title}</h3>
-                <p>{item.summary}</p>
-                {item.articleSlug && (
-                  <div style={{ marginTop: 12 }}>
-                    <Link className="text-link" to={`/insights/${item.articleSlug}`}>
-                      Read briefing <ArrowRight size={14} />
-                    </Link>
-                  </div>
-                )}
+                <div className="news-card-body">
+                  <span className="meta">{item.meta}</span>
+                  <h3>{item.title}</h3>
+                  <p>{item.summary}</p>
+                  {item.articleSlug && (
+                    <div style={{ marginTop: 12 }}>
+                      <Link className="text-link" to={`/insights/${item.articleSlug}`}>
+                        Read briefing <ArrowRight size={14} />
+                      </Link>
+                    </div>
+                  )}
+                </div>
               </article>
             ))}
           </div>

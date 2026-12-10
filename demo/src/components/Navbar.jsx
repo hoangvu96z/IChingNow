@@ -1,12 +1,10 @@
 import { useEffect, useState } from 'react';
 import { Link, NavLink, useLocation } from 'react-router-dom';
-import { ArrowUpRight, Menu, X } from 'lucide-react';
+import { ArrowUpRight, ChevronDown, Menu, X } from 'lucide-react';
 import { FIRM_INFO } from '../data/firmData';
 import { assetUrl } from '../utils/assetUrl';
 
-const NAV_ITEMS = [
-  { to: '/', label: 'Home', end: true },
-  { to: '/firm', label: 'Our Firm' },
+const SIMPLE_NAV_ITEMS = [
   { to: '/expertise', label: 'Expertise' },
   { to: '/insights', label: 'Insights' },
   { to: '/activities', label: 'Our Activities' },
@@ -15,11 +13,13 @@ const NAV_ITEMS = [
 
 export default function Navbar() {
   const [menuOpen, setMenuOpen] = useState(false);
+  const [firmOpen, setFirmOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
   const location = useLocation();
 
   useEffect(() => {
     setMenuOpen(false);
+    setFirmOpen(false);
   }, [location.pathname]);
 
   useEffect(() => {
@@ -55,18 +55,60 @@ export default function Navbar() {
         </Link>
 
         <nav className={`nav-links${menuOpen ? ' open' : ''}`} aria-label="Main navigation">
-          {NAV_ITEMS.map((item) => (
+          <NavLink
+            to="/"
+            end
+            className={({ isActive }) => `nav-link${isActive ? ' active' : ''}`}
+          >
+            Home
+          </NavLink>
+
+          <div
+            className="nav-item-wrap"
+            onMouseEnter={() => setFirmOpen(true)}
+            onMouseLeave={() => setFirmOpen(false)}
+          >
+            <div style={{ display: 'inline-flex', alignItems: 'center', gap: 2 }}>
+              <NavLink
+                to="/firm"
+                className={({ isActive }) => `nav-link${isActive ? ' active' : ''}`}
+              >
+                Our Firm
+              </NavLink>
+              <button
+                type="button"
+                className="nav-link"
+                aria-label="Toggle Our Firm submenu"
+                aria-expanded={firmOpen}
+                onClick={() => setFirmOpen((v) => !v)}
+                style={{ paddingInline: 2 }}
+              >
+                <ChevronDown size={14} />
+              </button>
+            </div>
+
+            {firmOpen && (
+              <div className="nav-dropdown" role="menu">
+                <Link to="/firm" role="menuitem">About MIT Counsel</Link>
+                <Link to="/firm#leadership" role="menuitem">Managing Partner</Link>
+                <Link to="/firm#clients-directory" role="menuitem">Clients &amp; Partners (50+)</Link>
+                <Link to="/profile" role="menuitem">Firm Profile 2026 (PDF)</Link>
+              </div>
+            )}
+          </div>
+
+          {SIMPLE_NAV_ITEMS.map((item) => (
             <NavLink
               key={item.to}
               to={item.to}
-              end={item.end}
               className={({ isActive }) => `nav-link${isActive ? ' active' : ''}`}
             >
               {item.label}
             </NavLink>
           ))}
+
           {menuOpen && (
-            <Link className="btn" to="/contact">
+            <Link className="btn" to="/contact" style={{ marginTop: 8 }}>
               Contact Us <ArrowUpRight size={15} />
             </Link>
           )}
