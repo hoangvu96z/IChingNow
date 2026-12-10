@@ -2,6 +2,11 @@ import { Link, useParams } from 'react-router-dom';
 import { ArrowLeft, ArrowRight, ArrowUpRight, FileText } from 'lucide-react';
 import { ARTICLES } from '../data/articlesData';
 import { assetUrl } from '../utils/assetUrl';
+import SeoHead, {
+  buildAbsoluteAssetUrl,
+  buildBreadcrumbSchema,
+  buildCanonicalUrl,
+} from '../components/SeoHead';
 
 export default function ArticleDetailPage() {
   const { slug } = useParams();
@@ -9,22 +14,67 @@ export default function ArticleDetailPage() {
 
   if (!article) {
     return (
-      <section className="section">
-        <div className="wrap">
-          <h1>Article Not Found</h1>
-          <p style={{ marginTop: 14 }}>The requested legal insight article could not be found.</p>
-          <Link className="btn" to="/insights" style={{ marginTop: 22 }}>
-            <ArrowLeft size={15} /> Back to Insights
-          </Link>
-        </div>
-      </section>
+      <>
+        <SeoHead
+          title="Article Not Found"
+          description="The requested MIT Counsel legal insight article could not be found."
+          path="/insights"
+        />
+        <section className="section">
+          <div className="wrap">
+            <h1>Article Not Found</h1>
+            <p style={{ marginTop: 14 }}>The requested legal insight article could not be found.</p>
+            <Link className="btn" to="/insights" style={{ marginTop: 22 }}>
+              <ArrowLeft size={15} /> Back to Insights
+            </Link>
+          </div>
+        </section>
+      </>
     );
   }
 
   const related = ARTICLES.filter((a) => a.slug !== article.slug).slice(0, 3);
+  const articleSchema = {
+    '@context': 'https://schema.org',
+    '@graph': [
+      {
+        '@type': 'Article',
+        headline: article.title,
+        description: article.excerpt,
+        articleSection: article.category,
+        image: buildAbsoluteAssetUrl(article.coverImage),
+        mainEntityOfPage: buildCanonicalUrl(`/insights/${article.slug}`),
+        author: {
+          '@type': 'Person',
+          name: article.author,
+        },
+        publisher: {
+          '@type': 'Organization',
+          name: 'MIT Counsel',
+          logo: {
+            '@type': 'ImageObject',
+            url: buildAbsoluteAssetUrl('images/mit-emblem.png'),
+          },
+        },
+      },
+      buildBreadcrumbSchema([
+        { name: 'Home', path: '/' },
+        { name: 'Insights', path: '/insights' },
+        { name: article.title, path: `/insights/${article.slug}` },
+      ]),
+    ],
+  };
 
   return (
     <>
+      <SeoHead
+        title={article.title}
+        description={article.excerpt}
+        path={`/insights/${article.slug}`}
+        image={article.coverImage}
+        type="article"
+        jsonLd={articleSchema}
+      />
       <section className="page-hero">
         <div className="wrap">
           <div className="breadcrumbs">

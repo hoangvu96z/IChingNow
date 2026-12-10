@@ -2,6 +2,34 @@ import { Link, useSearchParams } from 'react-router-dom';
 import { Mail, MapPin, Phone } from 'lucide-react';
 import { FIRM_INFO } from '../data/firmData';
 import ConsultationForm from '../components/ConsultationForm';
+import SeoHead, { buildBreadcrumbSchema, buildCanonicalUrl } from '../components/SeoHead';
+
+const CONTACT_SCHEMA = {
+  '@context': 'https://schema.org',
+  '@graph': [
+    {
+      '@type': 'ContactPage',
+      name: 'Contact Us | MIT Counsel',
+      url: buildCanonicalUrl('/contact'),
+      mainEntity: {
+        '@type': 'LegalService',
+        name: 'MIT Counsel',
+        telephone: [FIRM_INFO.contact.partnerPhone, FIRM_INFO.contact.officePhone],
+        email: FIRM_INFO.contact.officeEmail,
+        address: {
+          '@type': 'PostalAddress',
+          streetAddress: 'Sala Town, 20 Nguyen Co Thach St., An Khanh ward',
+          addressLocality: 'Ho Chi Minh City',
+          addressCountry: 'VN',
+        },
+      },
+    },
+    buildBreadcrumbSchema([
+      { name: 'Home', path: '/' },
+      { name: 'Contact Us', path: '/contact' },
+    ]),
+  ],
+};
 
 export default function ContactPage() {
   const [searchParams] = useSearchParams();
@@ -9,6 +37,12 @@ export default function ContactPage() {
 
   return (
     <>
+      <SeoHead
+        title="Contact Us — Request a Legal Consultation"
+        description="Contact MIT Counsel in Ho Chi Minh City (Sala Town) for legal advice on foreign investment, corporate law, technology, IP, and dispute resolution in Vietnam."
+        path="/contact"
+        jsonLd={CONTACT_SCHEMA}
+      />
       <section className="page-hero">
         <div className="wrap">
           <div className="breadcrumbs">

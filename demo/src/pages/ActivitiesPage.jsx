@@ -6,12 +6,49 @@ import { assetUrl } from '../utils/assetUrl';
 import VideoShowcase from '../components/VideoShowcase';
 import LightboxModal from '../components/LightboxModal';
 import Reveal from '../components/Reveal';
+import SeoHead, {
+  buildAbsoluteAssetUrl,
+  buildBreadcrumbSchema,
+  buildCanonicalUrl,
+} from '../components/SeoHead';
+
+const ACTIVITIES_SCHEMA = {
+  '@context': 'https://schema.org',
+  '@graph': [
+    {
+      '@type': 'CollectionPage',
+      name: 'Our Activities & Media | MIT Counsel',
+      url: buildCanonicalUrl('/activities'),
+    },
+    {
+      '@type': 'VideoObject',
+      name: 'MIT Counsel — Firm Introduction Film',
+      description:
+        'Firm introduction video and highlights from international arbitration centres, mediation moots, and legal networking events.',
+      thumbnailUrl: buildAbsoluteAssetUrl('images/hero-vifc.jpg'),
+      contentUrl: buildAbsoluteAssetUrl('media/mit-counsel-film.mp4'),
+      uploadDate: '2026-01-01T00:00:00+07:00',
+      duration: 'PT56S',
+    },
+    buildBreadcrumbSchema([
+      { name: 'Home', path: '/' },
+      { name: 'Our Activities', path: '/activities' },
+    ]),
+  ],
+};
 
 export default function ActivitiesPage() {
   const [activeIndex, setActiveIndex] = useState(null);
 
   return (
     <>
+      <SeoHead
+        title="Our Activities & Firm Media"
+        description="Watch MIT Counsel's firm introduction film and explore 17 photographs and events across international arbitration exchanges, mediation moots, and legal conferences."
+        path="/activities"
+        image="images/activity-01.jpg"
+        jsonLd={ACTIVITIES_SCHEMA}
+      />
       <section className="page-hero">
         <div className="wrap">
           <div className="breadcrumbs">

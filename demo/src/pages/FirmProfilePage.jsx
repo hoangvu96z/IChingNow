@@ -1,6 +1,33 @@
 import { Link, useSearchParams } from 'react-router-dom';
 import { ArrowUpRight } from 'lucide-react';
 import PdfViewer from '../components/PdfViewer';
+import SeoHead, {
+  buildAbsoluteAssetUrl,
+  buildBreadcrumbSchema,
+  buildCanonicalUrl,
+} from '../components/SeoHead';
+
+const PROFILE_SCHEMA = {
+  '@context': 'https://schema.org',
+  '@graph': [
+    {
+      '@type': 'WebPage',
+      name: 'MIT Counsel — Firm Profile 2026 (Online PDF Viewer)',
+      url: buildCanonicalUrl('/profile'),
+      mainEntity: {
+        '@type': 'DigitalDocument',
+        name: 'MIT Counsel Firm Profile 2026',
+        encodingFormat: 'application/pdf',
+        numberOfPages: 36,
+        url: buildAbsoluteAssetUrl('docs/MIT-Counsel-Firm-Profile-2026.pdf'),
+      },
+    },
+    buildBreadcrumbSchema([
+      { name: 'Home', path: '/' },
+      { name: 'Firm Profile 2026', path: '/profile' },
+    ]),
+  ],
+};
 
 export default function FirmProfilePage() {
   const [searchParams] = useSearchParams();
@@ -9,6 +36,12 @@ export default function FirmProfilePage() {
 
   return (
     <>
+      <SeoHead
+        title="Firm Profile 2026 — Online PDF Viewer"
+        description="Read MIT Counsel's 36-page 2026 Firm Profile online with chapter navigation, zoom, fullscreen mode, and direct PDF download."
+        path="/profile"
+        jsonLd={PROFILE_SCHEMA}
+      />
       <section className="page-hero">
         <div className="wrap">
           <div className="breadcrumbs">

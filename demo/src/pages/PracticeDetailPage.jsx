@@ -2,6 +2,7 @@ import { Link, useParams } from 'react-router-dom';
 import { ArrowLeft, ArrowRight, ArrowUpRight, CheckCircle2, FileText } from 'lucide-react';
 import { PRACTICES } from '../data/practicesData';
 import { ARTICLES } from '../data/articlesData';
+import SeoHead, { buildBreadcrumbSchema, buildCanonicalUrl } from '../components/SeoHead';
 
 export default function PracticeDetailPage() {
   const { slug } = useParams();
@@ -9,22 +10,58 @@ export default function PracticeDetailPage() {
 
   if (!practice) {
     return (
-      <section className="section">
-        <div className="wrap">
-          <h1>Practice Area Not Found</h1>
-          <p style={{ marginTop: 14 }}>The requested practice area could not be found.</p>
-          <Link className="btn" to="/expertise" style={{ marginTop: 22 }}>
-            <ArrowLeft size={15} /> Back to All Practice Areas
-          </Link>
-        </div>
-      </section>
+      <>
+        <SeoHead
+          title="Practice Area Not Found"
+          description="The requested MIT Counsel practice area could not be found."
+          path="/expertise"
+        />
+        <section className="section">
+          <div className="wrap">
+            <h1>Practice Area Not Found</h1>
+            <p style={{ marginTop: 14 }}>The requested practice area could not be found.</p>
+            <Link className="btn" to="/expertise" style={{ marginTop: 22 }}>
+              <ArrowLeft size={15} /> Back to All Practice Areas
+            </Link>
+          </div>
+        </section>
+      </>
     );
   }
 
   const relatedArticles = ARTICLES.filter((a) => a.practiceSlug === practice.slug);
+  const practiceSchema = {
+    '@context': 'https://schema.org',
+    '@graph': [
+      {
+        '@type': 'Service',
+        name: practice.title,
+        serviceType: practice.category,
+        description: practice.overview,
+        url: buildCanonicalUrl(`/expertise/${practice.slug}`),
+        areaServed: 'Vietnam',
+        provider: {
+          '@type': 'LegalService',
+          name: 'MIT Counsel',
+          url: buildCanonicalUrl('/'),
+        },
+      },
+      buildBreadcrumbSchema([
+        { name: 'Home', path: '/' },
+        { name: 'Expertise', path: '/expertise' },
+        { name: practice.title, path: `/expertise/${practice.slug}` },
+      ]),
+    ],
+  };
 
   return (
     <>
+      <SeoHead
+        title={`${practice.title} — Practice Area`}
+        description={practice.overview.slice(0, 158)}
+        path={`/expertise/${practice.slug}`}
+        jsonLd={practiceSchema}
+      />
       <section className="page-hero">
         <div className="wrap">
           <div className="breadcrumbs">

@@ -3,6 +3,31 @@ import { Link } from 'react-router-dom';
 import { ArrowUpRight, FileText } from 'lucide-react';
 import { PRACTICE_CATEGORIES, PRACTICES } from '../data/practicesData';
 import Reveal from '../components/Reveal';
+import SeoHead, { buildBreadcrumbSchema, buildCanonicalUrl } from '../components/SeoHead';
+
+const EXPERTISE_SCHEMA = {
+  '@context': 'https://schema.org',
+  '@graph': [
+    {
+      '@type': 'CollectionPage',
+      name: 'Areas of Practice | MIT Counsel',
+      url: buildCanonicalUrl('/expertise'),
+      mainEntity: {
+        '@type': 'ItemList',
+        itemListElement: PRACTICES.map((p, idx) => ({
+          '@type': 'ListItem',
+          position: idx + 1,
+          name: p.title,
+          url: buildCanonicalUrl(`/expertise/${p.slug}`),
+        })),
+      },
+    },
+    buildBreadcrumbSchema([
+      { name: 'Home', path: '/' },
+      { name: 'Expertise', path: '/expertise' },
+    ]),
+  ],
+};
 
 export default function ExpertisePage() {
   const [selectedCategory, setSelectedCategory] = useState('All');
@@ -23,6 +48,12 @@ export default function ExpertisePage() {
 
   return (
     <>
+      <SeoHead
+        title="Areas of Practice & Expertise"
+        description="Explore all 15 practice areas of MIT Counsel in Vietnam: Foreign Investment, Corporate & Commercial, M&A, FinTech, Semiconductors, Data Privacy, IP, and Arbitration."
+        path="/expertise"
+        jsonLd={EXPERTISE_SCHEMA}
+      />
       <section className="page-hero">
         <div className="wrap">
           <div className="breadcrumbs">

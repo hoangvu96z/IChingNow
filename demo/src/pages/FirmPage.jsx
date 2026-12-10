@@ -8,10 +8,45 @@ import {
 } from '../data/firmData';
 import { assetUrl } from '../utils/assetUrl';
 import Reveal from '../components/Reveal';
+import SeoHead, {
+  buildAbsoluteAssetUrl,
+  buildBreadcrumbSchema,
+  buildCanonicalUrl,
+} from '../components/SeoHead';
+
+const FIRM_SCHEMA = {
+  '@context': 'https://schema.org',
+  '@graph': [
+    {
+      '@type': 'AboutPage',
+      name: 'Our Firm & Leadership | MIT Counsel',
+      url: buildCanonicalUrl('/firm'),
+      description: FIRM_PROFILE_STORY.overview,
+      mainEntity: {
+        '@type': 'Person',
+        name: MANAGING_PARTNER.name,
+        jobTitle: MANAGING_PARTNER.role,
+        image: buildAbsoluteAssetUrl(MANAGING_PARTNER.portraitImage),
+        worksFor: { '@type': 'LegalService', name: 'MIT Counsel' },
+      },
+    },
+    buildBreadcrumbSchema([
+      { name: 'Home', path: '/' },
+      { name: 'Our Firm', path: '/firm' },
+    ]),
+  ],
+};
 
 export default function FirmPage() {
   return (
     <>
+      <SeoHead
+        title="Our Firm & Leadership"
+        description="Learn about MIT Law Firm (MIT Counsel), Vision Fiat Justitia, Managing Partner Wilson J.T. (Tuan Tran), Esq., client confidentiality, and 50+ representative clients."
+        path="/firm"
+        image={MANAGING_PARTNER.portraitImage}
+        jsonLd={FIRM_SCHEMA}
+      />
       <section className="page-hero">
         <div className="wrap">
           <div className="breadcrumbs">

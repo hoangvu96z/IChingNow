@@ -4,6 +4,31 @@ import { ArrowRight, FileText } from 'lucide-react';
 import { ARTICLE_CATEGORIES, ARTICLES } from '../data/articlesData';
 import { assetUrl } from '../utils/assetUrl';
 import Reveal from '../components/Reveal';
+import SeoHead, { buildBreadcrumbSchema, buildCanonicalUrl } from '../components/SeoHead';
+
+const INSIGHTS_SCHEMA = {
+  '@context': 'https://schema.org',
+  '@graph': [
+    {
+      '@type': 'CollectionPage',
+      name: 'Legal Insights & Articles | MIT Counsel',
+      url: buildCanonicalUrl('/insights'),
+      mainEntity: {
+        '@type': 'ItemList',
+        itemListElement: ARTICLES.map((a, idx) => ({
+          '@type': 'ListItem',
+          position: idx + 1,
+          name: a.title,
+          url: buildCanonicalUrl(`/insights/${a.slug}`),
+        })),
+      },
+    },
+    buildBreadcrumbSchema([
+      { name: 'Home', path: '/' },
+      { name: 'Insights', path: '/insights' },
+    ]),
+  ],
+};
 
 export default function InsightsPage() {
   const [category, setCategory] = useState('All');
@@ -24,6 +49,12 @@ export default function InsightsPage() {
 
   return (
     <>
+      <SeoHead
+        title="Legal Insights & Articles"
+        description="Read 8 legal articles from MIT Counsel's 2026 Firm Profile covering Vietnam FDI, semiconductors, FinTech, PDPD data governance, ESG, e-commerce, IP, and ADR."
+        path="/insights"
+        jsonLd={INSIGHTS_SCHEMA}
+      />
       <section className="page-hero">
         <div className="wrap">
           <div className="breadcrumbs">

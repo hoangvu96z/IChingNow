@@ -14,6 +14,42 @@ import VideoShowcase from '../components/VideoShowcase';
 import ClientLogosGrid from '../components/ClientLogosGrid';
 import ActivitiesCarousel from '../components/ActivitiesCarousel';
 import ConsultationForm from '../components/ConsultationForm';
+import SeoHead, { buildAbsoluteAssetUrl, buildCanonicalUrl } from '../components/SeoHead';
+
+const HOME_SCHEMA = {
+  '@context': 'https://schema.org',
+  '@graph': [
+    {
+      '@type': 'LegalService',
+      name: 'MIT Counsel',
+      alternateName: 'MIT Law Firm',
+      url: buildCanonicalUrl('/'),
+      logo: buildAbsoluteAssetUrl('images/mit-emblem.png'),
+      image: buildAbsoluteAssetUrl('images/hero-vifc.jpg'),
+      description:
+        'Your strategic legal partner for investing, establishing and growing your business in Vietnam. Moral. Integrity. Trust.',
+      telephone: [FIRM_INFO.contact.partnerPhone, FIRM_INFO.contact.officePhone],
+      email: FIRM_INFO.contact.officeEmail,
+      address: {
+        '@type': 'PostalAddress',
+        streetAddress: 'Sala Town, 20 Nguyen Co Thach St., An Khanh ward',
+        addressLocality: 'Ho Chi Minh City',
+        addressCountry: 'VN',
+      },
+      areaServed: 'Vietnam',
+    },
+    {
+      '@type': 'VideoObject',
+      name: 'MIT Counsel — Firm Introduction Film',
+      description:
+        'Precision legal counsel built for cross-border growth in Vietnam — Moral, Integrity, Trust.',
+      thumbnailUrl: buildAbsoluteAssetUrl('images/hero-vifc.jpg'),
+      contentUrl: buildAbsoluteAssetUrl(FIRM_INFO.videoUrl),
+      uploadDate: '2026-01-01T00:00:00+07:00',
+      duration: 'PT56S',
+    },
+  ],
+};
 
 export default function HomePage() {
   const featuredPractices = PRACTICES.filter((p) => p.featured);
@@ -21,6 +57,13 @@ export default function HomePage() {
 
   return (
     <>
+      <SeoHead
+        title="MIT Counsel — Global Ambitions. Local Expertise."
+        description="Your strategic legal partner for investing, establishing and growing your business in Vietnam. Foreign investment, corporate law, technology, IP, and arbitration."
+        path="/"
+        image={FIRM_INFO.heroImage}
+        jsonLd={HOME_SCHEMA}
+      />
       {/* 1. Hero Section (exact HTML copy & layout + LNT editorial framing) */}
       <section className="hero">
         <div className="wrap">
@@ -48,6 +91,7 @@ export default function HomePage() {
                 <img
                   src={assetUrl(FIRM_INFO.heroImage)}
                   alt="Professional gathering at the VIFC International Arbitration Centre"
+                  fetchPriority="high"
                 />
               </div>
               <div className="photo-caption">{FIRM_INFO.heroCaption}</div>
