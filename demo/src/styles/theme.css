@@ -293,7 +293,8 @@ p {
 
 .lnt-section-header h2 {
   color: var(--crimson);
-  flex-shrink: 0;
+  min-width: 0;
+  overflow-wrap: break-word;
 }
 
 .lnt-section-rule {
@@ -1868,6 +1869,12 @@ p {
   }
   .section {
     padding: 52px 0;
+  }
+  .lnt-section-header {
+    gap: 14px;
+  }
+  .lnt-section-header h2 {
+    font-size: clamp(1.45rem, 6.5vw, 1.85rem);
   }
   .lnt-hero {
     height: auto;
